@@ -97,6 +97,16 @@ nav button.act{color:var(--green)}
 .soundbig .num{font-size:44px;font-weight:700}
 .meter{height:10px;border-radius:5px;background:var(--edge);overflow:hidden;margin-top:8px}
 .meter b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--amber),var(--orange));transition:width .1s}
+.assist{display:flex;gap:12px;align-items:center;border-radius:20px;padding:14px 16px;margin-bottom:12px;border:1px solid var(--edge);background:var(--panel)}
+.assist .dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--soft)}
+.assist b{display:block;font-family:'Space Grotesk',system-ui,sans-serif;font-size:17px}
+.assist span{font-size:13px;color:var(--soft)}
+.assist .bar{margin-top:8px}
+.assist.cold{border-color:#24476B;background:#0F1A27}.assist.cold .dot{background:#5AA9FF}
+.assist.warm{border-color:#4A3A12;background:#1C170B}.assist.warm .dot{background:var(--amber)}
+.assist.ok{border-color:#23412F;background:#101C16}.assist.ok .dot{background:var(--green)}
+.assist.alert{border-color:var(--orange);background:#2A1A10;animation:pulse 1.2s infinite}.assist.alert .dot{background:var(--orange)}
+.assist .tm{font-family:'Space Grotesk',system-ui,sans-serif;font-size:30px;font-weight:700;margin-left:auto;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -114,6 +124,8 @@ nav button.act{color:var(--green)}
 
   <!-- MŰSZERFAL -->
   <section class="tab act" id="tab-dash">
+    <div class="assist" id="warmCard" hidden><i class="dot"></i><div style="flex:1"><b id="warmT">Hideg motor</b><span id="warmS"></span><div class="bar"><b id="warmBar"></b></div></div></div>
+    <div class="assist" id="turboCard" hidden><i class="dot"></i><div><b id="turboT">Turbóhűtés</b><span id="turboS"></span></div><div class="tm" id="turboTm"></div></div>
     <div class="card">
       <div class="gauge">
         <svg viewBox="0 0 300 260" aria-label="Fordulatszám-mutató">
@@ -390,8 +402,10 @@ const DEMO = {
     this.soot+= regen? -0.35 : 0.04;this.soot=Math.max(2,this.soot);
     if(regen&&this.soot<3)this.dist=0;else this.dist+=0.02;
     let spd=Math.round(40+cyc*55);
+    const stop=!this.speedFn&&t>25&&(t%50)>38; // 50 mp-enként 12 mp megállás alapjáraton
     if(this.speedFn)spd=this.speedFn();
-    return {rpm:900+cyc*2400+cyc2*200,speed:spd,coolant:Math.min(91,40+t*1.5),load:20+cyc*60,map:101+cyc*95,iat:24+cyc*6,baro:101,
+    if(stop)return Object.assign(this.last||{},{rpm:820+cyc2*30,speed:0,load:14,map:101,boostAbs:1.01,coolant:Math.min(91,40+t*1.5),oilTemp:Math.min(98,35+t*1.2)});
+    return this.last={rpm:900+cyc*2400+cyc2*200,speed:spd,coolant:Math.min(91,40+t*1.5),load:20+cyc*60,map:101+cyc*95,iat:24+cyc*6,baro:101,
       sootCalc:this.soot+0.6,sootMeas:this.soot,distRegen:this.dist,timeRegen:this.dist*1.3,regenDur:regen?Math.round(40-(this.regenUntil-Date.now())/1000):0,
       regenInt:1,ash:31.4,tBefore:regen?610+cyc*30:230+cyc*120,tAfter:regen?640+cyc*20:210+cyc*110,oilTemp:Math.min(98,35+t*1.2),boostAbs:1.01+cyc*0.95,volt:13.9+cyc2*0.4};
   }
@@ -463,6 +477,7 @@ function stopLoop(){loopOn=false;}
 function setBar(id,val,min,max){const p=Math.max(0,Math.min(1,(val-min)/(max-min)));$(id).style.width=(isNaN(p)?0:p*100)+'%';}
 function tick(){
   const v=S.v;
+  try{assist(v);}catch(e){console.error(e);}
   try{const fr=$('engFrame');if(fr&&fr.contentWindow&&!isNaN(v.rpm)&&v.rpm!=null)fr.contentWindow.postMessage({type:'mp',rpm:v.rpm,load:v.load},location.origin);}catch(e){}
   if(!SND.test&&!isNaN(v.rpm)&&v.rpm!=null){SND.update(v.rpm,v.load,boostNow(v));$('sndSrc').textContent='Forrás: '+(S.mode==='demo'?'demó adatok':'az autó');}
   $('vRpm').textContent=isNaN(v.rpm)?'–':Math.round(v.rpm);
@@ -510,6 +525,45 @@ function renderMap(){
   $('mapBody').innerHTML=Object.entries(VAG).map(([k,d])=>`<tr><td>${d.nev}</td><td class="${S.map[k]?'ok':'no'}">${S.map[k]?S.map[k].did:(S.mode==='demo'?'demó':'nincs')}</td><td id="mv-${k}">–</td></tr>`).join('');
 }
 function renderMapValues(){for(const [k,d] of Object.entries(VAG)){const el=$('mv-'+k);if(el)el.textContent=(S.v[k]==null||isNaN(S.v[k]))?'–':fmt(S.v[k],d.u==='g'||d.u==='bar'?2:0)+' '+d.u;}}
+
+
+// ---------- Hidegindítás-segéd és turbóhűtés-időzítő ----------
+const AS={warmAt:0,warmDone:false,warnT:0,heat:0,lastT:0,idleSince:0,cool:0,coolDone:false};
+function speakHu(t){if($('optSpeech').checked&&'speechSynthesis' in window){try{speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(t),{lang:'hu-HU'}));}catch(e){}}}
+function assist(v){
+  const now=performance.now(),dt=AS.lastT?Math.min(2,(now-AS.lastT)/1000):0;AS.lastT=now;
+  // --- bemelegedés: olajhőfok, ha van, különben hűtővíz (az olaj lassabban melegszik, ezért szigorúbb a határ)
+  const useOil=v.oilTemp!=null&&!isNaN(v.oilTemp),T=useOil?v.oilTemp:v.coolant;
+  const card=$('warmCard');
+  if(T==null||isNaN(T)){card.hidden=true;}
+  else{
+    const warmAt=useOil?80:75,coldAt=useOil?60:55,src=useOil?'olaj':'hűtővíz';
+    const lim=T<coldAt?2500:T<warmAt?3000:null;
+    card.hidden=false;setBar('warmBar',T,20,warmAt);
+    if(lim){const over=v.rpm>lim;
+      card.className='assist '+(over?'alert':T<coldAt?'cold':'warm');
+      $('warmT').textContent=over?'Túl magas fordulat hideg motorral!':T<coldAt?'Hideg motor':'Majdnem bemelegedett';
+      $('warmS').textContent=`${src} ${Math.round(T)} °C · ${over?'vegyél vissza ':'maradj '}${lim} alatt, kerüld a padlógázt`;
+      if(over&&now-AS.warnT>8000){AS.warnT=now;if(SND.ctx)SND.beep();}
+      if(T<coldAt-10)AS.warmDone=false;}
+    else{card.className='assist ok';$('warmT').textContent='Bemelegedett ✓';$('warmS').textContent=`${src} ${Math.round(T)} °C · mehet a teljes teljesítmény`;
+      if(!AS.warmDone){AS.warmDone=true;AS.warmAt=now;speakHu('A motor bemelegedett.');}
+      card.hidden=now-AS.warmAt>20000;}
+  }
+  // --- turbó-hőterhelés: boost és terhelés alatt nő, nyugodt menetben lassan csökken
+  const b=boostNow(v),L=v.load||0;
+  const hot=Math.max(0,Math.min(1,((isNaN(b)?0:b)-0.6)/1.2))*0.6+Math.max(0,(L-60)/40)*0.4;
+  AS.heat=Math.max(0,Math.min(1,AS.heat+dt*(hot>0.1?hot*0.05:-0.003)));
+  const idle=v.speed===0&&v.rpm>400&&v.rpm<1100,tc=$('turboCard');
+  if(idle){if(!AS.idleSince){AS.idleSince=now;AS.cool=Math.round(15+AS.heat*75);AS.coolDone=false;}}
+  else{AS.idleSince=0;}
+  if(AS.idleSince&&AS.cool>20){
+    const left=Math.max(0,AS.cool-(now-AS.idleSince)/1000);tc.hidden=false;
+    if(left>0){tc.className='assist warm';$('turboT').textContent='Turbóhűtés';$('turboS').textContent='Erős menet után járasd még alapjáraton, mielőtt leállítod.';$('turboTm').textContent=Math.ceil(left)+' mp';}
+    else{tc.className='assist ok';$('turboT').textContent='Leállíthatod ✓';$('turboS').textContent='A turbó lehűlt.';$('turboTm').textContent='';if(!AS.coolDone){AS.coolDone=true;speakHu('Leállíthatod a motort.');}}
+    AS.heat=Math.max(0,AS.heat-dt*0.012);
+  }else tc.hidden=true;
+}
 
 // ---------- Hibakódok ----------
 function parseDtc(hex){
@@ -700,7 +754,7 @@ function runTest(kind){
 function startLoop(){loopOn=true;if(S.mode==='ble')loopReal();else if(S.mode==='demo')loopDemo();}
 let wake=null;async function keepAwake(){if(!$('optWake').checked)return;try{wake=await navigator.wakeLock.request('screen');}catch(e){}}
 $('btnDemo').onclick=()=>{
-  stopLoop();S.mode='demo';S.map={};S.v={};S.dtc=null;S.hist=[];DEMO.t0=Date.now();DEMO.soot=19;DEMO.regenUntil=0;
+  stopLoop();S.mode='demo';S.map={};S.v={};Object.assign(AS,{warmDone:false,heat:0,lastT:0,idleSince:0});S.dtc=null;S.hist=[];DEMO.t0=Date.now();DEMO.soot=19;DEMO.regenUntil=0;
   setStatus('demo','Demó mód');renderMap();renderDtc();keepAwake();log('..','Demó mód indult (szimulált adatok)');
   setTimeout(()=>{loopOn=true;loopDemo();},50);
 };
