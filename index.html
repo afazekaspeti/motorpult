@@ -742,7 +742,7 @@ function tick(){
   setArc('aRpm',v.rpm,(v.speed==null||isNaN(v.speed)?'–':Math.round(v.speed))+' km/h');
   setTile('tBoost',boost);setTile('tCool',v.coolant);setTile('tOil',v.oilTemp);setTile('tVolt',v.volt);setTile('tLoad',v.load);setTile('tIat',v.iat);
   setTile('tSoot',soot);setTile('tSoot2',soot);setTile('tExh',v.tBefore);setTile('tExhD',v.tBefore);setTile('tExhO',v.tAfter);
-  try{const th=regenThreshold().g;for(const k of ['tSoot','tSoot2']){$(k+'Pct').textContent=soot!=null&&!isNaN(soot)?Math.round(100*soot/th)+'% a küszöbig':'';const m=$(k+'Mark');m.style.display='block';m.style.left=(100*th/24)+'%';}}catch(e){}
+  try{const th=regenThreshold().g;for(const k of ['tSoot','tSoot2']){$(k+'Pct').textContent=soot!=null&&!isNaN(soot)?(soot<th?Math.round(100*soot/th)+'% a küszöbig':'küszöb felett'):'';const m=$(k+'Mark');m.style.display='block';m.style.left=Math.min(100,100*th/24)+'%';}}catch(e){}
   SPK.push({t:Date.now(),rpm:v.rpm,boost});while(SPK.length&&Date.now()-SPK[0].t>61000)SPK.shift();drawSpark();
   $('vIat').textContent=fmt(v.iat)+' °C';
   $('sOil').textContent=S.map.oilTemp||S.mode==='demo'?'VAG-érzékelő':'nem található';
