@@ -208,6 +208,23 @@ nav{position:relative!important;flex:0 0 auto}
 .spark{padding:12px 14px}
 .sph{display:flex;gap:14px;align-items:center;font-size:13px;color:var(--soft);margin-bottom:6px}.sph i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.sph .note{margin-left:auto}
 #sparkC{flex:1;min-height:0;width:100%;display:block}
+
+.conn{display:none;flex-direction:column;gap:12px;flex:1;min-height:0;justify-content:center}
+#d1.offline .conn{display:flex}
+#d1.offline .now,#d1.offline .rpmwrap,#d1.offline .tiles{display:none}
+.conn h3{font:600 24px var(--disp);font-stretch:118%;margin:0 0 2px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.steps li{display:flex;gap:12px;align-items:flex-start;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.steps i{flex:0 0 26px;height:26px;border-radius:50%;background:var(--s2);border:1px solid #2C3037;font:600 14px var(--disp);font-style:normal;display:flex;align-items:center;justify-content:center;color:var(--txt)}
+.steps b{display:block;font-weight:600;font-size:15px}.steps span{display:block;color:var(--soft);font-size:13px;line-height:1.4}.steps span b{display:inline;color:var(--txt)}
+.prog{list-style:none;margin:0;padding:12px 14px;background:var(--s1);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;gap:8px;font-size:15px;color:var(--dim)}
+.prog li{display:flex;align-items:center;gap:10px}
+.prog li::before{content:'';width:10px;height:10px;border-radius:50%;border:2px solid #3A3E46;flex:0 0 auto}
+.prog li.act{color:var(--txt)}.prog li.act::before{border-color:var(--warm);background:var(--warm);animation:blink 1s infinite}
+.prog li.ok{color:var(--soft)}.prog li.ok::before{border-color:#6FD08C;background:#6FD08C}
+.prog li.err{color:#FF5A4A}.prog li.err::before{border-color:#FF5A4A;background:#FF5A4A}
+#connErr{margin:0}
+#connCard .connect{margin:0}
 </style>
 </head>
 <body>
@@ -221,12 +238,28 @@ nav{position:relative!important;flex:0 0 auto}
   <section class="tab act" id="tab-dash">
     <h2 class="vh">Műszerfal</h2>
     <div class="seg" role="tablist"><button class="act" data-p="d1">Fő</button><button data-p="d2">Adatok</button></div>
-    <div class="pane act p-main" id="d1">
+    <div class="pane act p-main offline" id="d1">
       <div class="assist" id="warmCard" hidden><i class="dot"></i><div style="flex:1"><b id="warmT">Hideg motor</b><span id="warmS"></span><div class="bar"><b id="warmBar"></b></div></div></div>
       <div class="assist" id="turboCard" hidden><i class="dot"></i><div><b id="turboT">Turbóhűtés</b><span id="turboS"></span></div><div class="tm" id="turboTm"></div></div>
       <div class="now" id="nowBox"><small id="nowK">Most</small><strong id="nowT">Nincs kapcsolat</strong><span id="nowS">Csatlakozz az adapterhez, vagy indítsd a demót.</span></div>
-      <div class="connect" id="connectRow"><button class="btn pri" id="btnConnect">Csatlakozás</button><button class="btn" id="btnDemo">Demó</button></div>
-      <div class="warnbox" id="bleWarn" hidden>Ez a böngésző nem tud Bluetooth-on csatlakozni. iPhone-on nyisd meg a <b>Bluefy</b>-ban; addig a Demóval próbálhatod.</div>
+      <div class="conn" id="connCard">
+        <h3>Csatlakozás az autóhoz</h3>
+        <ol class="steps">
+          <li><i>1</i><div><b>Dugd be az adaptert</b><span>Az OBD-aljzatba, a kormány alatt bal oldalt.</span></div></li>
+          <li><i>2</i><div><b>Add rá a gyújtást</b><span>Vagy indítsd be a motort. Az adapteren kigyullad a lámpa.</span></div></li>
+          <li><i>3</i><div><b>Nyomd meg a Csatlakozás gombot</b><span>A felugró listában válaszd az <b>IOS-Vlink</b> (vagy Vgate, V-LINK) nevű eszközt, majd a Párosítást.</span></div></li>
+        </ol>
+        <ul class="prog" id="connProg" hidden>
+          <li data-s="pick">Eszköz kiválasztása</li>
+          <li data-s="elm">Adapter beállítása</li>
+          <li data-s="car">Kapcsolat a motorvezérlővel</li>
+          <li data-s="probe">Mérőértékek keresése</li>
+        </ul>
+        <div class="warnbox" id="connErr" hidden></div>
+        <div class="warnbox" id="bleWarn" hidden>Ez a böngésző nem tud Bluetooth-on csatlakozni. iPhone-on nyisd meg az oldalt a <b>Bluefy</b> appban. Addig a Demóval próbálhatod.</div>
+        <div class="connect" id="connectRow"><button class="btn pri" id="btnConnect">Csatlakozás</button><button class="btn" id="btnDemo">Demó</button></div>
+        <p class="note" style="margin:0">A telefon Bluetooth-beállításaiban nem kell előre párosítani, az app maga keresi meg.</p>
+      </div>
       <div class="rpmwrap"><div class="arc" id="aRpm" role="img" aria-label="Fordulatszám"></div></div>
       <div class="tiles t3">
         <div class="tile" id="tBoost"><span class="tl">Töltőnyomás <span id="sBoost"></span></span><span class="tv"><b>–</b><small>bar</small></span><span class="tb"><i></i></span></div>
@@ -450,7 +483,7 @@ const S = {mode:'off', v:{}, map:{}, dtc:null, log:[], raw:[], hist:[], regen:fa
 const $ = id => document.getElementById(id);
 const fmt = (x,d=0) => (x==null||isNaN(x)) ? '–' : Number(x).toFixed(d).replace('.',',');
 function log(dir,txt){const line=`${new Date().toLocaleTimeString('hu-HU')} ${dir} ${txt}`;S.log.push(line);if(S.log.length>400)S.log.shift();const b=$('logBox');b.textContent=S.log.slice(-120).join('\n');b.scrollTop=b.scrollHeight;}
-function setStatus(cls,txt){const p=$('status');p.className='pill '+cls;$('statusTxt').textContent=txt;const cr=$('connectRow');if(cr)cr.hidden=!!cls&&cls!=='busy';if(cls)$('bleWarn').hidden=true;}
+function setStatus(cls,txt){const p=$('status');p.className='pill '+cls;$('statusTxt').textContent=txt;const d1=$('d1');if(d1)d1.classList.toggle('offline',!cls||cls==='busy');if(cls==='on'||cls==='demo')$('bleWarn').hidden=true;}
 
 // ---------- Dekódolás ----------
 const DEC = {
@@ -479,7 +512,7 @@ const ELM = {
   async connect(){
     const SVC=[0xfff0,0xffe0,0x18f0,'e7810a71-73ae-499d-8c15-faa9aef0c3f2','0000ffe0-0000-1000-8000-00805f9b34fb'];
     this.dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SVC});
-    this.dev.addEventListener('gattserverdisconnected',()=>{log('!!','A kapcsolat megszakadt');stopLoop();setStatus('','Kapcsolat megszakadt');});
+    this.dev.addEventListener('gattserverdisconnected',()=>{log('!!','A kapcsolat megszakadt');stopLoop();S.mode='off';setStatus('','Kapcsolat megszakadt');});
     const gatt=await this.dev.gatt.connect();
     const svcs=await gatt.getPrimaryServices();
     for(const s of svcs){
@@ -565,6 +598,7 @@ async function initElm(){
   await ELM.send('ATZ',4000);
   for(const c of ['ATE0','ATL0','ATS0','ATH0','ATAT1','ATSP6','ATSH7E0','ATCRA7E8'])await ELM.send(c);
   const v=await ELM.send('ATRV');log('..','Feszültség: '+v.replace(/[\r\n>]/g,''));
+  try{connStep('elm','ok');connAt='car';connStep('car','act');}catch(e){}
   const t=cleanResp(await ELM.send('0100',5000));
   if(t.err)throw new Error('Az autó nem válaszolt (gyújtás ráadva?). Válasz: '+t.err);
 }
@@ -1064,15 +1098,29 @@ $('btnDemo').onclick=()=>{
   setStatus('demo','Demó mód');renderMap();renderDtc();keepAwake();log('..','Demó mód indult (szimulált adatok)');
   setTimeout(()=>{loopOn=true;loopDemo();},50);
 };
+function connStep(k,st){const P=$('connProg');P.hidden=false;if(!k){P.querySelectorAll('li').forEach(li=>li.className='');return;}const li=P.querySelector(`[data-s="${k}"]`);if(li)li.className=st;}
+let connAt='';
 $('btnConnect').onclick=async()=>{
+  $('connErr').hidden=true;
   if(!navigator.bluetooth){$('bleWarn').hidden=false;return;}
-  stopLoop();
+  stopLoop();connStep(null);$('btnConnect').disabled=true;
   try{
-    setStatus('busy','Eszköz választása…');
+    connAt='pick';connStep('pick','act');setStatus('busy','Eszköz választása…');
     await ELM.connect();S.mode='ble';S.extSession=false;S.v={};S.hist=[];
-    await initElm();await probe();
+    connStep('pick','ok');connAt='elm';connStep('elm','act');
+    await initElm();
+    connStep('car','ok');connAt='probe';connStep('probe','act');
+    await probe();connStep('probe','ok');
     setStatus('on','Csatlakozva');keepAwake();startLoop();
-  }catch(e){log('!!',e.message||String(e));setStatus('','Nincs kapcsolat');S.mode='off';const m=String(e.message||e);if(e.name==='NotFoundError'||/^\d+$/.test(m)||/cancel/i.test(m))say('Nem választottál eszközt. Dugd be az adaptert, add rá a gyújtást, és próbáld újra.');else say('Nem sikerült csatlakozni: '+m);}
+  }catch(e){
+    log('!!',e.message||String(e));connStep(connAt,'err');S.mode='off';setStatus('','Nincs kapcsolat');
+    const m=String(e.message||e),cancel=e.name==='NotFoundError'||/^\d+$/.test(m)||/cancel/i.test(m);
+    const hint={pick:cancel?'Nem választottál eszközt. Ha nincs a listában: be van dugva az adapter, világít a lámpája, és be van kapcsolva a telefon Bluetooth-a?':'Nem sikerült kapcsolódni az adapterhez. Húzd ki, dugd vissza, és próbáld újra.',
+      elm:'Az adapter nem válaszol. Húzd ki, dugd vissza, várj 5 másodpercet, és próbáld újra.',
+      car:'Az adapter megvan, de az autó nem válaszol. Add rá a gyújtást, vagy indítsd be a motort, és próbáld újra.',
+      probe:'A kapcsolat megszakadt az értékek keresése közben. Próbáld újra.'}[connAt]||m;
+    const E=$('connErr');E.innerHTML=hint+(cancel?'':`<br><span class="note">Részletek: ${m.replace(/</g,'&lt;')}</span>`);E.hidden=false;
+  }finally{$('btnConnect').disabled=false;}
 };
 $('btnDisc').onclick=()=>{stopLoop();ELM.disconnect();S.mode='off';setStatus('','Nincs kapcsolat');};
 $('btnReprobe').onclick=async()=>{if(S.mode!=='ble')return;stopLoop();await new Promise(r=>setTimeout(r,300));await probe();setStatus('on','Csatlakozva');startLoop();};
