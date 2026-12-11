@@ -513,7 +513,9 @@ const toBytes=h=>{const a=[];for(let i=0;i+1<h.length;i+=2)a.push(parseInt(h.sub
 const ELM = {
   dev:null,rx:null,tx:null,buf:'',pending:null,chain:Promise.resolve(),
   async connect(simple){
-    const SVC=simple?[0xfff0,0xffe0,0x18f0]:[0xfff0,0xffe0,0x18f0,'e7810a71-73ae-499d-8c15-faa9aef0c3f2'];
+    const u=h=>`0000${h}-0000-1000-8000-00805f9b34fb`;
+    // Bluefy (iOS) csak teljes, szöveges UUID-t fogad el – számmal (0xfff0) azonnal „2”-es hibát ad.
+    const SVC=simple?[u('fff0'),u('ffe0')]:[u('fff0'),u('ffe0'),u('18f0'),'e7810a71-73ae-499d-8c15-faa9aef0c3f2'];
     this.dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SVC});
     this.dev.addEventListener('gattserverdisconnected',()=>{log('!!','A kapcsolat megszakadt');stopLoop();S.mode='off';setStatus('','Kapcsolat megszakadt');});
     const gatt=await this.dev.gatt.connect();
