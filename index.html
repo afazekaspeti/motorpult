@@ -621,7 +621,7 @@ function pedalStep(){
   if(P.rpm>4600&&P.down)P.rpm=4450+Math.random()*120; // leszabályzó
   const load=Math.round(8+P.thr*92);
   try{$('engFrame').contentWindow.postMessage({type:'mp',rpm:P.rpm,load,throttle:P.down?1:0},location.origin);}catch(e){}
-  try{if(SND.on)SND.update(P.rpm,load,P.thr*1.6);}catch(e){}
+  try{if(SND.on&&!ENG.on)SND.update(P.rpm,load,P.thr*1.6);}catch(e){}
   const shown=ENG.on&&ENG.rpm?ENG.rpm:P.rpm,top=ENG.on?7000:4700;$('pedRpm').textContent=Math.round(shown/10)*10;$('pedBar').style.width=Math.min(100,100*shown/top)+'%';
 }
 function pedalStart(){if(S.mode==='ble'||PEDAL.timer)return;PEDAL.timer=setInterval(pedalStep,50);}
@@ -1090,14 +1090,18 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{setTimeout(()=
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('act',t.id==='tab-'+b.dataset.tab));
   window.scrollTo(0,0);
 });
-$('btnSnd').onclick=async()=>{try{if(SND.on){SND.stop();$('btnSnd').textContent='Hang bekapcsolása';$('btnSnd').classList.add('pri');}else{await SND.start();$('btnSnd').textContent='Hang kikapcsolása';$('btnSnd').classList.remove('pri');}}catch(e){say(e.message||String(e));}};
+$('btnSnd').onclick=async()=>{try{if(SND.on){SND.stop();$('btnSnd').textContent='Hang bekapcsolása';$('btnSnd').classList.add('pri');}else{if(ENG.on){try{$('engFrame').contentWindow.postMessage({type:'mp-cmd',cmd:'toggle'},location.origin);}catch(e){}}await SND.start();$('btnSnd').textContent='Hang kikapcsolása';$('btnSnd').classList.remove('pri');}srcLine();}catch(e){say(e.message||String(e));}};
 $('btnBlip').onclick=()=>runTest('blip');$('btnRev').onclick=()=>runTest('rev');
 $('sndShiftRpm').oninput=e=>$('shiftTxt').textContent=e.target.value;
 try{const p=localStorage.getItem('mp_car');if(p&&allCars().some(c=>c.id===p))SND.carId=p;}catch(e){}
 renderCars();
 $('sndMult').oninput=e=>$('multTxt').textContent=(e.target.value/10).toFixed(1).replace('.',',')+'×';
 const ENG={on:false};
-window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(d.type==='mp-engine'){ENG.on=!!d.running;ENG.rpm=d.rpm;}if(d.type==='mp-engine-ready')$('engNote').dataset.ok='1';});
+function srcLine(){const el=$('engNote');if(!el||!el.dataset.ok)return;
+  if(ENG.on){const l=ENG.load!=null?Math.round(ENG.load*100):null;el.innerHTML=`<b style="color:var(--ok)">Szól: motorszimuláció</b> · ${ENG.name||''}`+(l!=null?`<br>gépterhelés ${l}%${ENG.under?` · kimaradás ${ENG.under}`:''}${l>=95?' – a telefon nem bírja, válassz kisebb motort':''}`:'');}
+  else if(SND.on)el.innerHTML='<b style="color:var(--warm)">Szól: régi, felvétel alapú hang</b> – ez csak gyorsítja a felvételt';
+  else el.textContent='Indítsd a motort fent, majd tartsd nyomva a GÁZ-t.';}
+window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(d.type==='mp-engine'){$('engNote').dataset.ok='1';const was=ENG.on;ENG.on=!!d.running;ENG.rpm=d.rpm;ENG.load=d.load;ENG.under=d.underruns;ENG.name=d.name;if(ENG.on&&!was&&SND.on){SND.stop();$('btnSnd').textContent='Hang bekapcsolása';$('btnSnd').classList.add('pri');}srcLine();}if(d.type==='mp-engine-ready')$('engNote').dataset.ok='1';});
 setTimeout(()=>{if(!$('engNote').dataset.ok)$('engNote').textContent='A motorhang-szimulátor itt nem érhető el (csak a GitHub-os címen, a Bluefy-ban működik). Próbáld a Régi hang fület.';},4000);
 // skála
 buildAllGauges();
