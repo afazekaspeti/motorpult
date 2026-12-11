@@ -144,6 +144,46 @@ nav button.act::after{content:'';position:absolute;left:30%;right:30%;top:0;heig
 .pedalinfo{flex:1}.pedalinfo .num{font:600 40px var(--disp);font-stretch:118%;font-variant-numeric:tabular-nums;line-height:1}
 .pedalbar{height:8px;border-radius:4px;background:#1B1E23;margin-top:10px;overflow:hidden}.pedalbar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#FF5A1F,#E53A2C)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---- Egy képernyős elrendezés ---- */
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:0!important;min-height:0!important;box-sizing:border-box}
+.top{position:relative;flex:0 0 auto;padding-bottom:8px}
+main{flex:1;min-height:0;width:100%;box-sizing:border-box;padding:0 16px 8px;overflow:hidden}
+nav{position:relative!important;flex:0 0 auto}
+.tab.act{display:flex;flex-direction:column;height:100%}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.seg{display:flex;gap:4px;background:var(--s1);border-radius:999px;padding:4px;margin:0 0 10px;flex:0 0 auto}
+.seg button{flex:1;border:0;background:none;color:var(--soft);font-size:14px;font-weight:600;padding:9px 4px;border-radius:999px;min-height:40px}
+.seg button.act{background:var(--s2);color:var(--txt);box-shadow:inset 0 0 0 1px #2C3037}
+.pane{display:none;flex:1;min-height:0;flex-direction:column;gap:10px}
+.pane.act{display:flex}
+.pane>*{margin-bottom:0}
+.scroll{overflow:auto;min-height:0;-webkit-overflow-scrolling:touch}
+.grow{flex:1;min-height:0;display:flex;flex-direction:column}
+.cell{display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0}
+.cell .g{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center;max-width:none;margin:0}
+.cell .g svg{height:100%;width:auto;max-width:100%;aspect-ratio:1}
+.cell .cap{margin:2px 0 0;flex:0 0 auto}
+.p-main .now{min-height:0;margin:0}
+.p-main .now strong{font-size:22px}
+.p-main .connect{margin:0}
+.cell.big{flex:2.3}
+.p-main .now span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.35}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;min-height:0}
+.grid2.small{flex:1}
+.grid2.fill{flex:1;grid-auto-rows:minmax(0,1fr)}
+.grid2.one{grid-template-rows:minmax(0,1fr)}
+.minor{margin:0}
+.rows .row{padding:12px 0}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#sootChart,#perfChart{width:100%;height:auto;max-height:28vh;object-fit:contain}
+.perf.grow{justify-content:center}
+#tab-dpf .banner{margin:0}
+#logBox{margin:0}
+#s1 .pedalwrap{margin:0;flex:1;min-height:0}
+#s1 .pedal{height:min(168px,100%)}
+#s2 .profiles{flex:1;align-content:start}
 </style>
 </head>
 <body>
@@ -153,94 +193,118 @@ nav button.act::after{content:'';position:absolute;left:30%;right:30%;top:0;heig
 </div>
 
 <main>
-  <div class="connect" id="connectRow">
-    <button class="btn pri" id="btnConnect">Csatlakozás</button>
-    <button class="btn" id="btnDemo">Demó</button>
-  </div>
-  <div class="warnbox" id="bleWarn" hidden>Ez a böngésző nem tud Bluetooth-on csatlakozni. iPhone-on nyisd meg a <b>Bluefy</b>-ban; addig a Demóval próbálhatod.</div>
-
   <!-- MŰSZERFAL -->
   <section class="tab act" id="tab-dash">
-    <div class="assist" id="warmCard" hidden><i class="dot"></i><div style="flex:1"><b id="warmT">Hideg motor</b><span id="warmS"></span><div class="bar"><b id="warmBar"></b></div></div></div>
-    <div class="assist" id="turboCard" hidden><i class="dot"></i><div><b id="turboT">Turbóhűtés</b><span id="turboS"></span></div><div class="tm" id="turboTm"></div></div>
-    <div class="now" id="nowBox"><small id="nowK">Most</small><strong id="nowT">Nincs kapcsolat</strong><span id="nowS">Csatlakozz az adapterhez, vagy indítsd a demót.</span></div>
-    <div class="g big" id="gRpm" role="img" aria-label="Fordulatszám-mérő"></div>
-    <div class="gauges">
-      <div><div class="g" id="gBoost" role="img" aria-label="Töltőnyomás"></div><div class="cap">Töltőnyomás <span id="sBoost"></span></div></div>
-      <div><div class="g" id="gCool" role="img" aria-label="Hűtővíz-hőfok"></div><div class="cap">Hűtővíz</div></div>
-      <div><div class="g" id="gOil" role="img" aria-label="Olajhőfok"></div><div class="cap">Motorolaj</div></div>
-      <div><div class="g" id="gVolt" role="img" aria-label="Akkufeszültség"></div><div class="cap">Akku</div></div>
-      <div><div class="g" id="gLoad" role="img" aria-label="Motorterhelés"></div><div class="cap">Terhelés</div></div>
-      <div><div class="g" id="gSoot" role="img" aria-label="DPF koromtelítettség"></div><div class="cap">DPF korom</div></div>
+    <h2 class="vh">Műszerfal</h2>
+    <div class="seg" role="tablist"><button class="act" data-p="d1">Fő</button><button data-p="d2">Órák</button></div>
+    <div class="pane act p-main" id="d1">
+      <div class="assist" id="warmCard" hidden><i class="dot"></i><div style="flex:1"><b id="warmT">Hideg motor</b><span id="warmS"></span><div class="bar"><b id="warmBar"></b></div></div></div>
+      <div class="assist" id="turboCard" hidden><i class="dot"></i><div><b id="turboT">Turbóhűtés</b><span id="turboS"></span></div><div class="tm" id="turboTm"></div></div>
+      <div class="now" id="nowBox"><small id="nowK">Most</small><strong id="nowT">Nincs kapcsolat</strong><span id="nowS">Csatlakozz az adapterhez, vagy indítsd a demót.</span></div>
+      <div class="connect" id="connectRow"><button class="btn pri" id="btnConnect">Csatlakozás</button><button class="btn" id="btnDemo">Demó</button></div>
+      <div class="warnbox" id="bleWarn" hidden>Ez a böngésző nem tud Bluetooth-on csatlakozni. iPhone-on nyisd meg a <b>Bluefy</b>-ban; addig a Demóval próbálhatod.</div>
+      <div class="cell big"><div class="g" id="gRpm" role="img" aria-label="Fordulatszám-mérő"></div></div>
+      <div class="grid2 small">
+        <div class="cell"><div class="g" id="gBoost" role="img" aria-label="Töltőnyomás"></div><div class="cap">Töltőnyomás <span id="sBoost"></span></div></div>
+        <div class="cell"><div class="g" id="gCool" role="img" aria-label="Hűtővíz-hőfok"></div><div class="cap">Hűtővíz</div></div>
+      </div>
+      <div class="strip" id="dashStrip" hidden>Nincs adat</div>
     </div>
-    <p class="minor">Szívólevegő <b id="vIat">–</b> · olaj: <span id="sOil">–</span></p>
-    <div class="strip" id="dashStrip" hidden>Nincs adat</div>
+    <div class="pane" id="d2">
+      <div class="grid2 fill">
+        <div class="cell"><div class="g" id="gOil" role="img" aria-label="Olajhőfok"></div><div class="cap">Motorolaj</div></div>
+        <div class="cell"><div class="g" id="gVolt" role="img" aria-label="Akkufeszültség"></div><div class="cap">Akku</div></div>
+        <div class="cell"><div class="g" id="gLoad" role="img" aria-label="Motorterhelés"></div><div class="cap">Terhelés</div></div>
+        <div class="cell"><div class="g" id="gIat" role="img" aria-label="Szívólevegő-hőfok"></div><div class="cap">Szívólevegő <span hidden id="vIat"></span></div></div>
+        <div class="cell"><div class="g" id="gSoot" role="img" aria-label="DPF koromtelítettség"></div><div class="cap">DPF korom</div></div>
+        <div class="cell"><div class="g" id="gExhD" role="img" aria-label="Hőfok a DPF előtt"></div><div class="cap">DPF előtt</div></div>
+      </div>
+      <p class="minor">olajhőfok forrása: <span id="sOil">–</span></p>
+    </div>
   </section>
 
   <!-- DPF -->
   <section class="tab" id="tab-dpf">
-    <h2>Részecskeszűrő</h2>
-    <div class="banner" id="regenBanner"><b>Regenerál – ne állítsd le a motort!</b>Ha lehet, vezess tovább 2000 fölötti fordulaton, amíg ez az üzenet eltűnik.<div id="regenProg" style="margin-top:10px;font-weight:600"></div><div class="bar" style="background:#0003"><b id="regenBar" style="background:#1A1208"></b></div></div>
-    <div class="card" id="fcCard"><div class="note">Következő regenerálás</div><div class="num" style="font-size:34px;font-weight:700" id="fcMain">–</div><div class="note" id="fcSub">Az előrejelzéshez néhány km adat kell.</div></div>
-    <div class="duo2">
-      <div><div class="g" id="gSoot2" role="img" aria-label="Koromtelítettség"></div><div class="cap note" style="text-align:center">Korom</div></div>
-      <div><div class="g" id="gExh" role="img" aria-label="Hőfok a DPF előtt"></div><div class="cap note" style="text-align:center">DPF előtt</div></div>
+    <h2 class="vh">Részecskeszűrő</h2>
+    <div class="seg"><button class="act" data-p="p1">Állapot</button><button data-p="p2">Adatok</button><button data-p="p3">Előzmények</button></div>
+    <div class="pane act" id="p1">
+      <div class="banner" id="regenBanner"><b>Regenerál – ne állítsd le a motort!</b>Vezess tovább 2000 fölötti fordulaton, amíg ez eltűnik.<div id="regenProg" style="margin-top:8px;font-weight:600"></div><div class="bar" style="background:#0003"><b id="regenBar" style="background:#1A1208"></b></div></div>
+      <div class="card" id="fcCard"><div class="note">Következő regenerálás</div><div class="num" style="font-size:30px;font-weight:700" id="fcMain">–</div><div class="note clamp" id="fcSub">Az előrejelzéshez néhány km adat kell.</div></div>
+      <div class="grid2 fill one">
+        <div class="cell"><div class="g" id="gSoot2" role="img" aria-label="Koromtelítettség"></div><div class="cap">Korom</div></div>
+        <div class="cell"><div class="g" id="gExh" role="img" aria-label="Hőfok a DPF előtt"></div><div class="cap">DPF előtt</div></div>
+      </div>
     </div>
-    <div class="card">
-      <div class="row"><span>Korom – számított</span><span id="dSootCalc">–</span></div>
-      <div class="row"><span>Korom – mért</span><span id="dSootMeas">–</span></div>
-      <div class="row"><span>Km az utolsó regen óta</span><span id="dDist">–</span></div>
-      <div class="row"><span>Idő az utolsó regen óta</span><span id="dTime">–</span></div>
-      <div class="row"><span>Hőfok DPF előtt</span><span id="dTin">–</span></div>
-      <div class="row"><span>Hőfok DPF után</span><span id="dTout">–</span></div>
-      <div class="row"><span>Hamu</span><span id="dAsh">–</span></div>
-      <div class="row"><span>Megszakított regenerálások</span><span id="dInt">–</span></div>
+    <div class="pane" id="p2">
+      <div class="card rows">
+        <div class="row"><span>Korom – számított</span><span id="dSootCalc">–</span></div>
+        <div class="row"><span>Korom – mért</span><span id="dSootMeas">–</span></div>
+        <div class="row"><span>Km az utolsó regen óta</span><span id="dDist">–</span></div>
+        <div class="row"><span>Idő az utolsó regen óta</span><span id="dTime">–</span></div>
+        <div class="row"><span>Hőfok DPF előtt</span><span id="dTin">–</span></div>
+        <div class="row"><span>Hőfok DPF után</span><span id="dTout">–</span></div>
+        <div class="row"><span>Hamu</span><span id="dAsh">–</span></div>
+        <div class="row"><span>Megszakított regenerálások</span><span id="dInt">–</span></div>
+      </div>
     </div>
-    <div class="card"><h3>Telítettség az elmúlt percekben</h3><canvas id="sootChart" width="600" height="320"></canvas></div>
-    <div class="card"><h3>Regenerálás-napló</h3><div id="regenLog"><div class="note">Még nincs rögzített regenerálás.</div></div></div>
+    <div class="pane" id="p3">
+      <div class="card"><h3>Telítettség az elmúlt percekben</h3><canvas id="sootChart" width="600" height="300"></canvas></div>
+      <div class="card grow"><h3>Regenerálások</h3><div class="scroll" id="regenLog"><div class="note">Még nincs rögzített regenerálás.</div></div></div>
+    </div>
   </section>
 
   <!-- KÓDOK -->
   <section class="tab" id="tab-dtc">
-    <h2>Hibakódok</h2>
-    <div class="connect"><button class="btn pri" id="btnReadDtc">Kódok olvasása</button><button class="btn warn" id="btnClearDtc">Törlés</button></div>
-    <div id="dtcList"><div class="empty">Még nem olvastál kódot.</div></div>
-    <p class="note">A törlés a motorvezérlő hibatárát üríti. Ha a hiba oka megmaradt, a kód visszajön. Törlés előtt érdemes lefotózni a listát.</p>
+    <h2 class="vh">Hibakódok</h2>
+    <div class="pane act">
+      <div class="connect"><button class="btn pri" id="btnReadDtc">Kódok olvasása</button><button class="btn warn" id="btnClearDtc">Törlés</button></div>
+      <div class="scroll" id="dtcList"><div class="empty">Még nem olvastál kódot.</div></div>
+      <p class="note">A törlés üríti a hibatárat; ha a hiba oka megmaradt, a kód visszajön. Előtte fotózd le a listát.</p>
+    </div>
   </section>
 
   <!-- 0–100 -->
   <section class="tab" id="tab-perf">
-    <h2>0–100 mérés</h2>
-    <div class="card perf">
-      <div class="big" id="pTime">–<small>s</small></div>
-      <div class="st" id="pState">Állj meg, élesítsd a mérést, aztán indulj.</div>
-      <canvas id="perfChart" width="600" height="320" style="margin-top:14px"></canvas>
+    <h2 class="vh">0–100 mérés</h2>
+    <div class="seg"><button class="act" data-p="f1">Mérés</button><button data-p="f2">Korábbiak</button></div>
+    <div class="pane act" id="f1">
+      <div class="card perf grow">
+        <div class="big" id="pTime">–<small>s</small></div>
+        <div class="st" id="pState">Állj meg, élesítsd a mérést, aztán indulj.</div>
+        <canvas id="perfChart" width="600" height="320" style="margin-top:12px"></canvas>
+      </div>
+      <div class="connect"><button class="btn pri" id="btnArm">Mérés élesítése</button><button class="btn" id="btnDisarm">Mégse</button></div>
     </div>
-    <div class="connect"><button class="btn pri" id="btnArm">Mérés élesítése</button><button class="btn" id="btnDisarm">Mégse</button></div>
-    <div class="card hist"><h3>Korábbi mérések</h3><div id="perfHist"><div class="note">Még nincs mérés.</div></div></div>
-    <p class="note">Mérés közben az app csak a sebességet kérdezi, és a 100 km/h átlépését két minta között kiszámolja. Pontosság kb. ±0,2 s. Csak zárt pályán vagy szabályos körülmények között mérj.</p>
+    <div class="pane" id="f2">
+      <div class="card hist grow"><div class="scroll" id="perfHist"><div class="note">Még nincs mérés.</div></div></div>
+      <p class="note">Pontosság kb. ±0,2 s. Csak zárt pályán vagy szabályos körülmények között mérj.</p>
+    </div>
   </section>
 
   <!-- HANG -->
   <section class="tab" id="tab-snd">
-    <h2>Motorhang</h2>
-    <div class="card" style="padding:0;overflow:hidden">
-      <iframe id="engFrame" title="Motorhang-szimulátor" src="engine/bridge.html" style="width:100%;height:380px;border:0;display:block;background:var(--bg)" allow="autoplay"></iframe>
+    <h2 class="vh">Motorhang</h2>
+    <div class="seg"><button class="act" data-p="s1">Motor</button><button data-p="s2">Régi hang</button><button data-p="s3">Felvétel</button><button data-p="s4">Beállítás</button></div>
+    <div class="pane act" id="s1">
+      <div class="card" style="padding:0;overflow:hidden;flex:0 0 auto">
+        <iframe id="engFrame" title="Motorhang-szimulátor" src="engine/bridge.html" style="width:100%;height:330px;border:0;display:block;background:var(--bg)" allow="autoplay"></iframe>
+      </div>
+      <div class="pedalwrap" id="pedalWrap">
+        <button class="pedal" id="pedal" aria-label="Gázpedál – nyomva tartva pörög a motor">GÁZ</button>
+        <div class="pedalinfo"><div class="note">Fordulat</div><div class="num" id="pedRpm">800</div><div class="pedalbar"><b id="pedBar"></b></div><p class="note" id="engNote" style="margin:8px 0 0">Indítsd a motort fent, majd tartsd nyomva a GÁZ-t.</p></div>
+      </div>
     </div>
-    <div class="pedalwrap" id="pedalWrap">
-      <button class="pedal" id="pedal" aria-label="Gázpedál – nyomva tartva pörög a motor">GÁZ</button>
-      <div class="pedalinfo"><div class="note">Fordulat</div><div class="num" id="pedRpm">800</div><div class="pedalbar"><b id="pedBar"></b></div><p class="note" id="pedNote" style="margin:8px 0 0">Indítsd a motort fent, majd tartsd nyomva a GÁZ gombot.</p></div>
+    <div class="pane" id="s2">
+      <div class="card">
+        <div class="soundbig"><div><div class="l note">Hang fordulat</div><div class="num" id="sndRpm">–</div></div><button class="btn pri" id="btnSnd" style="flex:0 0 46%">Hang bekapcsolása</button></div>
+        <div class="meter"><b id="sndMeter"></b></div>
+        <p class="note" id="sndSrc" style="margin:10px 0 0">Forrás: nincs adat – próbáld a gázfröccs gombot.</p>
+      </div>
+      <div class="profiles scroll" id="carList"></div>
+      <div class="connect"><button class="btn" id="btnBlip">Gázfröccs</button><button class="btn" id="btnRev">Felpörgetés</button></div>
     </div>
-    <p class="note" id="engNote">Válassz motort, nyomd meg a Motor indítása gombot. Csatlakozott autónál vagy Demó módban a motor a valódi fordulatod és gázállásod szerint pörög; Demóban és kapcsolat nélkül a GÁZ gombbal pörgetheted. A hang fizikai szimulációból jön (engine-sim, Ange Yaghi, MIT licenc).</p>
-    <details class="card"><summary style="font-weight:600">Felvétel alapú hang (régi)</summary>
-    <div class="card">
-      <div class="soundbig"><div><div class="l note">Hang fordulat</div><div class="num" id="sndRpm">–</div></div><button class="btn pri" id="btnSnd" style="flex:0 0 46%">Hang bekapcsolása</button></div>
-      <div class="meter"><b id="sndMeter"></b></div>
-      <p class="note" id="sndSrc" style="margin:10px 0 0">Forrás: nincs adat – próbáld a gázfröccs gombot.</p>
-    </div>
-    <h3 style="margin:16px 0 10px">Hangforrás</h3>
-    <div class="profiles" id="carList"></div>
-    <div class="card">
+    <div class="pane" id="s3">
+    <div class="card grow scroll">
       <h3>Új autóhang felvétele</h3>
       <p class="note" style="margin:0 0 10px">Vegyél fel egy valódi autót (a sajátodat vagy egy haverét): állva, járó motorral, a telefont kb. fél méterre a kipufogótól tartva, szélcsendben. Az app a te fordulatod szerint hangolja.</p>
       <input id="recName" placeholder="Név, pl. Peti BMW-je" style="width:100%;background:var(--bg);border:1px solid var(--edge);border-radius:12px;color:var(--txt);padding:12px;font:16px 'Inter';margin-bottom:12px">
@@ -253,6 +317,8 @@ nav button.act::after{content:'';position:absolute;left:30%;right:30%;top:0;heig
       <input type="file" id="recFile" accept="audio/*" hidden>
       <div class="connect" style="margin-top:14px"><button class="btn ghost" id="btnPreview">Meghallgatás</button><button class="btn pri" id="btnSaveCar">Mentés</button></div>
     </div>
+    </div>
+    <div class="pane" id="s4">
     <div class="card">
       <h3>Beállítások</h3>
       <label class="note">Hangerő</label><input type="range" class="slider" id="sndVol" min="0" max="100" value="60">
@@ -261,30 +327,31 @@ nav button.act::after{content:'';position:absolute;left:30%;right:30%;top:0;heig
       <label class="chk"><input type="checkbox" id="sndShift"> Váltásjelző hang</label>
       <label class="note">Váltásjelző fordulat: <b id="shiftTxt">3800</b></label><input type="range" class="slider" id="sndShiftRpm" min="2500" max="4800" step="100" value="3800">
     </div>
-    <div class="connect"><button class="btn" id="btnBlip">Gázfröccs (teszt)</button><button class="btn" id="btnRev">Felpörgetés (teszt)</button></div>
-    <p class="note">A beépített hangok valódi felvételek, szabadon felhasználhatók (CC0): AC Cobra – BigSoundBank.com, Versenyautó – OpenGameArt, domasx2. A hangot az app a valódi fordulatszám és terhelés szerint hangolja. Ha a telefon Bluetooth-on vagy CarPlay-en a kocsi hangrendszerére szól, ott hallod. Vezetés közben ne állítgasd, és ne legyen olyan hangos, hogy elnyomja a mentőautót.</p>
-    </details>
+      <p class="note">Beépített hangok (CC0): AC Cobra – BigSoundBank.com, Versenyautó – OpenGameArt, domasx2. Motorszimuláció: engine-sim, Ange Yaghi (MIT).</p>
+    </div>
   </section>
 
   <!-- NAPLÓ -->
   <section class="tab" id="tab-log">
-    <h2>Napló és beállítások</h2>
-    <div class="card">
-      <h3>Talált mérőértékek</h3>
-      <table class="tbl"><thead><tr><th>Jel</th><th>Kód</th><th>Érték</th></tr></thead><tbody id="mapBody"></tbody></table>
-      <div class="connect" style="margin-top:12px"><button class="btn" id="btnReprobe">Újrakeresés</button></div>
+    <h2 class="vh">Napló és beállítások</h2>
+    <div class="seg"><button class="act" data-p="l1">Értékek</button><button data-p="l2">Beállítás</button><button data-p="l3">Konzol</button></div>
+    <div class="pane act" id="l1">
+      <div class="card grow"><div class="scroll"><table class="tbl"><thead><tr><th>Jel</th><th>Kód</th><th>Érték</th></tr></thead><tbody id="mapBody"></tbody></table></div></div>
+      <div class="connect"><button class="btn" id="btnReprobe">Újrakeresés</button></div>
     </div>
-    <div class="card">
-      <label class="chk"><input type="checkbox" id="optExt"> Kiterjesztett munkamenet (1003) – csak ha az alap nem ad DPF-adatot</label>
-      <label class="chk"><input type="checkbox" id="optSpeech" checked> Hangos bemondás regeneráláskor</label>
-      <label class="chk"><input type="checkbox" id="optWake" checked> Képernyő ébren tartása</label>
+    <div class="pane" id="l2">
+      <div class="card">
+        <label class="chk"><input type="checkbox" id="optExt"> Kiterjesztett munkamenet (1003) – csak ha az alap nem ad DPF-adatot</label>
+        <label class="chk"><input type="checkbox" id="optSpeech" checked> Hangos bemondás regeneráláskor</label>
+        <label class="chk"><input type="checkbox" id="optWake" checked> Képernyő ébren tartása</label>
+      </div>
+      <div class="connect"><button class="btn ghost" id="btnDisc">Kapcsolat bontása</button></div>
     </div>
-    <div class="card">
-      <h3>Konzol</h3>
+    <div class="pane" id="l3">
       <div class="con"><input id="conCmd" placeholder="pl. 22208B vagy ATRV" autocapitalize="characters" autocomplete="off"><button class="btn pri" style="flex:0 0 auto" id="btnCon">Küld</button></div>
-      <pre id="logBox"></pre>
-      <div class="connect" style="margin-top:12px"><button class="btn" id="btnDl">Napló letöltése</button><button class="btn ghost" id="btnDisc">Kapcsolat bontása</button></div>
-      <p class="note">Ha valami nem működik, töltsd le a naplót, és küldd el Claude-nak: ebből derül ki, mit válaszolt az autó.</p>
+      <pre id="logBox" class="grow scroll"></pre>
+      <div class="connect"><button class="btn" id="btnDl">Napló letöltése</button></div>
+      <p class="note">Ha valami nem működik, töltsd le a naplót, és küldd el Claude-nak.</p>
     </div>
   </section>
 </main>
@@ -357,7 +424,7 @@ const S = {mode:'off', v:{}, map:{}, dtc:null, log:[], raw:[], hist:[], regen:fa
 const $ = id => document.getElementById(id);
 const fmt = (x,d=0) => (x==null||isNaN(x)) ? '–' : Number(x).toFixed(d).replace('.',',');
 function log(dir,txt){const line=`${new Date().toLocaleTimeString('hu-HU')} ${dir} ${txt}`;S.log.push(line);if(S.log.length>400)S.log.shift();const b=$('logBox');b.textContent=S.log.slice(-120).join('\n');b.scrollTop=b.scrollHeight;}
-function setStatus(cls,txt){const p=$('status');p.className='pill '+cls;$('statusTxt').textContent=txt;}
+function setStatus(cls,txt){const p=$('status');p.className='pill '+cls;$('statusTxt').textContent=txt;const cr=$('connectRow');if(cr)cr.hidden=!!cls&&cls!=='busy';if(cls)$('bleWarn').hidden=true;}
 
 // ---------- Dekódolás ----------
 const DEC = {
@@ -505,7 +572,7 @@ function stopLoop(){loopOn=false;}
 
 // ---------- Gázpedál (Hang fül, demó / kapcsolat nélkül) ----------
 const PEDAL={down:false,rpm:800,thr:0,timer:null};
-function pedalActive(){return S.mode!=='ble'&&$('tab-snd').classList.contains('act');}
+function pedalActive(){return S.mode!=='ble'&&$('tab-snd').classList.contains('act')&&$('s1').classList.contains('act');}
 function pedalStep(){
   if(!pedalActive()){clearInterval(PEDAL.timer);PEDAL.timer=null;return;}
   const dt=0.05,P=PEDAL;
@@ -528,6 +595,17 @@ function pedalStart(){if(S.mode==='ble'||PEDAL.timer)return;PEDAL.timer=setInter
   b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();PEDAL.down=true;b.classList.add('down');pedalStart();}});
   b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')off();});
 })();
+
+
+// ---------- Alfülek (nincs görgetés) ----------
+function showPane(tab,id){tab.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('act',x.dataset.p===id));tab.querySelectorAll('.pane').forEach(x=>x.classList.toggle('act',x.id===id));if(id==='s1')pedalStart();try{if(typeof drawSoot==='function')drawSoot();}catch(e){}}
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>showPane(tab,b.dataset.p));
+  let x0=null,y0=0;
+  tab.addEventListener('touchstart',e=>{if(e.target.closest('input,iframe,.pedal,.scroll,canvas')){x0=null;return;}x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});
+  tab.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx))return;
+    const bs=[...tab.querySelectorAll('.seg button')];if(!bs.length)return;const i=bs.findIndex(b=>b.classList.contains('act'));const j=i+(dx<0?1:-1);if(j>=0&&j<bs.length)showPane(tab,bs[j].dataset.p);},{passive:true});
+});
 
 // ---------- Mutatós órák ----------
 const G={};
@@ -570,6 +648,8 @@ function buildAllGauges(){
   buildGauge('gVolt',{min:10,max:16,major:2,minor:.5,red:[[10,11.5],[15.2,16]],unit:'V',dec:1});
   buildGauge('gLoad',{min:0,max:100,major:25,minor:5,unit:'%'});
   buildGauge('gSoot',{min:0,max:24,major:6,minor:2,red:[[20,24]],unit:'g',dec:1});
+  buildGauge('gIat',{min:-20,max:80,major:20,minor:5,red:[[60,80]],unit:'°C'});
+  buildGauge('gExhD',{min:0,max:800,major:200,minor:50,red:[[650,800]],unit:'°C'});
   buildGauge('gSoot2',{min:0,max:24,major:6,minor:2,red:[[20,24]],unit:'g',dec:1});
   buildGauge('gExh',{min:0,max:800,major:200,minor:50,red:[[650,800]],unit:'°C'});
 }
@@ -598,7 +678,7 @@ function tick(){
   const soot=!isNaN(v.sootMeas)&&v.sootMeas!=null?v.sootMeas:v.sootCalc;
   setGauge('gRpm',v.rpm,v.speed==null||isNaN(v.speed)?'–':String(Math.round(v.speed)));
   setGauge('gBoost',boost);setGauge('gCool',v.coolant);setGauge('gOil',v.oilTemp);setGauge('gVolt',v.volt);setGauge('gLoad',v.load);
-  setGauge('gSoot',soot);setGauge('gSoot2',soot);setGauge('gExh',v.tBefore);
+  setGauge('gSoot',soot);setGauge('gSoot2',soot);setGauge('gExh',v.tBefore);setGauge('gExhD',v.tBefore);setGauge('gIat',v.iat);
   $('vIat').textContent=fmt(v.iat)+' °C';
   $('sOil').textContent=S.map.oilTemp||S.mode==='demo'?'VAG-érzékelő':'nem található';
   // DPF
@@ -931,7 +1011,6 @@ $('btnDl').onclick=()=>{
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{setTimeout(()=>{if(b.dataset.tab==='snd')pedalStart();},0);
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('act',x===b));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('act',t.id==='tab-'+b.dataset.tab));
-  $('connectRow').hidden=b.dataset.tab!=='dash';if(b.dataset.tab!=='dash')$('bleWarn').hidden=true;else if(!navigator.bluetooth)$('bleWarn').hidden=false;
   window.scrollTo(0,0);
 });
 $('btnSnd').onclick=async()=>{try{if(SND.on){SND.stop();$('btnSnd').textContent='Hang bekapcsolása';$('btnSnd').classList.add('pri');}else{await SND.start();$('btnSnd').textContent='Hang kikapcsolása';$('btnSnd').classList.remove('pri');}}catch(e){say(e.message||String(e));}};
@@ -942,7 +1021,7 @@ renderCars();
 $('sndMult').oninput=e=>$('multTxt').textContent=(e.target.value/10).toFixed(1).replace('.',',')+'×';
 const ENG={on:false};
 window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(d.type==='mp-engine')ENG.on=!!d.running;if(d.type==='mp-engine-ready')$('engNote').dataset.ok='1';});
-setTimeout(()=>{if(!$('engNote').dataset.ok)$('engNote').textContent='A motorhang-szimulátor itt nem érhető el (csak a GitHub-os címen, a Bluefy-ban működik). Lent a régi, felvétel alapú hangot használhatod.';},4000);
+setTimeout(()=>{if(!$('engNote').dataset.ok)$('engNote').textContent='A motorhang-szimulátor itt nem érhető el (csak a GitHub-os címen, a Bluefy-ban működik). Próbáld a Régi hang fület.';},4000);
 // skála
 buildAllGauges();
 
