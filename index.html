@@ -9,12 +9,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{--bg:#08090B;--s1:#111317;--s2:#171A1F;--line:#22262C;--txt:#F2F2F0;--soft:#9096A0;--dim:#7A808A;--red:#E53A2C;--ok:#8FD3A6;--amber:#E8B04A;--blue:#7DB4EE;
+:root{--bg:#0A0B0D;--s1:#131519;--s2:#1A1D22;--line:#1F2228;--txt:#F2F2F0;--soft:#9096A0;--dim:#7A808A;--red:#E53A2C;--ok:#8FD3A6;--amber:#E8B04A;--blue:#7DB4EE;
   --green:var(--ok);--orange:var(--red);--edge:var(--line);--panel:var(--s1);
   --disp:'Archivo','Inter',system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;background:radial-gradient(130% 55% at 50% 0%,#191B20 0%,#08090B 62%) fixed,var(--bg);color:var(--txt);font:16px/1.5 'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 ::selection{background:var(--red);color:#fff}
 body{min-height:100vh;padding:0 0 calc(84px + env(safe-area-inset-bottom))}
 h1,h2,h3,.num{font-family:var(--disp);font-stretch:118%;font-variant-numeric:tabular-nums}
@@ -184,6 +184,30 @@ nav{position:relative!important;flex:0 0 auto}
 #s1 .pedalwrap{margin:0;flex:1;min-height:0}
 #s1 .pedal{height:min(168px,100%)}
 #s2 .profiles{flex:1;align-content:start}
+
+/* ---- Letisztult: csak a fordulat óra, a többi szám + sáv ---- */
+.card{border:1px solid var(--line)}
+.rpmwrap{flex:1;min-height:0;display:flex;justify-content:center;align-items:center}
+.arc{height:100%;max-width:100%;aspect-ratio:200/172;display:flex}
+.arc svg{width:100%;height:100%}
+.arcf{transition:stroke-dasharray .35s cubic-bezier(.2,.8,.2,1),stroke .35s}
+.tiles{display:grid;gap:8px;flex:0 0 auto}
+.tiles.t3{grid-template-columns:repeat(3,1fr)}
+.tiles.t2{grid-template-columns:1fr 1fr}
+.tile{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;min-width:0;align-items:stretch;justify-content:flex-start}
+.tile.wide{grid-column:1/-1}
+.tl{display:block;color:var(--soft);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv{display:flex;align-items:baseline;gap:4px;font-family:var(--disp);font-stretch:118%;font-variant-numeric:tabular-nums}
+.tv b{font-size:30px;font-weight:600;line-height:1.05;color:var(--c,var(--txt));transition:color .3s}
+.t3 .tv b{font-size:26px}
+.tv small{color:var(--dim);font-size:13px;font-family:Inter,sans-serif}
+.tv em{margin-left:auto;font-style:normal;color:var(--soft);font-size:14px;font-family:Inter,sans-serif}
+.tb{display:block;position:relative;height:5px;border-radius:3px;background:#1E2127;margin-top:6px;overflow:visible}
+.tb i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:var(--c,#E9ECEF);transition:width .35s cubic-bezier(.2,.8,.2,1),background .3s}
+.tb u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#E9ECEF;border-radius:1px;display:none}
+.spark{padding:12px 14px}
+.sph{display:flex;gap:14px;align-items:center;font-size:13px;color:var(--soft);margin-bottom:6px}.sph i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.sph .note{margin-left:auto}
+#sparkC{flex:1;min-height:0;width:100%;display:block}
 </style>
 </head>
 <body>
@@ -196,30 +220,31 @@ nav{position:relative!important;flex:0 0 auto}
   <!-- MŰSZERFAL -->
   <section class="tab act" id="tab-dash">
     <h2 class="vh">Műszerfal</h2>
-    <div class="seg" role="tablist"><button class="act" data-p="d1">Fő</button><button data-p="d2">Órák</button></div>
+    <div class="seg" role="tablist"><button class="act" data-p="d1">Fő</button><button data-p="d2">Adatok</button></div>
     <div class="pane act p-main" id="d1">
       <div class="assist" id="warmCard" hidden><i class="dot"></i><div style="flex:1"><b id="warmT">Hideg motor</b><span id="warmS"></span><div class="bar"><b id="warmBar"></b></div></div></div>
       <div class="assist" id="turboCard" hidden><i class="dot"></i><div><b id="turboT">Turbóhűtés</b><span id="turboS"></span></div><div class="tm" id="turboTm"></div></div>
       <div class="now" id="nowBox"><small id="nowK">Most</small><strong id="nowT">Nincs kapcsolat</strong><span id="nowS">Csatlakozz az adapterhez, vagy indítsd a demót.</span></div>
       <div class="connect" id="connectRow"><button class="btn pri" id="btnConnect">Csatlakozás</button><button class="btn" id="btnDemo">Demó</button></div>
       <div class="warnbox" id="bleWarn" hidden>Ez a böngésző nem tud Bluetooth-on csatlakozni. iPhone-on nyisd meg a <b>Bluefy</b>-ban; addig a Demóval próbálhatod.</div>
-      <div class="cell big"><div class="g" id="gRpm" role="img" aria-label="Fordulatszám-mérő"></div></div>
-      <div class="grid2 small">
-        <div class="cell"><div class="g" id="gBoost" role="img" aria-label="Töltőnyomás"></div><div class="cap">Töltőnyomás <span id="sBoost"></span></div></div>
-        <div class="cell"><div class="g" id="gCool" role="img" aria-label="Hűtővíz-hőfok"></div><div class="cap">Hűtővíz</div></div>
+      <div class="rpmwrap"><div class="arc" id="aRpm" role="img" aria-label="Fordulatszám"></div></div>
+      <div class="tiles t3">
+        <div class="tile" id="tBoost"><span class="tl">Töltőnyomás <span id="sBoost"></span></span><span class="tv"><b>–</b><small>bar</small></span><span class="tb"><i></i></span></div>
+        <div class="tile" id="tCool"><span class="tl">Hűtővíz</span><span class="tv"><b>–</b><small>°C</small></span><span class="tb"><i></i></span></div>
+        <div class="tile" id="tOil"><span class="tl">Olaj</span><span class="tv"><b>–</b><small>°C</small></span><span class="tb"><i></i></span></div>
       </div>
       <div class="strip" id="dashStrip" hidden>Nincs adat</div>
     </div>
     <div class="pane" id="d2">
-      <div class="grid2 fill">
-        <div class="cell"><div class="g" id="gOil" role="img" aria-label="Olajhőfok"></div><div class="cap">Motorolaj</div></div>
-        <div class="cell"><div class="g" id="gVolt" role="img" aria-label="Akkufeszültség"></div><div class="cap">Akku</div></div>
-        <div class="cell"><div class="g" id="gLoad" role="img" aria-label="Motorterhelés"></div><div class="cap">Terhelés</div></div>
-        <div class="cell"><div class="g" id="gIat" role="img" aria-label="Szívólevegő-hőfok"></div><div class="cap">Szívólevegő <span hidden id="vIat"></span></div></div>
-        <div class="cell"><div class="g" id="gSoot" role="img" aria-label="DPF koromtelítettség"></div><div class="cap">DPF korom</div></div>
-        <div class="cell"><div class="g" id="gExhD" role="img" aria-label="Hőfok a DPF előtt"></div><div class="cap">DPF előtt</div></div>
+      <div class="tiles t2">
+        <div class="tile" id="tVolt"><span class="tl">Akku</span><span class="tv"><b>–</b><small>V</small></span><span class="tb"><i></i></span></div>
+        <div class="tile" id="tLoad"><span class="tl">Terhelés</span><span class="tv"><b>–</b><small>%</small></span><span class="tb"><i></i></span></div>
+        <div class="tile" id="tIat"><span class="tl">Szívólevegő</span><span class="tv"><b>–</b><small>°C</small></span><span class="tb"><i></i></span></div>
+        <div class="tile" id="tExhD"><span class="tl">DPF előtt</span><span class="tv"><b>–</b><small>°C</small></span><span class="tb"><i></i></span></div>
+        <div class="tile wide" id="tSoot"><span class="tl">DPF korom</span><span class="tv"><b>–</b><small>g</small><em id="tSootPct"></em></span><span class="tb"><i></i><u id="tSootMark"></u></span></div>
       </div>
-      <p class="minor">olajhőfok forrása: <span id="sOil">–</span></p>
+      <div class="card spark grow"><div class="sph"><span><i style="background:#E9ECEF"></i>Fordulat</span><span><i style="background:#3FD0E0"></i>Töltőnyomás</span><span class="note">utolsó 60 mp</span></div><canvas id="sparkC"></canvas></div>
+      <p class="minor">olajhőfok forrása: <span id="sOil">–</span> <span hidden id="vIat"></span></p>
     </div>
   </section>
 
@@ -230,9 +255,10 @@ nav{position:relative!important;flex:0 0 auto}
     <div class="pane act" id="p1">
       <div class="banner" id="regenBanner"><b>Regenerál – ne állítsd le a motort!</b>Vezess tovább 2000 fölötti fordulaton, amíg ez eltűnik.<div id="regenProg" style="margin-top:8px;font-weight:600"></div><div class="bar" style="background:#0003"><b id="regenBar" style="background:#1A1208"></b></div></div>
       <div class="card" id="fcCard"><div class="note">Következő regenerálás</div><div class="num" style="font-size:30px;font-weight:700" id="fcMain">–</div><div class="note clamp" id="fcSub">Az előrejelzéshez néhány km adat kell.</div></div>
-      <div class="grid2 fill one">
-        <div class="cell"><div class="g" id="gSoot2" role="img" aria-label="Koromtelítettség"></div><div class="cap">Korom</div></div>
-        <div class="cell"><div class="g" id="gExh" role="img" aria-label="Hőfok a DPF előtt"></div><div class="cap">DPF előtt</div></div>
+      <div class="tiles t2">
+        <div class="tile wide" id="tSoot2"><span class="tl">Koromtelítettség</span><span class="tv"><b>–</b><small>g</small><em id="tSoot2Pct"></em></span><span class="tb"><i></i><u id="tSoot2Mark"></u></span></div>
+        <div class="tile" id="tExh"><span class="tl">DPF előtt</span><span class="tv"><b>–</b><small>°C</small></span><span class="tb"><i></i></span></div>
+        <div class="tile" id="tExhO"><span class="tl">DPF után</span><span class="tv"><b>–</b><small>°C</small></span><span class="tb"><i></i></span></div>
       </div>
     </div>
     <div class="pane" id="p2">
@@ -598,7 +624,7 @@ function pedalStart(){if(S.mode==='ble'||PEDAL.timer)return;PEDAL.timer=setInter
 
 
 // ---------- Alfülek (nincs görgetés) ----------
-function showPane(tab,id){tab.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('act',x.dataset.p===id));tab.querySelectorAll('.pane').forEach(x=>x.classList.toggle('act',x.id===id));if(id==='s1')pedalStart();try{if(typeof drawSoot==='function')drawSoot();}catch(e){}}
+function showPane(tab,id){tab.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('act',x.dataset.p===id));tab.querySelectorAll('.pane').forEach(x=>x.classList.toggle('act',x.id===id));if(id==='s1')pedalStart();try{drawSpark();}catch(e){}}
 document.querySelectorAll('.tab').forEach(tab=>{
   tab.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>showPane(tab,b.dataset.p));
   let x0=null,y0=0;
@@ -606,6 +632,56 @@ document.querySelectorAll('.tab').forEach(tab=>{
   tab.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx))return;
     const bs=[...tab.querySelectorAll('.seg button')];if(!bs.length)return;const i=bs.findIndex(b=>b.classList.contains('act'));const j=i+(dx<0?1:-1);if(j>=0&&j<bs.length)showPane(tab,bs[j].dataset.p);},{passive:true});
 });
+
+
+// ---------- Letisztult kijelzők ----------
+const COL={cold:'#5CB8FF',ok:'#6FD08C',warm:'#F5C542',hot:'#FF5A4A',boost:'#3FD0E0',soot:'#FF8A3D',neutral:'#E9ECEF',grey:'#9AA0A8'};
+const tempCol=(v,cold,hot)=>v<cold?COL.cold:v<hot?COL.ok:COL.hot;
+const TILES={
+  tBoost:{min:0,max:2.4,dec:2,col:()=>COL.boost},
+  tCool:{min:40,max:120,col:v=>tempCol(v,70,110)},
+  tOil:{min:40,max:140,col:v=>tempCol(v,70,130)},
+  tVolt:{min:11,max:15,dec:1,col:v=>v<12?COL.hot:v<13.1?COL.warm:COL.ok},
+  tLoad:{min:0,max:100,col:()=>COL.neutral},
+  tIat:{min:-20,max:70,col:v=>v<5?COL.cold:v<50?COL.neutral:COL.warm},
+  tExhD:{min:0,max:800,col:v=>v<250?COL.grey:v<650?COL.soot:COL.hot},
+  tExh:{min:0,max:800,col:v=>v<250?COL.grey:v<650?COL.soot:COL.hot},
+  tExhO:{min:0,max:800,col:v=>v<250?COL.grey:v<650?COL.soot:COL.hot},
+  tSoot:{min:0,max:24,dec:1,col:v=>v<20?COL.soot:COL.hot},
+  tSoot2:{min:0,max:24,dec:1,col:v=>v<20?COL.soot:COL.hot},
+};
+function setTile(id,v){const el=$(id),o=TILES[id];if(!el)return;const ok=v!=null&&!isNaN(v);
+  el.querySelector('.tv b').textContent=ok?fmt(v,o.dec||0):'–';
+  const c=ok?o.col(v):'var(--dim)';el.style.setProperty('--c',c);
+  el.querySelector('.tb i').style.width=ok?Math.max(0,Math.min(100,100*(v-o.min)/(o.max-o.min)))+'%':'0';}
+const ARC={};
+function buildArc(id,o){const el=$(id);if(!el)return;
+  const R=72,cx=100,cy=100,P=(a,r)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)],A=v=>135+270*(v-o.min)/(o.max-o.min);
+  const [sx,sy]=P(135,R),[ex,ey]=P(45,R),path=`M${sx.toFixed(2)} ${sy.toFixed(2)} A${R} ${R} 0 1 1 ${ex.toFixed(2)} ${ey.toFixed(2)}`;
+  const len=2*Math.PI*R*0.75;let t='';
+  for(let v=o.min;v<=o.max;v+=o.major){const a=A(v),[x1,y1]=P(a,R+10),[x2,y2]=P(a,R+15),[nx,ny]=P(a,R+25);const red=v>=o.red;
+    t+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${red?COL.hot:'#5A5F68'}" stroke-width="2" stroke-linecap="round"/><text x="${nx.toFixed(1)}" y="${(ny+4).toFixed(1)}" text-anchor="middle" fill="${red?COL.hot:'#7A808A'}" font-size="11" font-family="Inter,sans-serif">${o.lab(v)}</text>`;}
+  const [rx1,ry1]=P(A(o.red),R+12.5),[rx2,ry2]=P(A(o.max),R+12.5);
+  el.innerHTML=`<svg viewBox="0 0 200 172">
+    <path d="${path}" fill="none" stroke="#1C1F24" stroke-width="12" stroke-linecap="round"/>
+    <path class="arcf" style="opacity:0" d="${path}" fill="none" stroke="${COL.neutral}" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 999"/>
+    <path d="M${rx1.toFixed(1)} ${ry1.toFixed(1)} A${R+12.5} ${R+12.5} 0 0 1 ${rx2.toFixed(1)} ${ry2.toFixed(1)}" fill="none" stroke="${COL.hot}" stroke-width="2" opacity=".7"/>
+    ${t}
+    <text class="av" x="100" y="106" text-anchor="middle" fill="#F2F2F0" font-size="40" font-weight="600" font-family="Archivo,Inter,sans-serif" font-stretch="118%">–</text>
+    <text x="100" y="125" text-anchor="middle" fill="#7A808A" font-size="10" font-family="Inter,sans-serif">${o.unit}</text>
+    <text class="as" x="100" y="166" text-anchor="middle" fill="#B9BEC6" font-size="15" font-weight="600" font-family="Archivo,Inter,sans-serif" font-stretch="112%">– km/h</text>
+  </svg>`;
+  ARC[id]={o,len,f:el.querySelector('.arcf'),v:el.querySelector('.av'),s:el.querySelector('.as')};}
+function setArc(id,v,sub){const g=ARC[id];if(!g)return;const o=g.o,ok=v!=null&&!isNaN(v);const f=ok?Math.max(0,Math.min(1,(v-o.min)/(o.max-o.min))):0;
+  g.f.setAttribute('stroke-dasharray',`${(f*g.len).toFixed(1)} 999`);g.f.style.opacity=f>0.005?1:0;g.f.setAttribute('stroke',!ok?COL.neutral:v>=o.red?COL.hot:v>=o.warn?COL.warm:COL.neutral);
+  g.v.textContent=ok?String(Math.round(v/10)*10):'–';g.s.textContent=sub;}
+const SPK=[];
+function drawSpark(){const c=$('sparkC');if(!c||!c.offsetParent)return;const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const d=devicePixelRatio||1;if(c.width!==w*d){c.width=w*d;c.height=h*d;}
+  const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
+  x.strokeStyle='#1C1F24';x.lineWidth=1;for(let i=1;i<4;i++){x.beginPath();x.moveTo(0,h*i/4);x.lineTo(w,h*i/4);x.stroke();}
+  const now=Date.now(),line=(k,max,col)=>{x.beginPath();let st=false;for(const p of SPK){const px=w-(now-p.t)/60000*w,py=h-4-(h-8)*Math.max(0,Math.min(1,p[k]/max));if(isNaN(py))continue;st?x.lineTo(px,py):x.moveTo(px,py);st=true;}x.strokeStyle=col;x.lineWidth=2;x.lineJoin='round';x.stroke();};
+  line('rpm',5000,COL.neutral);line('boost',2.4,COL.boost);}
+function buildAllGauges(){buildArc('aRpm',{min:0,max:5000,major:1000,red:4500,warn:3800,lab:v=>v/1000,unit:'ford/perc'});}
 
 // ---------- Mutatós órák ----------
 const G={};
@@ -640,19 +716,6 @@ function buildGauge(id,o){
 function setGauge(id,v,txt){const g=G[id];if(!g)return;const o=g.o,ok=v!=null&&!isNaN(v);
   const f=ok?Math.max(-0.02,Math.min(1.02,(v-o.min)/(o.max-o.min))):0;
   g.ndl.style.transform=`rotate(${135+270*f}deg)`;g.val.textContent=txt??(ok?fmt(v,o.dec||0):'–');}
-function buildAllGauges(){
-  buildGauge('gRpm',{min:0,max:5000,major:1000,minor:250,red:[[4500,5000]],lab:v=>v/1000,unit:'km/h',title:'×1000 ford/perc',big:1});
-  buildGauge('gBoost',{min:0,max:2.5,major:.5,minor:.1,red:[[2.2,2.5]],unit:'bar',dec:2});
-  buildGauge('gCool',{min:40,max:130,major:30,minor:10,red:[[115,130]],unit:'°C'});
-  buildGauge('gOil',{min:40,max:160,major:40,minor:10,red:[[135,160]],unit:'°C'});
-  buildGauge('gVolt',{min:10,max:16,major:2,minor:.5,red:[[10,11.5],[15.2,16]],unit:'V',dec:1});
-  buildGauge('gLoad',{min:0,max:100,major:25,minor:5,unit:'%'});
-  buildGauge('gSoot',{min:0,max:24,major:6,minor:2,red:[[20,24]],unit:'g',dec:1});
-  buildGauge('gIat',{min:-20,max:80,major:20,minor:5,red:[[60,80]],unit:'°C'});
-  buildGauge('gExhD',{min:0,max:800,major:200,minor:50,red:[[650,800]],unit:'°C'});
-  buildGauge('gSoot2',{min:0,max:24,major:6,minor:2,red:[[20,24]],unit:'g',dec:1});
-  buildGauge('gExh',{min:0,max:800,major:200,minor:50,red:[[650,800]],unit:'°C'});
-}
 function nowLine(v,soot,regen){
   const box=$('nowBox');let k='Most',t,sub,cls='ok';const n=S.dtc?S.dtc.length:null;
   if(S.mode==='off'){t='Nincs kapcsolat';sub='Csatlakozz az adapterhez, vagy indítsd a demót.';cls='';}
@@ -676,9 +739,11 @@ function tick(){
   if(v.boostAbs!=null&&!isNaN(v.boostAbs)){boost=v.boostAbs-(v.baro||101.3)/100;$('sBoost').textContent='';}
   else if(!isNaN(v.map)){boost=(v.map-(v.baro||101.3))/100;$('sBoost').textContent='(OBD)';}
   const soot=!isNaN(v.sootMeas)&&v.sootMeas!=null?v.sootMeas:v.sootCalc;
-  setGauge('gRpm',v.rpm,v.speed==null||isNaN(v.speed)?'–':String(Math.round(v.speed)));
-  setGauge('gBoost',boost);setGauge('gCool',v.coolant);setGauge('gOil',v.oilTemp);setGauge('gVolt',v.volt);setGauge('gLoad',v.load);
-  setGauge('gSoot',soot);setGauge('gSoot2',soot);setGauge('gExh',v.tBefore);setGauge('gExhD',v.tBefore);setGauge('gIat',v.iat);
+  setArc('aRpm',v.rpm,(v.speed==null||isNaN(v.speed)?'–':Math.round(v.speed))+' km/h');
+  setTile('tBoost',boost);setTile('tCool',v.coolant);setTile('tOil',v.oilTemp);setTile('tVolt',v.volt);setTile('tLoad',v.load);setTile('tIat',v.iat);
+  setTile('tSoot',soot);setTile('tSoot2',soot);setTile('tExh',v.tBefore);setTile('tExhD',v.tBefore);setTile('tExhO',v.tAfter);
+  try{const th=regenThreshold().g;for(const k of ['tSoot','tSoot2']){$(k+'Pct').textContent=soot!=null&&!isNaN(soot)?Math.round(100*soot/th)+'% a küszöbig':'';const m=$(k+'Mark');m.style.display='block';m.style.left=(100*th/24)+'%';}}catch(e){}
+  SPK.push({t:Date.now(),rpm:v.rpm,boost});while(SPK.length&&Date.now()-SPK[0].t>61000)SPK.shift();drawSpark();
   $('vIat').textContent=fmt(v.iat)+' °C';
   $('sOil').textContent=S.map.oilTemp||S.mode==='demo'?'VAG-érzékelő':'nem található';
   // DPF
