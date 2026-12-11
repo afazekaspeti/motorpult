@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Motorpult – motorhang</title>
 <style>:root{--bg:#08090b;--panel:#111317;--edge:#111317;--txt:#f2f2f0;--soft:#9096a0;--green:#e53a2c;--amber:#e53a2c;--orange:#e53a2c}*{box-sizing:border-box}html,body{background:var(--bg);color:var(--txt);margin:0;font:15px/1.45 system-ui,-apple-system,sans-serif}body{padding:14px}.row{align-items:center;gap:10px;display:flex}select,button,input[type=range]{width:100%}select{background:var(--panel);color:var(--txt);border:1px solid var(--edge);border-radius:14px;padding:12px;font-size:16px}button{background:var(--txt);color:#0b0c0e;border:0;border-radius:999px;padding:13px;font-size:15px;font-weight:600}button.off{background:transparent;color:var(--txt);border:1px solid #22262c}.big{font-size:44px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}.note{color:var(--soft);font-size:13px}.bar{background:#22262c;border-radius:2px;height:3px;margin-top:6px;overflow:hidden}.bar b{background:linear-gradient(90deg,var(--green),var(--amber),var(--orange));width:0;height:100%;transition:width .1s;display:block}.card{background:var(--panel);border:1px solid var(--edge);border-radius:18px;margin-top:12px;padding:14px}input[type=range]{accent-color:#E53A2C;height:28px}[hidden]{display:none!important}</style>
-  <script type="module" crossorigin src="./assets/bridge-DUbXgsf2.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/client-DGa2Z0lT.js">
+  <script type="module" crossorigin src="./assets/bridge-DzkwY42A.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/client-CLv2Rnw8.js">
 </head>
 <body>
   <select id="engine" aria-label="Motor"></select>
@@ -25,6 +25,7 @@
   <div class="card">
     <label class="note">Hangerő</label>
     <input type="range" id="vol" min="0" max="100" value="70">
+    <label class="note" style="display:flex;align-items:center;gap:10px;margin-top:12px"><input type="checkbox" id="boost" checked style="width:20px;height:20px;accent-color:#E53A2C"> Telefonhangszóró-kiemelés (több mély)</label>
   </div>
   <p class="note">A hangot az engine-sim (Ange Yaghi, MIT licenc) fizikai motorszimulációja állítja elő.</p>
 </body>

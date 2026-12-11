@@ -620,9 +620,9 @@ function pedalStep(){
   P.rpm+=Math.sign(target-P.rpm)*Math.min(Math.abs(target-P.rpm),rate*dt);
   if(P.rpm>4600&&P.down)P.rpm=4450+Math.random()*120; // leszabályzó
   const load=Math.round(8+P.thr*92);
-  try{$('engFrame').contentWindow.postMessage({type:'mp',rpm:P.rpm,load},location.origin);}catch(e){}
+  try{$('engFrame').contentWindow.postMessage({type:'mp',rpm:P.rpm,load,throttle:P.down?1:0},location.origin);}catch(e){}
   try{if(SND.on)SND.update(P.rpm,load,P.thr*1.6);}catch(e){}
-  $('pedRpm').textContent=Math.round(P.rpm/10)*10;$('pedBar').style.width=Math.min(100,(P.rpm-800)/39)+'%';
+  const shown=ENG.on&&ENG.rpm?ENG.rpm:P.rpm,top=ENG.on?7000:4700;$('pedRpm').textContent=Math.round(shown/10)*10;$('pedBar').style.width=Math.min(100,100*shown/top)+'%';
 }
 function pedalStart(){if(S.mode==='ble'||PEDAL.timer)return;PEDAL.timer=setInterval(pedalStep,50);}
 (function(){const b=$('pedal');
@@ -1097,7 +1097,7 @@ try{const p=localStorage.getItem('mp_car');if(p&&allCars().some(c=>c.id===p))SND
 renderCars();
 $('sndMult').oninput=e=>$('multTxt').textContent=(e.target.value/10).toFixed(1).replace('.',',')+'×';
 const ENG={on:false};
-window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(d.type==='mp-engine')ENG.on=!!d.running;if(d.type==='mp-engine-ready')$('engNote').dataset.ok='1';});
+window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(d.type==='mp-engine'){ENG.on=!!d.running;ENG.rpm=d.rpm;}if(d.type==='mp-engine-ready')$('engNote').dataset.ok='1';});
 setTimeout(()=>{if(!$('engNote').dataset.ok)$('engNote').textContent='A motorhang-szimulátor itt nem érhető el (csak a GitHub-os címen, a Bluefy-ban működik). Próbáld a Régi hang fület.';},4000);
 // skála
 buildAllGauges();
