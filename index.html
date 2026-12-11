@@ -209,7 +209,8 @@ nav{position:relative!important;flex:0 0 auto}
 .sph{display:flex;gap:14px;align-items:center;font-size:13px;color:var(--soft);margin-bottom:6px}.sph i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.sph .note{margin-left:auto}
 #sparkC{flex:1;min-height:0;width:100%;display:block}
 
-.conn{display:none;flex-direction:column;gap:12px;flex:1;min-height:0;justify-content:center}
+.conn{display:none;flex-direction:column;gap:10px;flex:1;min-height:0;justify-content:center;overflow:auto}
+.conn.busy .steps,.conn.busy #connFoot{display:none}
 #d1.offline .conn{display:flex}
 #d1.offline .now,#d1.offline .rpmwrap,#d1.offline .tiles{display:none}
 .conn h3{font:600 24px var(--disp);font-stretch:118%;margin:0 0 2px}
@@ -225,6 +226,8 @@ nav{position:relative!important;flex:0 0 auto}
 .prog li.err{color:#FF5A4A}.prog li.err::before{border-color:#FF5A4A;background:#FF5A4A}
 #connErr{margin:0}
 #connCard .connect{margin:0}
+@media (max-height:700px){.steps span{display:none}.conn h3{font-size:20px}.steps li{padding:10px 12px}}
+@media (max-height:600px){#connFoot{display:none}.conn h3{display:none}}
 </style>
 </head>
 <body>
@@ -247,7 +250,7 @@ nav{position:relative!important;flex:0 0 auto}
         <ol class="steps">
           <li><i>1</i><div><b>Dugd be az adaptert</b><span>Az OBD-aljzatba, a kormány alatt bal oldalt.</span></div></li>
           <li><i>2</i><div><b>Add rá a gyújtást</b><span>Vagy indítsd be a motort. Az adapteren kigyullad a lámpa.</span></div></li>
-          <li><i>3</i><div><b>Nyomd meg a Csatlakozás gombot</b><span>A felugró listában válaszd az <b>IOS-Vlink</b> (vagy Vgate, V-LINK) nevű eszközt, majd a Párosítást.</span></div></li>
+          <li><i>3</i><div><b>Csatlakozás, majd a listában: IOS-Vlink</b><span>Vagy Vgate, V-LINK nevű eszköz. Utána nyomd meg a Párosítást.</span></div></li>
         </ol>
         <ul class="prog" id="connProg" hidden>
           <li data-s="pick">Eszköz kiválasztása</li>
@@ -258,7 +261,7 @@ nav{position:relative!important;flex:0 0 auto}
         <div class="warnbox" id="connErr" hidden></div>
         <div class="warnbox" id="bleWarn" hidden>Ez a böngésző nem tud Bluetooth-on csatlakozni. iPhone-on nyisd meg az oldalt a <b>Bluefy</b> appban. Addig a Demóval próbálhatod.</div>
         <div class="connect" id="connectRow"><button class="btn pri" id="btnConnect">Csatlakozás</button><button class="btn" id="btnDemo">Demó</button></div>
-        <p class="note" style="margin:0">A telefon Bluetooth-beállításaiban nem kell előre párosítani, az app maga keresi meg.</p>
+        <p class="note" id="connFoot" style="margin:0">A telefon Bluetooth-beállításaiban nem kell előre párosítani, az app maga keresi meg.</p>
       </div>
       <div class="rpmwrap"><div class="arc" id="aRpm" role="img" aria-label="Fordulatszám"></div></div>
       <div class="tiles t3">
@@ -1098,7 +1101,7 @@ $('btnDemo').onclick=()=>{
   setStatus('demo','Demó mód');renderMap();renderDtc();keepAwake();log('..','Demó mód indult (szimulált adatok)');
   setTimeout(()=>{loopOn=true;loopDemo();},50);
 };
-function connStep(k,st){const P=$('connProg');P.hidden=false;if(!k){P.querySelectorAll('li').forEach(li=>li.className='');return;}const li=P.querySelector(`[data-s="${k}"]`);if(li)li.className=st;}
+function connStep(k,st){const P=$('connProg');P.hidden=false;$('connCard').classList.add('busy');if(!k){P.querySelectorAll('li').forEach(li=>li.className='');return;}const li=P.querySelector(`[data-s="${k}"]`);if(li)li.className=st;}
 let connAt='';
 $('btnConnect').onclick=async()=>{
   $('connErr').hidden=true;
@@ -1115,11 +1118,11 @@ $('btnConnect').onclick=async()=>{
   }catch(e){
     log('!!',e.message||String(e));connStep(connAt,'err');S.mode='off';setStatus('','Nincs kapcsolat');
     const m=String(e.message||e),cancel=e.name==='NotFoundError'||/^\d+$/.test(m)||/cancel/i.test(m);
-    const hint={pick:cancel?'Nem választottál eszközt. Ha nincs a listában: be van dugva az adapter, világít a lámpája, és be van kapcsolva a telefon Bluetooth-a?':'Nem sikerült kapcsolódni az adapterhez. Húzd ki, dugd vissza, és próbáld újra.',
+    const hint={pick:cancel?'Nem jött létre kapcsolat az eszközzel. Ha a lista meg sem jelent: kapcsold be a telefon Bluetooth-át, és engedélyezd a Bluefy-nak (Beállítások → Bluefy → Bluetooth). Ha megjelent, de üres volt: be van dugva az adapter, és világít a lámpája?':'Nem sikerült kapcsolódni az adapterhez. Húzd ki, dugd vissza, és próbáld újra.',
       elm:'Az adapter nem válaszol. Húzd ki, dugd vissza, várj 5 másodpercet, és próbáld újra.',
       car:'Az adapter megvan, de az autó nem válaszol. Add rá a gyújtást, vagy indítsd be a motort, és próbáld újra.',
       probe:'A kapcsolat megszakadt az értékek keresése közben. Próbáld újra.'}[connAt]||m;
-    const E=$('connErr');E.innerHTML=hint+(cancel?'':`<br><span class="note">Részletek: ${m.replace(/</g,'&lt;')}</span>`);E.hidden=false;
+    const E=$('connErr');E.innerHTML=hint+`<br><span class="note">Részletek: ${(e.name?e.name+': ':'')+m.replace(/</g,'&lt;')}</span>`;E.hidden=false;
   }finally{$('btnConnect').disabled=false;}
 };
 $('btnDisc').onclick=()=>{stopLoop();ELM.disconnect();S.mode='off';setStatus('','Nincs kapcsolat');};
