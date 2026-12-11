@@ -1,0 +1,3 @@
+engine-sim web port (gugeldev/engine-sim-web), MIT license.
+Includes engine-sim and simple-2d-constraint-solver (c) Ange Yaghi, MIT - see LICENSE-engine-sim.txt.
+Motorpult bridge (bridge.html) added for personal use.

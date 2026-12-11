@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motorpult – motorhang</title>
+<style>:root{--bg:#0a0d12;--panel:#121820;--edge:#222a36;--txt:#f4f2ec;--soft:#8b96a6;--green:#3ddc97;--amber:#ffc857;--orange:#ff8a3d}*{box-sizing:border-box}html,body{background:var(--bg);color:var(--txt);margin:0;font:15px/1.45 system-ui,-apple-system,sans-serif}body{padding:14px}.row{align-items:center;gap:10px;display:flex}select,button,input[type=range]{width:100%}select{background:var(--panel);color:var(--txt);border:1px solid var(--edge);border-radius:14px;padding:12px;font-size:16px}button{background:var(--green);color:#0b2a1d;border:0;border-radius:14px;padding:13px;font-size:15px;font-weight:600}button.off{background:var(--panel);color:var(--txt);border:1px solid var(--edge)}.big{font-size:44px;font-weight:700;line-height:1}.note{color:var(--soft);font-size:13px}.bar{background:var(--edge);border-radius:4px;height:8px;margin-top:6px;overflow:hidden}.bar b{background:linear-gradient(90deg,var(--green),var(--amber),var(--orange));width:0;height:100%;transition:width .1s;display:block}.card{background:var(--panel);border:1px solid var(--edge);border-radius:18px;margin-top:12px;padding:14px}input[type=range]{accent-color:var(--green);height:28px}[hidden]{display:none!important}</style>
+  <script type="module" crossorigin src="./assets/bridge-BSXHf7Ab.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/client-CI9Tlmqo.js">
+</head>
+<body>
+  <select id="engine" aria-label="Motor"></select>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><div class="note">Szimulált fordulat</div><div class="big" id="rpm">–</div></div>
+      <div style="width:46%"><button id="start">Motor indítása</button></div>
+    </div>
+    <div class="bar"><b id="meter"></b></div>
+    <p class="note" id="status" style="margin:8px 0 0">Válassz motort, aztán indítsd.</p>
+  </div>
+  <div class="card" id="manual">
+    <label class="note">Gázpedál (próbához, ha nincs autó)</label>
+    <input type="range" id="throttle" min="0" max="100" value="0">
+  </div>
+  <div class="card">
+    <label class="note">Hangerő</label>
+    <input type="range" id="vol" min="0" max="100" value="70">
+  </div>
+  <p class="note">A hangot az engine-sim (Ange Yaghi, MIT licenc) fizikai motorszimulációja állítja elő.</p>
+</body>
+</html>
