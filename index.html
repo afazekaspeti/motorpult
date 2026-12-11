@@ -151,7 +151,8 @@ nav button.act{color:var(--green)}
 
   <!-- DPF -->
   <section class="tab" id="tab-dpf">
-    <div class="banner" id="regenBanner"><b>Regenerál – ne állítsd le a motort!</b>Ha lehet, vezess tovább 2000 fölötti fordulaton, amíg ez az üzenet eltűnik.</div>
+    <div class="banner" id="regenBanner"><b>Regenerál – ne állítsd le a motort!</b>Ha lehet, vezess tovább 2000 fölötti fordulaton, amíg ez az üzenet eltűnik.<div id="regenProg" style="margin-top:10px;font-weight:600"></div><div class="bar" style="background:#0003"><b id="regenBar" style="background:#1A1208"></b></div></div>
+    <div class="card" id="fcCard"><div class="note">Következő regenerálás</div><div class="num" style="font-size:34px;font-weight:700" id="fcMain">–</div><div class="note" id="fcSub">Az előrejelzéshez néhány km adat kell.</div></div>
     <div class="card">
       <div class="gauge">
         <svg viewBox="0 0 300 260" aria-label="Koromtelítettség-mutató">
@@ -174,6 +175,7 @@ nav button.act{color:var(--green)}
       <div class="row"><span>Megszakított regenerálások</span><span id="dInt">–</span></div>
     </div>
     <div class="card"><h3>Telítettség az elmúlt percekben</h3><canvas id="sootChart" width="600" height="320"></canvas></div>
+    <div class="card"><h3>Regenerálás-napló</h3><div id="regenLog"><div class="note">Még nincs rögzített regenerálás.</div></div></div>
   </section>
 
   <!-- KÓDOK -->
@@ -502,6 +504,7 @@ function tick(){
   $('dTin').textContent=fmt(v.tBefore)+' °C';$('dTout').textContent=fmt(v.tAfter)+' °C';
   $('dAsh').textContent=fmt(v.ash,1)+' g';$('dInt').textContent=fmt(v.regenInt);
   const regen=v.tBefore>450;
+  try{dpfUpdate(v,soot,regen);}catch(e){console.error(e);}
   if(regen!==S.regen){S.regen=regen;$('regenBanner').classList.toggle('show',regen);
     if($('optSpeech').checked&&'speechSynthesis' in window){try{speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(regen?'Regenerálás indult. Ne állítsd le a motort.':'Regenerálás befejeződött.'),{lang:'hu-HU'}));}catch(e){}}}
   if(!isNaN(soot)&&soot!=null){S.hist.push(soot);if(S.hist.length>150)S.hist.shift();drawLine('sootChart',S.hist,0,SOOT_MAX,'#FF8A3D');}
@@ -509,7 +512,7 @@ function tick(){
   const strip=$('dashStrip');const n=S.dtc?S.dtc.length:null;
   const parts=[];parts.push(n==null?'Hibakód: nincs olvasva':n===0?'✓ Nincs hibakód':`${n} hibakód`);
   if(!isNaN(soot)&&soot!=null)parts.push(`DPF ${Math.round(100*soot/SOOT_MAX)}%`);
-  if(regen)parts.push('REGENERÁL');
+  if(regen)parts.push('REGENERÁL');else if(DPF.fcShort)parts.push(DPF.fcShort);
   strip.textContent=parts.join(' · ');strip.classList.toggle('bad',!!n||regen);
   renderMapValues();
 }
@@ -564,6 +567,48 @@ function assist(v){
     AS.heat=Math.max(0,AS.heat-dt*0.012);
   }else tc.hidden=true;
 }
+
+
+// ---------- DPF-előrejelzés és regenerálás-napló ----------
+const DPF={km:0,lastT:0,samples:[],cur:null,demo:false};
+function dLoad(k,d){try{return JSON.parse(localStorage.getItem(k)||'null')??d;}catch(e){return d;}}
+function dSave(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function regenLogAll(){return dLoad(S.mode==='demo'?'mp_regens_demo':'mp_regens',[]);}
+function regenThreshold(){const st=regenLogAll().filter(r=>r.startSoot>5).slice(-5).map(r=>r.startSoot);return st.length?{g:st.reduce((a,b)=>a+b,0)/st.length,learned:true}:{g:SOOT_MAX*0.92,learned:false};}
+function dpfUpdate(v,soot,regen){
+  const now=performance.now(),dt=DPF.lastT?Math.min(2,(now-DPF.lastT)/1000):0;DPF.lastT=now;
+  if(!isNaN(v.speed)&&v.speed>0)DPF.km+=v.speed*dt/3600;
+  if(soot==null||isNaN(soot))return;
+  // korom/km mérése regenerálás nélküli szakaszon (utolsó ~30 km, legalább 1 km)
+  if(!regen){DPF.samples.push([DPF.km,soot]);while(DPF.samples.length>2&&DPF.km-DPF.samples[0][0]>30)DPF.samples.shift();}else DPF.samples=[];
+  let rate=null;
+  if(DPF.samples.length>5){const P=DPF.samples,n=P.length,dk=P[n-1][0]-P[0][0];if(dk>(S.mode==='demo'?0.05:1)){let mx=0,my=0;for(const q of P){mx+=q[0];my+=q[1];}mx/=n;my/=n;let sxy=0,sxx=0;for(const q of P){sxy+=(q[0]-mx)*(q[1]-my);sxx+=(q[0]-mx)**2;}const sl=sxx>0?sxy/sxx:0;if(sl>0)rate=sl;}}
+  const saved=dLoad('mp_sootrate',null);if(rate&&S.mode!=='demo')dSave('mp_sootrate',rate);
+  if(!rate&&saved&&S.mode!=='demo')rate=saved;
+  const th=regenThreshold();
+  // regenerálás eleje / vége
+  if(regen&&!DPF.cur){DPF.cur={t:Date.now(),startSoot:soot,km:v.distRegen??null,peakT:v.tBefore||0,lastSoot:soot,lastT:now,gpm:null};}
+  if(regen&&DPF.cur){const c=DPF.cur;if((now-c.lastT)>5000){const g=(c.lastSoot-soot)/((now-c.lastT)/60000);if(g>0)c.gpm=c.gpm?c.gpm*.7+g*.3:g;c.lastSoot=soot;c.lastT=now;}
+    const end=2,prog=Math.max(0,Math.min(1,(c.startSoot-soot)/Math.max(0.5,c.startSoot-end)));
+    const left=c.gpm?Math.max(0,(soot-end)/c.gpm):null;
+    $('regenProg').textContent=`${Math.round(prog*100)}% kész`+(left!=null?` · még kb. ${Math.max(1,Math.round(left))} perc`:' · időbecslés hamarosan');
+    $('regenBar').style.width=prog*100+'%';}
+  if(!regen&&DPF.cur){const c=DPF.cur,dur=(Date.now()-c.t)/60000,done=soot<=Math.max(4,c.startSoot*0.35);
+    if(dur>0.3){const log=regenLogAll();log.push({t:c.t,km:c.km,startSoot:+c.startSoot.toFixed(1),endSoot:+soot.toFixed(1),min:+dur.toFixed(1),ok:done});dSave(S.mode==='demo'?'mp_regens_demo':'mp_regens',log.slice(-30));renderRegenLog();}
+    DPF.cur=null;}
+  // előrejelzés
+  let main='–',sub='';
+  if(regen){main='Most regenerál';sub='Ne állítsd le a motort, amíg be nem fejeződik.';}
+  else if(soot>=th.g){main='Bármikor indulhat';sub=`A korom elérte a küszöböt (${th.g.toFixed(1).replace('.',',')} g). Egy hosszabb, egyenletes út segít.`;}
+  else if(rate){const km=(th.g-soot)/rate;main=S.mode==='demo'?`kb. ${km.toFixed(1).replace('.',',')} km múlva`:`kb. ${Math.max(1,Math.round(km/10)*10)} km múlva`;
+    sub=`${(rate*100).toFixed(1).replace('.',',')} g koromlerakódás 100 km-enként · küszöb ${th.g.toFixed(1).replace('.',',')} g ${th.learned?'(a te autódról tanulva)':'(becsült, az első regenerálás után pontosodik)'}`+(S.mode==='demo'?' · demó: gyorsítva':'');}
+  else{main=`${Math.round(100*soot/th.g)}% telítettség`;sub='Néhány km után itt lesz, hány km múlva várható a regenerálás.';}
+  $('fcMain').textContent=main;$('fcSub').textContent=sub;
+  DPF.fcShort=regen?'':(rate&&soot<th.g?`regen kb. ${S.mode==='demo'?((th.g-soot)/rate).toFixed(1).replace('.',','):Math.round((th.g-soot)/rate/10)*10} km`:'');
+}
+function renderRegenLog(){const a=regenLogAll().slice().reverse();const el=$('regenLog');
+  if(!a.length){el.innerHTML='<div class="note">Még nincs rögzített regenerálás.</div>';return;}
+  el.innerHTML=a.slice(0,10).map(r=>{const d=new Date(r.t);return `<div class="row"><span>${d.toLocaleDateString('hu-HU',{month:'short',day:'numeric'})} ${d.toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'})}${r.km!=null?' · '+Math.round(r.km)+' km után':''}</span><span style="color:${r.ok?'var(--green)':'var(--orange)'}">${String(r.min).replace('.',',')} perc · ${r.ok?'✓ kész':'✗ megszakadt'}</span></div>`;}).join('');}
 
 // ---------- Hibakódok ----------
 function parseDtc(hex){
@@ -754,7 +799,7 @@ function runTest(kind){
 function startLoop(){loopOn=true;if(S.mode==='ble')loopReal();else if(S.mode==='demo')loopDemo();}
 let wake=null;async function keepAwake(){if(!$('optWake').checked)return;try{wake=await navigator.wakeLock.request('screen');}catch(e){}}
 $('btnDemo').onclick=()=>{
-  stopLoop();S.mode='demo';S.map={};S.v={};Object.assign(AS,{warmDone:false,heat:0,lastT:0,idleSince:0});S.dtc=null;S.hist=[];DEMO.t0=Date.now();DEMO.soot=19;DEMO.regenUntil=0;
+  stopLoop();S.mode='demo';S.map={};S.v={};Object.assign(AS,{warmDone:false,heat:0,lastT:0,idleSince:0});Object.assign(DPF,{km:0,lastT:0,samples:[],cur:null});setTimeout(renderRegenLog,0);S.dtc=null;S.hist=[];DEMO.t0=Date.now();DEMO.soot=19;DEMO.regenUntil=0;
   setStatus('demo','Demó mód');renderMap();renderDtc();keepAwake();log('..','Demó mód indult (szimulált adatok)');
   setTimeout(()=>{loopOn=true;loopDemo();},50);
 };
@@ -797,7 +842,7 @@ setTimeout(()=>{if(!$('engNote').dataset.ok)$('engNote').textContent='A motorhan
 (function(){let s='';for(let k=0;k<=10;k++){const a=(135+27*k)*Math.PI/180;s+=`<line x1="${150+128*Math.cos(a)}" y1="${140+128*Math.sin(a)}" x2="${150+136*Math.cos(a)}" y2="${140+136*Math.sin(a)}" stroke="#3A4250" stroke-width="2"/>`;}$('ticks').innerHTML=s;})();
 $('sootMaxTxt').textContent=SOOT_MAX;
 if(!navigator.bluetooth)$('bleWarn').hidden=false;
-renderMap();renderPerfHist();
+renderMap();renderPerfHist();renderRegenLog();
 </script>
 </body>
 </html>
