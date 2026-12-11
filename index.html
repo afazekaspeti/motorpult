@@ -14,7 +14,7 @@
   --disp:'Archivo','Inter',system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:radial-gradient(130% 55% at 50% 0%,#191B20 0%,#08090B 62%) fixed,var(--bg);color:var(--txt);font:16px/1.5 'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 ::selection{background:var(--red);color:#fff}
 body{min-height:100vh;padding:0 0 calc(84px + env(safe-area-inset-bottom))}
 h1,h2,h3,.num{font-family:var(--disp);font-stretch:118%;font-variant-numeric:tabular-nums}
@@ -125,6 +125,19 @@ nav button.act::after{content:'';position:absolute;left:30%;right:30%;top:0;heig
 .assist.ok .dot{background:var(--ok)}.assist.ok .bar b{background:var(--ok)}
 .assist.alert{background:#2A0F0C;animation:pulse 1.4s infinite}.assist.alert .dot{background:var(--red)}.assist.alert b{color:#fff}.assist.alert .bar b{background:var(--red)}
 .assist .tm{font-family:var(--disp);font-stretch:118%;font-variant-numeric:tabular-nums;font-size:26px;font-weight:600;margin-left:auto;white-space:nowrap}
+.now{text-align:center;margin:0 0 10px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.now small{color:var(--soft);font-size:13px;font-weight:500}
+.now strong{font-family:var(--disp);font-stretch:118%;font-size:26px;font-weight:600;line-height:1.15;letter-spacing:-.01em;margin:2px 0}
+.now span{color:var(--soft);font-size:14px}
+.now.warn small{color:#E8A23A}.now.bad small{color:#FF5A4A}.now.ok small{color:var(--ok)}
+.g svg{width:100%;height:auto;display:block;overflow:visible}
+.g.big{max-width:380px;margin:0 auto}
+.ndl{transform-box:view-box;transform-origin:100px 100px;transition:transform .45s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 2.5px #FF5A1F99)}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:10px}
+.gauges .cap{text-align:center;color:var(--soft);font-size:13px;margin:-2px 0 12px}
+.minor{text-align:center;color:var(--soft);font-size:13px;margin:4px 0 8px}.minor b{color:var(--txt);font-weight:600;font-variant-numeric:tabular-nums}
+#tab-dash .assist{display:none}
+.duo2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:4px 0 8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -145,30 +158,18 @@ nav button.act::after{content:'';position:absolute;left:30%;right:30%;top:0;heig
   <section class="tab act" id="tab-dash">
     <div class="assist" id="warmCard" hidden><i class="dot"></i><div style="flex:1"><b id="warmT">Hideg motor</b><span id="warmS"></span><div class="bar"><b id="warmBar"></b></div></div></div>
     <div class="assist" id="turboCard" hidden><i class="dot"></i><div><b id="turboT">Turbóhűtés</b><span id="turboS"></span></div><div class="tm" id="turboTm"></div></div>
-    <div class="gauge">
-      <svg viewBox="0 0 300 250" aria-label="Töltőnyomás-mutató">
-        <circle cx="150" cy="150" r="118" fill="none" stroke="#22262C" stroke-width="2" stroke-dasharray="556.1 741.4" transform="rotate(135 150 150)"/>
-        <circle id="boostArc" cx="150" cy="150" r="118" fill="none" stroke="#E53A2C" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 741.4" transform="rotate(135 150 150)" opacity="0" style="transition:stroke-dasharray .3s cubic-bezier(.2,.8,.2,1)"/>
-        <g id="ticks"></g>
-        <circle id="boostPeak" r="3.5" fill="#F2F2F0" cx="150" cy="150" opacity="0"/>
-      </svg>
-      <div class="c"><div class="big num" id="vBoost">–<small>bar</small></div><div class="lbl">töltőnyomás <span id="sBoost"></span></div></div>
+    <div class="now" id="nowBox"><small id="nowK">Most</small><strong id="nowT">Nincs kapcsolat</strong><span id="nowS">Csatlakozz az adapterhez, vagy indítsd a demót.</span></div>
+    <div class="g big" id="gRpm" role="img" aria-label="Fordulatszám-mérő"></div>
+    <div class="gauges">
+      <div><div class="g" id="gBoost" role="img" aria-label="Töltőnyomás"></div><div class="cap">Töltőnyomás <span id="sBoost"></span></div></div>
+      <div><div class="g" id="gCool" role="img" aria-label="Hűtővíz-hőfok"></div><div class="cap">Hűtővíz</div></div>
+      <div><div class="g" id="gOil" role="img" aria-label="Olajhőfok"></div><div class="cap">Motorolaj</div></div>
+      <div><div class="g" id="gVolt" role="img" aria-label="Akkufeszültség"></div><div class="cap">Akku</div></div>
+      <div><div class="g" id="gLoad" role="img" aria-label="Motorterhelés"></div><div class="cap">Terhelés</div></div>
+      <div><div class="g" id="gSoot" role="img" aria-label="DPF koromtelítettség"></div><div class="cap">DPF korom</div></div>
     </div>
-    <div class="duo">
-      <div><span class="num" id="vRpm">–</span><span class="note">ford/perc</span></div><hr>
-      <div><span class="num" id="vSpeed">–</span><span class="note">km/h</span></div>
-    </div>
-    <div class="strip" id="dashStrip">Nincs adat</div>
-    <details class="more"><summary>Részletek</summary>
-      <div class="grid">
-        <div class="tile"><span class="l">Hűtővíz</span><span class="v" id="vCool">–</span></div>
-        <div class="tile"><span class="l">Motorolaj</span><span class="v" id="vOil">–</span></div>
-        <div class="tile"><span class="l">Akku</span><span class="v" id="vVolt">–</span></div>
-        <div class="tile"><span class="l">Terhelés</span><span class="v" id="vLoad">–</span></div>
-        <div class="tile"><span class="l">Szívólevegő</span><span class="v" id="vIat">–</span></div>
-        <div class="tile"><span class="l">Olaj forrás</span><span class="v" id="sOil" style="font-size:13px;font-weight:500">–</span></div>
-      </div>
-    </details>
+    <p class="minor">Szívólevegő <b id="vIat">–</b> · olaj: <span id="sOil">–</span></p>
+    <div class="strip" id="dashStrip" hidden>Nincs adat</div>
   </section>
 
   <!-- DPF -->
@@ -176,16 +177,9 @@ nav button.act::after{content:'';position:absolute;left:30%;right:30%;top:0;heig
     <h2>Részecskeszűrő</h2>
     <div class="banner" id="regenBanner"><b>Regenerál – ne állítsd le a motort!</b>Ha lehet, vezess tovább 2000 fölötti fordulaton, amíg ez az üzenet eltűnik.<div id="regenProg" style="margin-top:10px;font-weight:600"></div><div class="bar" style="background:#0003"><b id="regenBar" style="background:#1A1208"></b></div></div>
     <div class="card" id="fcCard"><div class="note">Következő regenerálás</div><div class="num" style="font-size:34px;font-weight:700" id="fcMain">–</div><div class="note" id="fcSub">Az előrejelzéshez néhány km adat kell.</div></div>
-    <div class="card">
-      <div class="gauge">
-        <svg viewBox="0 0 300 260" aria-label="Koromtelítettség-mutató">
-          
-          <circle cx="150" cy="130" r="105" fill="none" stroke="#22262C" stroke-width="2"/>
-          <circle id="sootArc" cx="150" cy="130" r="105" fill="none" stroke="#E53A2C" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 659.7" transform="rotate(-90 150 130)" style="transition:stroke-dasharray .5s"/>
-        </svg>
-        <div class="c" style="padding:0 0 30px"><div class="big num" id="vSoot">–</div><div class="lbl" id="vSootLbl">korom (g)</div></div>
-      </div>
-      <p class="note" style="text-align:center;margin:0">A telítettség becslés: a mért korom grammban, 0–<span id="sootMaxTxt">24</span> g skálán.</p>
+    <div class="duo2">
+      <div><div class="g" id="gSoot2" role="img" aria-label="Koromtelítettség"></div><div class="cap note" style="text-align:center">Korom</div></div>
+      <div><div class="g" id="gExh" role="img" aria-label="Hőfok a DPF előtt"></div><div class="cap note" style="text-align:center">DPF előtt</div></div>
     </div>
     <div class="card">
       <div class="row"><span>Korom – számított</span><span id="dSootCalc">–</span></div>
@@ -498,6 +492,62 @@ function loopDemo(){
 }
 function stopLoop(){loopOn=false;}
 
+
+// ---------- Mutatós órák ----------
+const G={};
+const NEEDLE='#FF5A1F';
+function buildGauge(id,o){
+  const el=$(id);if(!el)return;
+  const P=(a,r)=>[100+r*Math.cos(a*Math.PI/180),100+r*Math.sin(a*Math.PI/180)];
+  const A=v=>135+270*(v-o.min)/(o.max-o.min);
+  let t='';
+  const steps=Math.round((o.max-o.min)/o.minor);for(let i=0;i<=steps;i++){const v=Number((o.min+i*o.minor).toFixed(4));
+    const major=Math.abs(v/o.major-Math.round(v/o.major))<1e-6,a=A(v),[x1,y1]=P(a,major?75:80),[x2,y2]=P(a,86);
+    t+=`<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="${major?'#E9E9E6':'#5A5F68'}" stroke-width="${major?1.8:.9}" stroke-linecap="round"/>`;
+    if(major){const [nx,ny]=P(a,o.big?62:63);t+=`<text x="${nx.toFixed(1)}" y="${(ny+4).toFixed(1)}" text-anchor="middle" fill="#C9CBCF" font-size="${o.big?12:12.5}" font-family="Archivo,Inter,sans-serif" font-stretch="112%" font-weight="500">${o.lab?o.lab(v):String(v).replace('.',',')}</text>`;}
+  }
+  let red='';for(const [f,to] of (o.red||[])){const [x1,y1]=P(A(f),85.5),[x2,y2]=P(A(to),85.5);red+=`<path d="M${x1.toFixed(2)} ${y1.toFixed(2)} A85.5 85.5 0 ${A(to)-A(f)>180?1:0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}" fill="none" stroke="#E53A2C" stroke-width="4.5"/>`;}
+  const nl=o.big?80:72;
+  el.innerHTML=`<svg viewBox="0 0 200 200"><defs>
+    <radialGradient id="${id}f" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#1D2025"/><stop offset=".75" stop-color="#0E0F12"/><stop offset="1" stop-color="#08090B"/></radialGradient>
+    <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6A6E77"/><stop offset=".45" stop-color="#1B1D22"/><stop offset="1" stop-color="#454850"/></linearGradient>
+    <radialGradient id="${id}c" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#4A4D55"/><stop offset="1" stop-color="#121316"/></radialGradient></defs>
+    <circle cx="100" cy="100" r="97" fill="url(#${id}f)" stroke="url(#${id}b)" stroke-width="3"/>
+    <circle cx="100" cy="100" r="89" fill="none" stroke="#1E2126" stroke-width="1"/>
+    ${red}${t}
+    ${o.title?`<text x="100" y="${o.big?66:70}" text-anchor="middle" fill="#7A808A" font-size="${o.big?8.5:9}" font-family="Inter,sans-serif">${o.title}</text>`:''}
+    <text class="gv" x="100" y="${o.big?143:129}" text-anchor="middle" fill="#F2F2F0" font-size="${o.big?30:22}" font-family="Archivo,Inter,sans-serif" font-stretch="118%" font-weight="600">–</text>
+    <text x="100" y="${o.big?159:143}" text-anchor="middle" fill="#8D9198" font-size="10" font-family="Inter,sans-serif">${o.unit}</text>
+    <g class="ndl" style="transform:rotate(135deg)"><polygon points="91,97.8 ${100+nl},99.4 ${100+nl},100.6 91,102.2" fill="${NEEDLE}"/></g>
+    <circle cx="100" cy="100" r="8.5" fill="url(#${id}c)" stroke="#2C2F35" stroke-width="1"/><circle cx="100" cy="100" r="2.4" fill="#08090B"/>
+  </svg>`;
+  G[id]={o,ndl:el.querySelector('.ndl'),val:el.querySelector('.gv')};
+}
+function setGauge(id,v,txt){const g=G[id];if(!g)return;const o=g.o,ok=v!=null&&!isNaN(v);
+  const f=ok?Math.max(-0.02,Math.min(1.02,(v-o.min)/(o.max-o.min))):0;
+  g.ndl.style.transform=`rotate(${135+270*f}deg)`;g.val.textContent=txt??(ok?fmt(v,o.dec||0):'–');}
+function buildAllGauges(){
+  buildGauge('gRpm',{min:0,max:5000,major:1000,minor:250,red:[[4500,5000]],lab:v=>v/1000,unit:'km/h',title:'×1000 ford/perc',big:1});
+  buildGauge('gBoost',{min:0,max:2.5,major:.5,minor:.1,red:[[2.2,2.5]],unit:'bar',dec:2});
+  buildGauge('gCool',{min:40,max:130,major:30,minor:10,red:[[115,130]],unit:'°C'});
+  buildGauge('gOil',{min:40,max:160,major:40,minor:10,red:[[135,160]],unit:'°C'});
+  buildGauge('gVolt',{min:10,max:16,major:2,minor:.5,red:[[10,11.5],[15.2,16]],unit:'V',dec:1});
+  buildGauge('gLoad',{min:0,max:100,major:25,minor:5,unit:'%'});
+  buildGauge('gSoot',{min:0,max:24,major:6,minor:2,red:[[20,24]],unit:'g',dec:1});
+  buildGauge('gSoot2',{min:0,max:24,major:6,minor:2,red:[[20,24]],unit:'g',dec:1});
+  buildGauge('gExh',{min:0,max:800,major:200,minor:50,red:[[650,800]],unit:'°C'});
+}
+function nowLine(v,soot,regen){
+  const box=$('nowBox');let k='Most',t,sub,cls='ok';const n=S.dtc?S.dtc.length:null;
+  if(S.mode==='off'){t='Nincs kapcsolat';sub='Csatlakozz az adapterhez, vagy indítsd a demót.';cls='';}
+  else if(n>0){t=`${n} hibakód`;sub='Nézd meg a Kódok fülön.';cls='bad';}
+  else if(regen){t='Regenerál a DPF';sub=($('regenProg').textContent||'Ne állítsd le a motort.');cls='warn';}
+  else if(!$('warmCard').hidden&&!$('warmCard').classList.contains('ok')){t=$('warmT').textContent;sub=$('warmS').textContent;cls=$('warmCard').classList.contains('alert')?'bad':'warn';}
+  else if(!$('turboCard').hidden){t=$('turboT').textContent+' '+$('turboTm').textContent;sub=$('turboS').textContent;cls=$('turboCard').classList.contains('ok')?'ok':'warn';}
+  else{t='Minden rendben';const parts=[];if(n===0)parts.push('nincs hibakód');if(soot!=null&&!isNaN(soot))parts.push(`DPF ${Math.round(100*soot/SOOT_MAX)}%`);if(DPF.fcShort)parts.push(DPF.fcShort.replace('regen kb.','regen ~'));sub=parts.join(' · ')||'A motor adatai rendben vannak.';}
+  box.className='now '+cls;$('nowK').textContent=k;$('nowT').textContent=t;$('nowS').textContent=sub;
+}
+
 // ---------- Megjelenítés ----------
 function setBar(id,val,min,max){if(!$(id))return;const p=Math.max(0,Math.min(1,(val-min)/(max-min)));$(id).style.width=(isNaN(p)?0:p*100)+'%';}
 function tick(){
@@ -505,24 +555,16 @@ function tick(){
   try{assist(v);}catch(e){console.error(e);}
   try{const fr=$('engFrame');if(fr&&fr.contentWindow&&!isNaN(v.rpm)&&v.rpm!=null)fr.contentWindow.postMessage({type:'mp',rpm:v.rpm,load:v.load},location.origin);}catch(e){}
   if(!SND.test&&!isNaN(v.rpm)&&v.rpm!=null){SND.update(v.rpm,v.load,boostNow(v));$('sndSrc').textContent='Forrás: '+(S.mode==='demo'?'demó adatok':'az autó');}
-  $('vRpm').textContent=isNaN(v.rpm)||v.rpm==null?'–':Math.round(v.rpm);
-  $('vSpeed').textContent=isNaN(v.speed)||v.speed==null?'–':Math.round(v.speed);
-  $('vCool').innerHTML=fmt(v.coolant)+'<small>°C</small>';setBar('bCool',v.coolant,40,110);
   let boost=NaN;
   if(v.boostAbs!=null&&!isNaN(v.boostAbs)){boost=v.boostAbs-(v.baro||101.3)/100;$('sBoost').textContent='';}
   else if(!isNaN(v.map)){boost=(v.map-(v.baro||101.3))/100;$('sBoost').textContent='(OBD)';}
-  $('vBoost').innerHTML=fmt(boost,2)+'<small>bar</small>';
-  {const fr=Math.max(0,Math.min(1,(boost||0)/2.5));const arc=$('boostArc');arc.setAttribute('opacity',boost>0.02?1:0);arc.setAttribute('stroke-dasharray',`${556.1*fr} 741.4`);
-   if(!isNaN(boost)&&boost>(S.peak||0)){S.peak=boost;const an=(135+270*Math.min(1,boost/2.5))*Math.PI/180;$('boostPeak').setAttribute('cx',150+118*Math.cos(an));$('boostPeak').setAttribute('cy',150+118*Math.sin(an));$('boostPeak').setAttribute('opacity','1');}}
-  $('vVolt').innerHTML=fmt(v.volt,1)+'<small>V</small>';setBar('bVolt',v.volt,11.5,14.8);
-  $('vOil').innerHTML=fmt(v.oilTemp)+'<small>°C</small>';setBar('bOil',v.oilTemp,40,130);
-  $('sOil').textContent=S.map.oilTemp||S.mode==='demo'?'VAG-érzékelő':'nem található';
-  $('vLoad').innerHTML=fmt(v.load)+'<small>%</small>';setBar('bLoad',v.load,0,100);
-  $('vIat').innerHTML=fmt(v.iat)+'<small>°C</small>';setBar('bIat',v.iat,-10,60);
-  // DPF
   const soot=!isNaN(v.sootMeas)&&v.sootMeas!=null?v.sootMeas:v.sootCalc;
-  $('vSoot').textContent=fmt(soot,1);
-  $('sootArc').style.opacity=soot>0?1:0;$('sootArc').setAttribute('stroke-dasharray',`${659.7*Math.max(0,Math.min(1,(soot||0)/SOOT_MAX))} 659.7`);
+  setGauge('gRpm',v.rpm,v.speed==null||isNaN(v.speed)?'–':String(Math.round(v.speed)));
+  setGauge('gBoost',boost);setGauge('gCool',v.coolant);setGauge('gOil',v.oilTemp);setGauge('gVolt',v.volt);setGauge('gLoad',v.load);
+  setGauge('gSoot',soot);setGauge('gSoot2',soot);setGauge('gExh',v.tBefore);
+  $('vIat').textContent=fmt(v.iat)+' °C';
+  $('sOil').textContent=S.map.oilTemp||S.mode==='demo'?'VAG-érzékelő':'nem található';
+  // DPF
   $('dSootCalc').textContent=fmt(v.sootCalc,2)+' g';$('dSootMeas').textContent=fmt(v.sootMeas,2)+' g';
   $('dDist').textContent=fmt(v.distRegen,1)+' km';$('dTime').textContent=fmt(v.timeRegen)+' perc';
   $('dTin').textContent=fmt(v.tBefore)+' °C';$('dTout').textContent=fmt(v.tAfter)+' °C';
@@ -538,6 +580,7 @@ function tick(){
   if(!isNaN(soot)&&soot!=null)parts.push(`DPF ${Math.round(100*soot/SOOT_MAX)}%`);
   if(regen)parts.push('REGENERÁL');else if(DPF.fcShort)parts.push(DPF.fcShort.replace('regen kb.','regen ~'));
   strip.textContent=parts.join(' · ');strip.classList.toggle('bad',!!n||regen);
+  try{nowLine(v,soot,regen);}catch(e){console.error(e);}
   renderMapValues();
 }
 function drawLine(id,data,min,max,col){
@@ -864,8 +907,8 @@ const ENG={on:false};
 window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(d.type==='mp-engine')ENG.on=!!d.running;if(d.type==='mp-engine-ready')$('engNote').dataset.ok='1';});
 setTimeout(()=>{if(!$('engNote').dataset.ok)$('engNote').textContent='A motorhang-szimulátor itt nem érhető el (csak a GitHub-os címen, a Bluefy-ban működik). Lent a régi, felvétel alapú hangot használhatod.';},4000);
 // skála
-(function(){let s='';for(let k=0;k<=10;k++){const a=(135+27*k)*Math.PI/180,maj=k%4===0,r1=maj?126:129,r2=135;s+=`<line x1="${150+r1*Math.cos(a)}" y1="${150+r1*Math.sin(a)}" x2="${150+r2*Math.cos(a)}" y2="${150+r2*Math.sin(a)}" stroke="${maj?'#9096A0':'#3A3F47'}" stroke-width="${maj?1.5:1}"/>`;if(maj)s+=`<text x="${150+148*Math.cos(a)}" y="${150+148*Math.sin(a)+4}" fill="#7A808A" font-size="11" text-anchor="middle" font-family="Inter">${k/4}</text>`;}$('ticks').innerHTML=s;})();
-$('sootMaxTxt').textContent=SOOT_MAX;
+buildAllGauges();
+
 if(!navigator.bluetooth)$('bleWarn').hidden=false;
 renderMap();renderPerfHist();renderRegenLog();
 </script>
