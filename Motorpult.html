@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0D12">
+<title>Motorpult – OBD app (v1)</title>
+<meta name="claude:search" content="Sötét, mobilra tervezett autódiagnosztikai webapp ELM327 Bluetooth-adapterhez. Élő műszerfal fordulatszám-mutatóval, DPF-korom figyelő regenerálás-riasztással, hibakód-olvasó magyar leírással, 0–100 mérés és napló. Demó móddal szimulált adatokkal is kipróbálható.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{--bg:#0A0D12;--panel:#121820;--edge:#222A36;--txt:#F4F2EC;--soft:#8B96A6;--dim:#5B6574;--green:#3DDC97;--amber:#FFC857;--orange:#FF8A3D;--red:#FF5A5A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif}
+body{min-height:100vh;padding:0 0 calc(92px + env(safe-area-inset-bottom))}
+h1,h2,h3,.num{font-family:'Space Grotesk','Inter',sans-serif}
+button{font:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(#0A0D12 70%,#0A0D1200);padding:calc(14px + env(safe-area-inset-top)) 18px 12px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:24px;margin:0;flex:1;letter-spacing:-.5px}
+.top h1 span{color:var(--green)}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:#1A212C;color:var(--soft)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.pill.on{background:#12261D;color:var(--green)}.pill.on i{background:var(--green);box-shadow:0 0 10px var(--green)}
+.pill.demo{background:#26210F;color:var(--amber)}.pill.demo i{background:var(--amber)}
+.pill.busy{background:#1A212C;color:var(--txt)}.pill.busy i{background:var(--txt);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+main{padding:0 16px}
+.tab{display:none}.tab.act{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.connect{display:flex;gap:10px;margin:6px 0 16px}
+.btn{flex:1;border:0;border-radius:16px;padding:14px 12px;font-weight:600;font-size:15px;background:var(--panel);color:var(--txt);border:1px solid var(--edge)}
+.btn.pri{background:var(--green);color:#0B2A1D;border-color:var(--green)}
+.btn.warn{background:var(--orange);color:#1A1208;border-color:var(--orange)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.4}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:22px;padding:16px;margin-bottom:12px}
+.gauge{position:relative;display:flex;justify-content:center;margin:4px 0 8px}
+.gauge svg{width:min(78vw,320px);height:auto}
+.gauge .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:10px}
+.gauge .big{font-size:58px;font-weight:700;line-height:1}
+.gauge .lbl{color:var(--soft);font-size:14px;margin-top:4px}
+.gauge .spd{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;font-size:22px;color:var(--green)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--panel);border:1px solid var(--edge);border-radius:20px;padding:14px}
+.tile .l{font-size:13px;color:var(--soft)}
+.tile .v{font-family:'Space Grotesk',system-ui,sans-serif;font-size:32px;font-weight:700;margin-top:4px}
+.tile .v small{font-size:15px;color:var(--soft);margin-left:4px;font-weight:500}
+.tile .src{font-size:11px;color:var(--dim);margin-top:2px}
+.bar{height:6px;border-radius:3px;background:var(--edge);margin-top:10px;overflow:hidden}
+.bar b{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--green),var(--amber));transition:width .5s}
+.bar.o b{background:linear-gradient(90deg,var(--amber),var(--orange))}
+.strip{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:10px;border-radius:16px;background:#12261D;color:var(--green);font-weight:600;font-size:14px}
+.strip.bad{background:#2A1A10;color:var(--orange)}
+.banner{display:none;border-radius:20px;padding:16px;background:var(--orange);color:#1A1208;margin-bottom:12px;animation:pulse 1.6s infinite}
+.banner.show{display:block}
+.banner b{font-family:'Space Grotesk',system-ui,sans-serif;font-size:19px;display:block}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #FF8A3D33}}
+.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--edge);font-size:15px}
+.row:last-child{border:0}.row span:first-child{color:var(--soft)}
+.row span:last-child{font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700}
+.dtc{background:var(--panel);border:1px solid var(--edge);border-left:5px solid var(--orange);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.dtc .code{font-family:'Space Grotesk',system-ui,sans-serif;font-size:22px;font-weight:700;color:var(--orange)}
+.dtc .t{font-weight:600;margin-top:4px}.dtc .h{color:var(--soft);font-size:13px;margin-top:4px}
+.empty{text-align:center;color:var(--soft);padding:28px 10px}
+.perf{text-align:center;padding:10px 0}
+.perf .big{font-family:'Space Grotesk',system-ui,sans-serif;font-size:84px;font-weight:700;line-height:1}
+.perf .big small{font-size:30px;color:var(--green)}
+.perf .st{color:var(--soft);margin-top:8px}
+.hist .row span:last-child{color:var(--green)}
+canvas{width:100%;height:160px;display:block}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl td,.tbl th{padding:7px 4px;border-bottom:1px solid var(--edge);text-align:left}
+.tbl th{color:var(--soft);font-weight:600}
+.ok{color:var(--green)}.no{color:var(--dim)}
+.con{display:flex;gap:8px}
+.con input{flex:1;background:var(--bg);border:1px solid var(--edge);border-radius:12px;color:var(--txt);padding:12px;font:15px 'Inter';text-transform:uppercase}
+pre{background:#05070A;border:1px solid var(--edge);border-radius:14px;padding:12px;font-size:11.5px;line-height:1.45;max-height:300px;overflow:auto;white-space:pre-wrap;color:#B9C3D0;margin:10px 0 0}
+label.chk{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:15px}
+label.chk input{width:20px;height:20px;accent-color:var(--green)}
+.note{color:var(--soft);font-size:13px;line-height:1.5}
+h2{font-size:26px;margin:4px 0 12px}
+h3{font-size:17px;margin:0 0 10px}
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;background:#121820F0;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--edge);border-radius:24px;padding:8px 4px;z-index:9}
+nav button{flex:1;background:none;border:0;color:var(--dim);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 0}
+nav button i{width:7px;height:7px;border-radius:50%;background:currentColor}
+nav button.act{color:var(--green)}
+.warnbox{border:1px solid #4A2E18;background:#1C140D;color:#F3C9A6;border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.5;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Motor<span>pult</span></h1>
+  <span class="pill" id="status"><i></i><span id="statusTxt">Nincs kapcsolat</span></span>
+</div>
+
+<main>
+  <div class="connect" id="connectRow">
+    <button class="btn pri" id="btnConnect">Csatlakozás az adapterhez</button>
+    <button class="btn" id="btnDemo">Demó</button>
+  </div>
+  <div class="warnbox" id="bleWarn" hidden>Ez a böngésző nem tud Bluetooth-eszközhöz csatlakozni. iPhone-on a <b>Bluefy</b> böngészőben nyisd meg ezt az oldalt. Addig a Demó gombbal kipróbálhatod.</div>
+
+  <!-- MŰSZERFAL -->
+  <section class="tab act" id="tab-dash">
+    <div class="card">
+      <div class="gauge">
+        <svg viewBox="0 0 300 260" aria-label="Fordulatszám-mutató">
+          <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#3DDC97"/><stop offset=".7" stop-color="#FFC857"/><stop offset="1" stop-color="#FF6B3D"/></linearGradient></defs>
+          <circle cx="150" cy="140" r="112" fill="none" stroke="#1C232E" stroke-width="16" stroke-linecap="round" stroke-dasharray="527.8 703.7" transform="rotate(135 150 140)"/>
+          <circle id="rpmArc" cx="150" cy="140" r="112" fill="none" stroke="url(#gg)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 703.7" transform="rotate(135 150 140)" style="transition:stroke-dasharray .35s"/>
+          <g id="ticks"></g>
+        </svg>
+        <div class="c"><div class="big num" id="vRpm">–</div><div class="lbl">ford/perc</div></div>
+        <div class="spd" id="vSpeed">– km/h</div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="tile"><div class="l">Hűtővíz</div><div class="v" id="vCool">–<small>°C</small></div><div class="bar"><b id="bCool"></b></div></div>
+      <div class="tile"><div class="l">Boost</div><div class="v" id="vBoost">–<small>bar</small></div><div class="bar"><b id="bBoost"></b></div><div class="src" id="sBoost"></div></div>
+      <div class="tile"><div class="l">Akku</div><div class="v" id="vVolt">–<small>V</small></div><div class="bar"><b id="bVolt"></b></div></div>
+      <div class="tile"><div class="l">Motorolaj</div><div class="v" id="vOil">–<small>°C</small></div><div class="bar"><b id="bOil"></b></div><div class="src" id="sOil"></div></div>
+      <div class="tile"><div class="l">Terhelés</div><div class="v" id="vLoad">–<small>%</small></div><div class="bar"><b id="bLoad"></b></div></div>
+      <div class="tile"><div class="l">Szívólevegő</div><div class="v" id="vIat">–<small>°C</small></div><div class="bar"><b id="bIat"></b></div></div>
+    </div>
+    <div class="strip" id="dashStrip">Nincs adat</div>
+  </section>
+
+  <!-- DPF -->
+  <section class="tab" id="tab-dpf">
+    <div class="banner" id="regenBanner"><b>Regenerál – ne állítsd le a motort!</b>Ha lehet, vezess tovább 2000 fölötti fordulaton, amíg ez az üzenet eltűnik.</div>
+    <div class="card">
+      <div class="gauge">
+        <svg viewBox="0 0 300 260" aria-label="Koromtelítettség-mutató">
+          <defs><linearGradient id="go" x1="0" x2="1"><stop offset="0" stop-color="#FFC857"/><stop offset="1" stop-color="#FF6B3D"/></linearGradient></defs>
+          <circle cx="150" cy="130" r="105" fill="none" stroke="#1C232E" stroke-width="18"/>
+          <circle id="sootArc" cx="150" cy="130" r="105" fill="none" stroke="url(#go)" stroke-width="18" stroke-linecap="round" stroke-dasharray="0 659.7" transform="rotate(-90 150 130)" style="transition:stroke-dasharray .5s"/>
+        </svg>
+        <div class="c" style="padding:0 0 30px"><div class="big num" id="vSoot">–</div><div class="lbl" id="vSootLbl">korom (g)</div></div>
+      </div>
+      <p class="note" style="text-align:center;margin:0">A telítettség becslés: a mért korom grammban, 0–<span id="sootMaxTxt">24</span> g skálán.</p>
+    </div>
+    <div class="card">
+      <div class="row"><span>Korom – számított</span><span id="dSootCalc">–</span></div>
+      <div class="row"><span>Korom – mért</span><span id="dSootMeas">–</span></div>
+      <div class="row"><span>Km az utolsó regen óta</span><span id="dDist">–</span></div>
+      <div class="row"><span>Idő az utolsó regen óta</span><span id="dTime">–</span></div>
+      <div class="row"><span>Hőfok DPF előtt</span><span id="dTin">–</span></div>
+      <div class="row"><span>Hőfok DPF után</span><span id="dTout">–</span></div>
+      <div class="row"><span>Hamu</span><span id="dAsh">–</span></div>
+      <div class="row"><span>Megszakított regenerálások</span><span id="dInt">–</span></div>
+    </div>
+    <div class="card"><h3>Telítettség az elmúlt percekben</h3><canvas id="sootChart" width="600" height="320"></canvas></div>
+  </section>
+
+  <!-- KÓDOK -->
+  <section class="tab" id="tab-dtc">
+    <h2>Hibakódok</h2>
+    <div class="connect"><button class="btn pri" id="btnReadDtc">Kódok olvasása</button><button class="btn warn" id="btnClearDtc">Törlés</button></div>
+    <div id="dtcList"><div class="empty">Még nem olvastál kódot.</div></div>
+    <p class="note">A törlés a motorvezérlő hibatárát üríti. Ha a hiba oka megmaradt, a kód visszajön. Törlés előtt érdemes lefotózni a listát.</p>
+  </section>
+
+  <!-- 0–100 -->
+  <section class="tab" id="tab-perf">
+    <h2>0–100 mérés</h2>
+    <div class="card perf">
+      <div class="big" id="pTime">–<small>s</small></div>
+      <div class="st" id="pState">Állj meg, élesítsd a mérést, aztán indulj.</div>
+      <canvas id="perfChart" width="600" height="320" style="margin-top:14px"></canvas>
+    </div>
+    <div class="connect"><button class="btn pri" id="btnArm">Mérés élesítése</button><button class="btn" id="btnDisarm">Mégse</button></div>
+    <div class="card hist"><h3>Korábbi mérések</h3><div id="perfHist"><div class="note">Még nincs mérés.</div></div></div>
+    <p class="note">Mérés közben az app csak a sebességet kérdezi, és a 100 km/h átlépését két minta között kiszámolja. Pontosság kb. ±0,2 s. Csak zárt pályán vagy szabályos körülmények között mérj.</p>
+  </section>
+
+  <!-- NAPLÓ -->
+  <section class="tab" id="tab-log">
+    <h2>Napló és beállítások</h2>
+    <div class="card">
+      <h3>Talált mérőértékek</h3>
+      <table class="tbl"><thead><tr><th>Jel</th><th>Kód</th><th>Érték</th></tr></thead><tbody id="mapBody"></tbody></table>
+      <div class="connect" style="margin-top:12px"><button class="btn" id="btnReprobe">Újrakeresés</button></div>
+    </div>
+    <div class="card">
+      <label class="chk"><input type="checkbox" id="optExt"> Kiterjesztett munkamenet (1003) – csak ha az alap nem ad DPF-adatot</label>
+      <label class="chk"><input type="checkbox" id="optSpeech" checked> Hangos bemondás regeneráláskor</label>
+      <label class="chk"><input type="checkbox" id="optWake" checked> Képernyő ébren tartása</label>
+    </div>
+    <div class="card">
+      <h3>Konzol</h3>
+      <div class="con"><input id="conCmd" placeholder="pl. 22208B vagy ATRV" autocapitalize="characters" autocomplete="off"><button class="btn pri" style="flex:0 0 auto" id="btnCon">Küld</button></div>
+      <pre id="logBox"></pre>
+      <div class="connect" style="margin-top:12px"><button class="btn" id="btnDl">Napló letöltése</button><button class="btn ghost" id="btnDisc">Kapcsolat bontása</button></div>
+      <p class="note">Ha valami nem működik, töltsd le a naplót, és küldd el Claude-nak: ebből derül ki, mit válaszolt az autó.</p>
+    </div>
+  </section>
+</main>
+
+<div id="modal" hidden style="position:fixed;inset:0;z-index:20;background:#000A;display:flex;align-items:center;justify-content:center;padding:20px"><div class="card" style="max-width:420px;width:100%"><p id="modalTxt" style="margin:0 0 16px;line-height:1.5"></p><div class="connect" style="margin:0"><button class="btn" id="modalNo">Mégse</button><button class="btn warn" id="modalYes">Igen</button></div></div></div>
+<div id="toast" hidden style="position:fixed;left:16px;right:16px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:19;background:#1A212C;border:1px solid var(--edge);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.45"></div>
+<nav>
+  <button class="act" data-tab="dash"><i></i>Műszerfal</button>
+  <button data-tab="dpf"><i></i>DPF</button>
+  <button data-tab="dtc"><i></i>Kódok</button>
+  <button data-tab="perf"><i></i>0–100</button>
+  <button data-tab="log"><i></i>Napló</button>
+</nav>
+
+<script>
+"use strict";
+// ---------- Kódlista (forrás: vag_tdi_dids.json, Octavia IV 2.0 TDI 110 kW, EA288 evo) ----------
+const STD = {
+  rpm:{pid:'010C',dec:'u16',f:0.25,o:0},
+  speed:{pid:'010D',dec:'u8',f:1,o:0},
+  coolant:{pid:'0105',dec:'u8',f:1,o:-40},
+  load:{pid:'0104',dec:'u8',f:100/255,o:0},
+  map:{pid:'010B',dec:'u8',f:1,o:0},
+  iat:{pid:'010F',dec:'u8',f:1,o:-40},
+  baro:{pid:'0133',dec:'u8',f:1,o:0}
+};
+const VAG = {
+  sootCalc:{nev:'Korom – számított',u:'g',min:-1,max:120,fast:true,c:[['208B','u16',0.01,0],['2609','s16',0.01,0],['114F','u16',0.01,0]]},
+  sootMeas:{nev:'Korom – mért',u:'g',min:-20,max:120,fast:true,c:[['208C','s16',0.01,0],['1ABE','s16',0.01,0],['114E','s16',0.01,0]]},
+  distRegen:{nev:'Km regen óta',u:'km',min:0,max:20000,fast:false,c:[['208D','u16',0.1,0],['1ABA','u16',0.1,0],['1156','u32',0.001,0]]},
+  timeRegen:{nev:'Idő regen óta',u:'perc',min:0,max:1e6,fast:false,c:[['2089','u16',1,0],['115E','u32',1/60,0]]},
+  regenDur:{nev:'Regen időtartam',u:'s',min:0,max:100000,fast:true,c:[['207D','u16',1,0]]},
+  regenInt:{nev:'Megszakított regen',u:'db',min:0,max:255,fast:false,c:[['1AC9','u8',1,0]]},
+  ash:{nev:'Hamu',u:'g',min:0,max:400,fast:false,c:[['406C','u16',0.01,0],['178C','u16',0.1,0]]},
+  tBefore:{nev:'Hőfok DPF előtt',u:'°C',min:-40,max:1100,fast:true,c:[['11B2','k10',1,0]]},
+  tAfter:{nev:'Hőfok DPF után',u:'°C',min:-40,max:1100,fast:true,c:[['10F9','k10',1,0]]},
+  oilTemp:{nev:'Motorolaj',u:'°C',min:-40,max:180,fast:false,c:[['11BE','k10',1,0]]},
+  boostAbs:{nev:'Töltőnyomás (abs.)',u:'bar',min:0.5,max:4,fast:true,c:[['1057','u16',0.001,0]]}
+};
+const SOOT_MAX = 24; // g – tipikus regen-küszöb körüli skála, kalibrálandó
+const DTC_HU = {
+  P2463:['Részecskeszűrő: koromlerakódás','Hosszabb autópályás út segíthet a regenerálásban.'],
+  P2002:['Részecskeszűrő hatásfoka a küszöb alatt','Szűrő vagy nyomáskülönbség-érzékelő ellenőrzése.'],
+  P242F:['Részecskeszűrő: hamulerakódás','A szűrő elhasználódott, szervizben ellenőriztetni.'],
+  P2452:['DPF nyomáskülönbség-érzékelő hiba','Érzékelő és csövei ellenőrzése.'],
+  P2453:['DPF nyomáskülönbség-érzékelő: tartományon kívül','Érzékelő és csövei ellenőrzése.'],
+  P0299:['Turbó: alacsony töltőnyomás','Szívórendszer tömítettsége, turbóvezérlés ellenőrzése.'],
+  P0234:['Turbó: túltöltés','Turbóvezérlés ellenőrzése.'],
+  P0087:['Üzemanyag-rendszer: alacsony nyomás','Üzemanyagszűrő, nyomásszabályzó ellenőrzése.'],
+  P0088:['Üzemanyag-rendszer: túl magas nyomás','Nyomásszabályzó ellenőrzése.'],
+  P0401:['EGR: elégtelen átáramlás','EGR-szelep, hűtő eltömődése.'],
+  P0402:['EGR: túl nagy átáramlás','EGR-szelep beragadása.'],
+  P0380:['Izzítógyertya-kör hiba','Izzítás ellenőrzése.'],
+  P0670:['Izzítóvezérlő-kör hiba','Izzítóvezérlő ellenőrzése.'],
+  P20EE:['SCR katalizátor hatásfoka alacsony','AdBlue-rendszer ellenőrzése.'],
+  P203F:['AdBlue-szint alacsony','Tölts AdBlue-t.'],
+  P20BA:['AdBlue-fűtés hiba','AdBlue-fűtőkör ellenőrzése.'],
+  P0101:['Légtömegmérő: tartományon kívül','Légszűrő, légtömegmérő ellenőrzése.'],
+  P0545:['Kipufogógáz-hőfokérzékelő hiba','Érzékelő és kábelezés ellenőrzése.'],
+  P0471:['Kipufogó-nyomásérzékelő: tartományon kívül','Érzékelő ellenőrzése.']
+};
+
+// ---------- Párbeszéd (a beágyazott nézet tiltja az alert/confirm-et) ----------
+function ask(msg){return new Promise(res=>{$('modalTxt').textContent=msg;$('modal').hidden=false;
+  $('modalYes').onclick=()=>{$('modal').hidden=true;res(true);};$('modalNo').onclick=()=>{$('modal').hidden=true;res(false);};});}
+let toastT;function say(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,5000);}
+// ---------- Állapot ----------
+const S = {mode:'off', v:{}, map:{}, dtc:null, log:[], raw:[], hist:[], regen:false, perf:{armed:false}, extSession:false};
+const $ = id => document.getElementById(id);
+const fmt = (x,d=0) => (x==null||isNaN(x)) ? '–' : Number(x).toFixed(d).replace('.',',');
+function log(dir,txt){const line=`${new Date().toLocaleTimeString('hu-HU')} ${dir} ${txt}`;S.log.push(line);if(S.log.length>400)S.log.shift();const b=$('logBox');b.textContent=S.log.slice(-120).join('\n');b.scrollTop=b.scrollHeight;}
+function setStatus(cls,txt){const p=$('status');p.className='pill '+cls;$('statusTxt').textContent=txt;}
+
+// ---------- Dekódolás ----------
+const DEC = {
+  u8:b=>b.length<1?NaN:b[0],
+  u16:b=>b.length<2?NaN:(b[0]<<8)|b[1],
+  s16:b=>{if(b.length<2)return NaN;const x=(b[0]<<8)|b[1];return x>32767?x-65536:x;},
+  u24:b=>b.length<3?NaN:(b[0]<<16)|(b[1]<<8)|b[2],
+  u32:b=>b.length<4?NaN:((b[0]<<24)>>>0)+(b[1]<<16)+(b[2]<<8)+b[3],
+  k10:b=>b.length<2?NaN:(((b[0]<<8)|b[1])-2731)/10
+};
+const decode=(bytes,dec,f,o)=>DEC[dec](bytes)*f+o;
+
+// ELM-válasz → hex string (több keretes ISO-TP válaszokat is összefűzi)
+function cleanResp(r){
+  const lines=r.replace(/>/g,'').split(/[\r\n]+/).map(s=>s.replace(/\s+/g,'').toUpperCase()).filter(s=>s&&s!=='SEARCHING...'&&!s.startsWith('BUSINIT'));
+  if(lines.some(l=>/^(NODATA|ERROR|\?|STOPPED|UNABLETOCONNECT|CANERROR|BUFFERFULL|BUSERROR|NO DATA)/.test(l)))return {err:lines.join(' ')};
+  const mf=lines.filter(l=>/^[0-9A-F]:/.test(l));
+  const hex=mf.length?mf.map(l=>l.slice(2)).join(''):lines.filter(l=>/^[0-9A-F]+$/.test(l)).join('');
+  return {hex};
+}
+const toBytes=h=>{const a=[];for(let i=0;i+1<h.length;i+=2)a.push(parseInt(h.substr(i,2),16));return a;};
+
+// ---------- BLE ELM327 ----------
+const ELM = {
+  dev:null,rx:null,tx:null,buf:'',pending:null,chain:Promise.resolve(),
+  async connect(){
+    const SVC=[0xfff0,0xffe0,0x18f0,'e7810a71-73ae-499d-8c15-faa9aef0c3f2','0000ffe0-0000-1000-8000-00805f9b34fb'];
+    this.dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SVC});
+    this.dev.addEventListener('gattserverdisconnected',()=>{log('!!','A kapcsolat megszakadt');stopLoop();setStatus('','Kapcsolat megszakadt');});
+    const gatt=await this.dev.gatt.connect();
+    const svcs=await gatt.getPrimaryServices();
+    for(const s of svcs){
+      let rx=null,tx=null;
+      for(const c of await s.getCharacteristics()){
+        if(!rx&&(c.properties.notify||c.properties.indicate))rx=c;
+        if(!tx&&(c.properties.write||c.properties.writeWithoutResponse))tx=c;
+      }
+      if(rx&&tx){this.rx=rx;this.tx=tx;log('..',`Szolgáltatás: ${s.uuid}`);break;}
+    }
+    if(!this.rx)throw new Error('Nem találtam írható/olvasható csatornát az adapteren.');
+    await this.rx.startNotifications();
+    this.rx.addEventListener('characteristicvaluechanged',e=>{
+      this.buf+=new TextDecoder().decode(e.target.value);
+      if(this.buf.includes('>')&&this.pending){const r=this.buf;this.buf='';const p=this.pending;this.pending=null;p(r);}
+    });
+  },
+  send(cmd,timeout=2500){
+    const run=()=>new Promise(res=>{
+      this.buf='';
+      const t=setTimeout(()=>{if(this.pending){this.pending=null;res('TIMEOUT');}},timeout);
+      this.pending=r=>{clearTimeout(t);res(r);};
+      const data=new TextEncoder().encode(cmd+'\r');
+      (this.tx.properties.writeWithoutResponse?this.tx.writeValueWithoutResponse(data):this.tx.writeValue(data)).catch(()=>{});
+    });
+    const p=this.chain.then(run);this.chain=p.catch(()=>{});
+    return p.then(r=>{const short=r.replace(/[\r\n>]+/g,' ').trim();log('→',cmd);log('←',short);S.raw.push({t:Date.now(),cmd,resp:short});if(S.raw.length>3000)S.raw.shift();return r;});
+  },
+  disconnect(){try{this.dev&&this.dev.gatt.disconnect();}catch(e){}}
+};
+
+// ---------- Demó adapter (szimulált autó) ----------
+const DEMO = {
+  t0:0,regenUntil:0,soot:14,dist:312,
+  speedFn:null,
+  state(){
+    const t=(Date.now()-this.t0)/1000;
+    const cyc=(Math.sin(t/4)+1)/2, cyc2=(Math.sin(t/1.7)+1)/2;
+    const regen=Date.now()<this.regenUntil;
+    if(!regen&&this.soot>=SOOT_MAX*0.95){this.regenUntil=Date.now()+40000;}
+    this.soot+= regen? -0.35 : 0.04;this.soot=Math.max(2,this.soot);
+    if(regen&&this.soot<3)this.dist=0;else this.dist+=0.02;
+    let spd=Math.round(40+cyc*55);
+    if(this.speedFn)spd=this.speedFn();
+    return {rpm:900+cyc*2400+cyc2*200,speed:spd,coolant:Math.min(91,40+t*1.5),load:20+cyc*60,map:101+cyc*95,iat:24+cyc*6,baro:101,
+      sootCalc:this.soot+0.6,sootMeas:this.soot,distRegen:this.dist,timeRegen:this.dist*1.3,regenDur:regen?Math.round(40-(this.regenUntil-Date.now())/1000):0,
+      regenInt:1,ash:31.4,tBefore:regen?610+cyc*30:230+cyc*120,tAfter:regen?640+cyc*20:210+cyc*110,oilTemp:Math.min(98,35+t*1.2),boostAbs:1.01+cyc*0.95,volt:13.9+cyc2*0.4};
+  }
+};
+
+// ---------- Lekérdezés ----------
+async function readStd(key){
+  const d=STD[key];const r=cleanResp(await ELM.send(d.pid));
+  if(r.err||!r.hex)return NaN;
+  const pre='41'+d.pid.slice(2);const i=r.hex.indexOf(pre);if(i<0)return NaN;
+  return decode(toBytes(r.hex.slice(i+4)),d.dec,d.f,d.o);
+}
+async function readDid(did){
+  const r=cleanResp(await ELM.send('22'+did));
+  if(r.err)return {err:r.err};
+  if(!r.hex)return {err:'üres'};
+  if(r.hex.startsWith('7F22'))return {err:'elutasítva ('+r.hex.slice(4,6)+')'};
+  const i=r.hex.indexOf('62'+did);if(i<0)return {err:'váratlan: '+r.hex};
+  return {bytes:toBytes(r.hex.slice(i+6)),raw:r.hex};
+}
+async function probe(){
+  setStatus('busy','Mérőértékek keresése…');S.map={};
+  for(const [k,d] of Object.entries(VAG)){
+    for(const [did,dec,f,o] of d.c){
+      const r=await readDid(did);
+      if(r.bytes){const v=decode(r.bytes,dec,f,o);if(!isNaN(v)&&v>=d.min&&v<=d.max){S.map[k]={did,dec,f,o};S.v[k]=v;break;}}
+    }
+  }
+  const n=Object.keys(S.map).length;
+  log('..',`Talált VAG-mérőértékek: ${n}/${Object.keys(VAG).length}`);
+  if(n===0&&!S.extSession&&$('optExt').checked){await ELM.send('1003');S.extSession=true;return probe();}
+  renderMap();
+}
+async function initElm(){
+  setStatus('busy','Adapter beállítása…');
+  await ELM.send('ATZ',4000);
+  for(const c of ['ATE0','ATL0','ATS0','ATH0','ATAT1','ATSP6','ATSH7E0','ATCRA7E8'])await ELM.send(c);
+  const v=await ELM.send('ATRV');log('..','Feszültség: '+v.replace(/[\r\n>]/g,''));
+  const t=cleanResp(await ELM.send('0100',5000));
+  if(t.err)throw new Error('Az autó nem válaszolt (gyújtás ráadva?). Válasz: '+t.err);
+}
+
+let loopOn=false,cycle=0;
+async function loopReal(){
+  while(loopOn&&S.mode==='ble'){
+    if(S.perf.armed){const sp=await readStd('speed');perfSample(sp);await new Promise(r=>setTimeout(r,0));continue;}
+    for(const k of ['rpm','speed','coolant','load','map'])S.v[k]=await readStd(k);
+    if(cycle%5===0){S.v.iat=await readStd('iat');if(S.v.baro==null||isNaN(S.v.baro))S.v.baro=await readStd('baro');
+      const rv=await ELM.send('ATRV');const m=rv.match(/(\d+\.\d+)V/);S.v.volt=m?parseFloat(m[1]):NaN;}
+    for(const [k,m] of Object.entries(S.map)){
+      if(!VAG[k].fast&&cycle%5!==0)continue;
+      const r=await readDid(m.did);if(r.bytes)S.v[k]=decode(r.bytes,m.dec,m.f,m.o);
+    }
+    if(S.extSession&&cycle%3===0)await ELM.send('3E00');
+    cycle++;tick();
+    await new Promise(r=>setTimeout(r,15)); // a felület frissülhessen
+  }
+}
+function loopDemo(){
+  if(!loopOn||S.mode!=='demo')return;
+  const st=DEMO.state();
+  if(S.perf.armed){perfSample(st.speed);setTimeout(loopDemo,90);return;}
+  Object.assign(S.v,st);tick();setTimeout(loopDemo,400);
+}
+function stopLoop(){loopOn=false;}
+
+// ---------- Megjelenítés ----------
+function setBar(id,val,min,max){const p=Math.max(0,Math.min(1,(val-min)/(max-min)));$(id).style.width=(isNaN(p)?0:p*100)+'%';}
+function tick(){
+  const v=S.v;
+  $('vRpm').textContent=isNaN(v.rpm)?'–':Math.round(v.rpm);
+  $('rpmArc').setAttribute('stroke-dasharray',`${527.8*Math.max(0,Math.min(1,(v.rpm||0)/5000))} 703.7`);
+  $('vSpeed').textContent=(isNaN(v.speed)?'–':Math.round(v.speed))+' km/h';
+  $('vCool').innerHTML=fmt(v.coolant)+'<small>°C</small>';setBar('bCool',v.coolant,40,110);
+  let boost=NaN;
+  if(v.boostAbs!=null&&!isNaN(v.boostAbs)){boost=v.boostAbs-(v.baro||101.3)/100;$('sBoost').textContent='VAG-érzékelő';}
+  else if(!isNaN(v.map)){boost=(v.map-(v.baro||101.3))/100;$('sBoost').textContent='szabvány OBD (felül levághat)';}
+  $('vBoost').innerHTML=fmt(boost,2)+'<small>bar</small>';setBar('bBoost',boost,0,2.2);
+  $('vVolt').innerHTML=fmt(v.volt,1)+'<small>V</small>';setBar('bVolt',v.volt,11.5,14.8);
+  $('vOil').innerHTML=fmt(v.oilTemp)+'<small>°C</small>';setBar('bOil',v.oilTemp,40,130);
+  $('sOil').textContent=S.map.oilTemp||S.mode==='demo'?'':'nem található';
+  $('vLoad').innerHTML=fmt(v.load)+'<small>%</small>';setBar('bLoad',v.load,0,100);
+  $('vIat').innerHTML=fmt(v.iat)+'<small>°C</small>';setBar('bIat',v.iat,-10,60);
+  // DPF
+  const soot=!isNaN(v.sootMeas)&&v.sootMeas!=null?v.sootMeas:v.sootCalc;
+  $('vSoot').textContent=fmt(soot,1);
+  $('sootArc').setAttribute('stroke-dasharray',`${659.7*Math.max(0,Math.min(1,(soot||0)/SOOT_MAX))} 659.7`);
+  $('dSootCalc').textContent=fmt(v.sootCalc,2)+' g';$('dSootMeas').textContent=fmt(v.sootMeas,2)+' g';
+  $('dDist').textContent=fmt(v.distRegen,1)+' km';$('dTime').textContent=fmt(v.timeRegen)+' perc';
+  $('dTin').textContent=fmt(v.tBefore)+' °C';$('dTout').textContent=fmt(v.tAfter)+' °C';
+  $('dAsh').textContent=fmt(v.ash,1)+' g';$('dInt').textContent=fmt(v.regenInt);
+  const regen=v.tBefore>450;
+  if(regen!==S.regen){S.regen=regen;$('regenBanner').classList.toggle('show',regen);
+    if($('optSpeech').checked&&'speechSynthesis' in window){try{speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(regen?'Regenerálás indult. Ne állítsd le a motort.':'Regenerálás befejeződött.'),{lang:'hu-HU'}));}catch(e){}}}
+  if(!isNaN(soot)&&soot!=null){S.hist.push(soot);if(S.hist.length>150)S.hist.shift();drawLine('sootChart',S.hist,0,SOOT_MAX,'#FF8A3D');}
+  // sáv
+  const strip=$('dashStrip');const n=S.dtc?S.dtc.length:null;
+  const parts=[];parts.push(n==null?'Hibakód: nincs olvasva':n===0?'✓ Nincs hibakód':`${n} hibakód`);
+  if(!isNaN(soot)&&soot!=null)parts.push(`DPF ${Math.round(100*soot/SOOT_MAX)}%`);
+  if(regen)parts.push('REGENERÁL');
+  strip.textContent=parts.join(' · ');strip.classList.toggle('bad',!!n||regen);
+  renderMapValues();
+}
+function drawLine(id,data,min,max,col){
+  const c=$(id),g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+  g.strokeStyle='#222A36';g.lineWidth=1;for(let i=1;i<4;i++){g.beginPath();g.moveTo(0,H*i/4);g.lineTo(W,H*i/4);g.stroke();}
+  if(data.length<2)return;
+  g.beginPath();data.forEach((y,i)=>{const X=i/(data.length-1)*W,Y=H-(Math.max(min,Math.min(max,y))-min)/(max-min)*H;i?g.lineTo(X,Y):g.moveTo(X,Y);});
+  g.strokeStyle=col;g.lineWidth=5;g.lineJoin='round';g.stroke();
+  g.lineTo(W,H);g.lineTo(0,H);g.closePath();g.fillStyle=col+'22';g.fill();
+}
+function renderMap(){
+  $('mapBody').innerHTML=Object.entries(VAG).map(([k,d])=>`<tr><td>${d.nev}</td><td class="${S.map[k]?'ok':'no'}">${S.map[k]?S.map[k].did:(S.mode==='demo'?'demó':'nincs')}</td><td id="mv-${k}">–</td></tr>`).join('');
+}
+function renderMapValues(){for(const [k,d] of Object.entries(VAG)){const el=$('mv-'+k);if(el)el.textContent=(S.v[k]==null||isNaN(S.v[k]))?'–':fmt(S.v[k],d.u==='g'||d.u==='bar'?2:0)+' '+d.u;}}
+
+// ---------- Hibakódok ----------
+function parseDtc(hex){
+  const i=hex.indexOf('43');if(i<0)return null;
+  let b=toBytes(hex.slice(i+2));
+  if(b.length%2===1)b=b.slice(1); // CAN: első bájt = darabszám
+  const out=[];
+  for(let j=0;j+1<b.length;j+=2){
+    const a=b[j],c=b[j+1];if(a===0&&c===0)continue;
+    const code='PCBU'[a>>6]+((a>>4)&3)+(a&15).toString(16).toUpperCase()+c.toString(16).toUpperCase().padStart(2,'0');
+    out.push(code);
+  }
+  return out;
+}
+function renderDtc(){
+  const el=$('dtcList');
+  if(S.dtc==null){el.innerHTML='<div class="empty">Még nem olvastál kódot.</div>';return;}
+  if(!S.dtc.length){el.innerHTML='<div class="empty">✓ Nincs tárolt hibakód a motorvezérlőben.</div>';return;}
+  el.innerHTML=S.dtc.map(c=>{const d=DTC_HU[c];const t=d?d[0]:(c[1]==='0'?'Szabványos OBD2-kód':'Gyártóspecifikus kód');const h=d?d[1]:'Részletes leírás még nincs ehhez a kódhoz.';
+    return `<div class="dtc"><div class="code">${c}</div><div class="t">${t}</div><div class="h">${h}</div></div>`;}).join('');
+}
+$('btnReadDtc').onclick=async()=>{
+  if(S.mode==='demo'){S.dtc=['P2463','P0299'];renderDtc();tick();return;}
+  if(S.mode!=='ble')return say('Előbb csatlakozz az adapterhez, vagy indítsd a demót.');
+  stopLoop();await new Promise(r=>setTimeout(r,300));
+  const r=cleanResp(await ELM.send('03',5000));
+  S.dtc=r.err?(r.err.includes('NODATA')?[]:null):parseDtc(r.hex||'')||[];
+  if(r.err&&!r.err.includes('NODATA'))say('Hiba az olvasáskor: '+r.err);
+  renderDtc();startLoop();
+};
+$('btnClearDtc').onclick=async()=>{
+  if(S.mode==='off')return;
+  if(!await ask('Biztosan törlöd a hibakódokat? Ez a motorvezérlő hibatárát üríti. Csak álló autónál, járó motor nélkül (gyújtás ráadva) futtasd.'))return;
+  if(S.mode==='demo'){S.dtc=[];renderDtc();tick();return;}
+  stopLoop();await new Promise(r=>setTimeout(r,300));
+  const r=cleanResp(await ELM.send('04',5000));
+  say(r.err?'A törlés nem sikerült: '+r.err:'Törölve. Olvasd ki újra a kódokat ellenőrzésként.');
+  S.dtc=null;renderDtc();startLoop();
+};
+
+// ---------- 0–100 ----------
+function perfLoad(){try{return JSON.parse(localStorage.getItem('mp_perf')||'[]');}catch(e){return [];}}
+function perfSave(a){try{localStorage.setItem('mp_perf',JSON.stringify(a));}catch(e){}}
+function renderPerfHist(){const a=perfLoad();$('perfHist').innerHTML=a.length?a.slice(-8).reverse().map(x=>`<div class="row"><span>${x.d}</span><span>${fmt(x.t,2)} s</span></div>`).join(''):'<div class="note">Még nincs mérés.</div>';}
+function perfSample(sp){
+  const P=S.perf,now=performance.now();
+  if(isNaN(sp))return;
+  if(P.phase==='wait'){if(sp===0){P.lastZero=now;$('pState').textContent='Kész. Indulhatsz!';}
+    else if(P.lastZero){P.phase='run';P.start=P.lastZero+(now-P.lastZero)*0.5;P.pts=[[0,0]];$('pState').textContent='Mérés folyamatban…';}
+    else $('pState').textContent='Állj meg teljesen az élesítéshez.';}
+  if(P.phase==='run'){
+    const t=(now-P.start)/1000;const prev=P.pts[P.pts.length-1];P.pts.push([t,sp]);
+    $('pTime').innerHTML=fmt(t,1)+'<small>s</small>';
+    drawPerf(P.pts);
+    if(sp>=100){const t100=prev[0]+(t-prev[0])*(100-prev[1])/Math.max(1,sp-prev[1]);
+      $('pTime').innerHTML=fmt(t100,2)+'<small>s</small>';$('pState').textContent='0–100 km/h kész ✓';
+      const a=perfLoad();a.push({d:new Date().toLocaleString('hu-HU'),t:t100});perfSave(a);renderPerfHist();disarm();}
+    if(t>30){$('pState').textContent='Túl hosszú, a mérés megszakítva.';disarm();}
+  }
+}
+function drawPerf(pts){const c=$('perfChart'),g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+  const tm=Math.max(10,pts[pts.length-1][0]);g.strokeStyle='#222A36';for(let i=1;i<4;i++){g.beginPath();g.moveTo(0,H*i/4);g.lineTo(W,H*i/4);g.stroke();}
+  g.beginPath();pts.forEach(([t,v],i)=>{const X=t/tm*W,Y=H-v/110*H;i?g.lineTo(X,Y):g.moveTo(X,Y);});g.strokeStyle='#3DDC97';g.lineWidth=5;g.stroke();}
+function disarm(){S.perf.armed=false;DEMO.speedFn=null;$('btnArm').disabled=false;}
+$('btnArm').onclick=()=>{
+  if(S.mode==='off')return say('Előbb csatlakozz az adapterhez, vagy indítsd a demót.');
+  S.perf={armed:true,phase:'wait',lastZero:null,pts:[]};$('btnArm').disabled=true;$('pTime').innerHTML='0,0<small>s</small>';$('pState').textContent='Állj meg teljesen…';
+  if(S.mode==='demo'){const t0=performance.now()+1500;DEMO.speedFn=()=>{const t=(performance.now()-t0)/1000;return t<0?0:Math.round(Math.min(130,100*(1-Math.exp(-t/7.2))*1.45));};}
+};
+$('btnDisarm').onclick=()=>{disarm();$('pState').textContent='Mérés leállítva.';};
+
+// ---------- Vezérlés ----------
+function startLoop(){loopOn=true;if(S.mode==='ble')loopReal();else if(S.mode==='demo')loopDemo();}
+let wake=null;async function keepAwake(){if(!$('optWake').checked)return;try{wake=await navigator.wakeLock.request('screen');}catch(e){}}
+$('btnDemo').onclick=()=>{
+  stopLoop();S.mode='demo';S.map={};S.v={};S.dtc=null;S.hist=[];DEMO.t0=Date.now();DEMO.soot=19;DEMO.regenUntil=0;
+  setStatus('demo','Demó mód');renderMap();renderDtc();keepAwake();log('..','Demó mód indult (szimulált adatok)');
+  setTimeout(()=>{loopOn=true;loopDemo();},50);
+};
+$('btnConnect').onclick=async()=>{
+  if(!navigator.bluetooth){$('bleWarn').hidden=false;return;}
+  stopLoop();
+  try{
+    setStatus('busy','Eszköz választása…');
+    await ELM.connect();S.mode='ble';S.extSession=false;S.v={};S.hist=[];
+    await initElm();await probe();
+    setStatus('on','Csatlakozva');keepAwake();startLoop();
+  }catch(e){log('!!',e.message||String(e));setStatus('','Nincs kapcsolat');S.mode='off';if(e.name!=='NotFoundError')say('Nem sikerült csatlakozni: '+(e.message||e));}
+};
+$('btnDisc').onclick=()=>{stopLoop();ELM.disconnect();S.mode='off';setStatus('','Nincs kapcsolat');};
+$('btnReprobe').onclick=async()=>{if(S.mode!=='ble')return;stopLoop();await new Promise(r=>setTimeout(r,300));await probe();setStatus('on','Csatlakozva');startLoop();};
+$('btnCon').onclick=async()=>{const c=$('conCmd').value.trim().toUpperCase();if(!c)return;
+  if(S.mode!=='ble'){log('..','Konzol csak valódi adapterrel működik.');return;}
+  if(/^(04|14|2E|2F|31|27|10 ?02|11)/.test(c.replace(/\s/g,''))&&!await ask('Ez a parancs módosíthat az autón. Biztosan elküldöd?'))return;
+  await ELM.send(c,5000);};
+$('btnDl').onclick=()=>{
+  const out={app:'Motorpult v1',ido:new Date().toISOString(),mod:S.mode,ua:navigator.userAgent,talalt:S.map,ertekek:S.v,hibakodok:S.dtc,naplo:S.log,nyers:S.raw.slice(-1500)};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));
+  a.download='motorpult-naplo-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();
+};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('act',x===b));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('act',t.id==='tab-'+b.dataset.tab));
+  window.scrollTo(0,0);
+});
+// skála
+(function(){let s='';for(let k=0;k<=10;k++){const a=(135+27*k)*Math.PI/180;s+=`<line x1="${150+128*Math.cos(a)}" y1="${140+128*Math.sin(a)}" x2="${150+136*Math.cos(a)}" y2="${140+136*Math.sin(a)}" stroke="#3A4250" stroke-width="2"/>`;}$('ticks').innerHTML=s;})();
+$('sootMaxTxt').textContent=SOOT_MAX;
+if(!navigator.bluetooth)$('bleWarn').hidden=false;
+renderMap();renderPerfHist();
+</script>
+</body>
+</html>
