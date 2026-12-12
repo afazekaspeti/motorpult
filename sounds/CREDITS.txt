@@ -6,3 +6,6 @@ blowoff.mp3  – Pixabay: "Turbo flutter" (pixabay.com/sound-effects/film-specia
 sport.mp3    – "Acceleration Aston Martin" by Joseph SARDIN, BigSoundBank.com (https://bigsoundbank.com/acceleration-aston-martin-s0600.html), CC0 1.0
 
 A fájlok vágott, hangerő-kiegyenlített részletek az eredeti felvételekből.
+v8.mp3       – "1953 Studebaker Idle up to 6000rpm" by lonemonk, freesound.org/people/lonemonk/sounds/238847/, CC BY 4.0
+volvo.mp3    – "Volvo S60 test ramp, engine EM258" by el-bee, freesound.org/people/el-bee/sounds/644879/, CC BY-NC 4.0 (nem kereskedelmi célra)
+rover.mp3    – "car engine revving up to 7000 rpm (Rover 216 GSi)" by Tomlija, freesound.org/people/Tomlija/sounds/106553/, CC BY 3.0

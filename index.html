@@ -232,6 +232,7 @@ nav{position:relative!important;flex:0 0 auto}
 
 .smpcard{display:flex;flex-direction:column;gap:10px;flex:0 0 auto}
 .smpcard .seg{margin:0}
+.smpsel{display:flex;flex-direction:column;gap:4px}.smpsel select{background:var(--s2);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font:600 15px Inter,sans-serif}
 .smprow{display:flex;gap:12px;align-items:center}.smprow .btn{flex:0 0 46%}
 .smpvol{flex:1;display:flex;flex-direction:column;gap:4px}.smpvol input{width:100%;accent-color:#E53A2C}
 /* ---- Fekvő mód (telefon vízszintesen a tartóban) ---- */
@@ -412,7 +413,13 @@ nav{position:relative!important;flex:0 0 auto}
     <div class="seg"><button class="act" data-p="s1">Motor</button><button data-p="s2">Régi hang</button><button data-p="s3">Felvétel</button><button data-p="s4">Beállítás</button></div>
     <div class="pane act" id="s1">
       <div class="card smpcard">
-        <div class="seg" id="sndPick"><button class="act" data-s="diesel">Dízel</button><button data-s="sport">Sport</button><button data-s="sim">Szimuláció</button></div>
+        <label class="note smpsel">Motorhang<select id="sndPick">
+          <option value="diesel">Turbódízel (valódi felvétel)</option>
+          <option value="v8">V8 – Studebaker, Chevy 350 (valódi)</option>
+          <option value="sport">Aston Martin (valódi)</option>
+          <option value="volvo">Volvo 5 hengeres, terhelés alatt (valódi)</option>
+          <option value="rover">Rover 1.6 16V, gázfröccs (valódi)</option>
+          <option value="sim">Szimuláció (régi)</option></select></label>
         <div class="smprow"><button class="btn pri" id="btnSmp">Hang indítása</button><label class="note smpvol">Hangerő<input type="range" id="smpVol" min="0" max="100" value="80"></label></div>
         <label class="chk" style="margin:0"><input type="checkbox" id="smpTurbo" checked> Turbó: süvítés és lefúvatás</label>
       </div>
@@ -457,7 +464,7 @@ nav{position:relative!important;flex:0 0 auto}
       <label class="chk"><input type="checkbox" id="sndShift"> Váltásjelző hang</label>
       <label class="note">Váltásjelző fordulat: <b id="shiftTxt">3800</b></label><input type="range" class="slider" id="sndShiftRpm" min="2500" max="4800" step="100" value="3800">
     </div>
-      <p class="note">Beépített hangok (CC0): AC Cobra – BigSoundBank.com, Versenyautó – OpenGameArt, domasx2. Motorszimuláció: engine-sim, Ange Yaghi (MIT). Valódi motorhangok: dízel és turbó – Pixabay (Pixabay-licenc); sport – „Acceleration Aston Martin”, Joseph Sardin, BigSoundBank.com (CC0).</p>
+      <p class="note">Beépített hangok (CC0): AC Cobra – BigSoundBank.com, Versenyautó – OpenGameArt, domasx2. Motorszimuláció: engine-sim, Ange Yaghi (MIT). Valódi motorhangok: dízel és turbó – Pixabay (Pixabay-licenc); Aston Martin – Joseph Sardin, BigSoundBank.com (CC0); V8 Studebaker – lonemonk, freesound.org (CC BY 4.0); Volvo S60 – el-bee, freesound.org (CC BY-NC 4.0); Rover 216 GSi – Tomlija, freesound.org (CC BY 3.0).</p>
     </div>
   </section>
 
@@ -881,11 +888,10 @@ function buildAllGauges(){buildArc('aRpm',{min:0,max:5000,major:1000,red:4500,wa
 (function(){
   const pick=$('sndPick');let mode='diesel';
   const setBtn=()=>{$('btnSmp').textContent=SMP.on?'Hang leállítása':'Hang indítása';$('btnSmp').classList.toggle('pri',!SMP.on);};
-  pick.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
-    pick.querySelectorAll('button').forEach(x=>x.classList.toggle('act',x===b));mode=b.dataset.s;
+  pick.onchange=async()=>{mode=pick.value;
     const sim=mode==='sim';$('simCard').hidden=!sim;$('btnSmp').parentElement.style.display=sim?'none':'';
     if(sim){SMP.stop();setBtn();}else{const was=SMP.on;SMP.pack=mode;if(was){SMP.stop();await SMP.start();}}
-    srcLine();});
+    srcLine();};
   $('btnSmp').onclick=async()=>{try{
     if(SMP.on){SMP.stop();}else{
       if(ENG.on){try{$('engFrame').contentWindow.postMessage({type:'mp-cmd',cmd:'toggle'},location.origin);}catch(e){}}
@@ -1321,7 +1327,7 @@ renderCars();
 $('sndMult').oninput=e=>$('multTxt').textContent=(e.target.value/10).toFixed(1).replace('.',',')+'×';
 const ENG={on:false};
 function srcLine(){const el=$('engNote');if(!el)return;if(!el.dataset.ok&&!SMP.on)return;
-  if(SMP.on){el.innerHTML=`<b style="color:var(--ok)">Szól: valódi felvétel</b> · ${SMP.pack==='diesel'?'dízel':'sport'}`;return;}
+  if(SMP.on){el.innerHTML=`<b style="color:var(--ok)">Szól: valódi felvétel</b> · ${$('sndPick').selectedOptions[0].text.replace(' (valódi felvétel)','').replace(' (valódi)','')}`;return;}
   if(ENG.on){const l=ENG.load!=null?Math.round(ENG.load*100):null;el.innerHTML=`<b style="color:var(--ok)">Szól: motorszimuláció</b> · ${ENG.name||''}`+(l!=null?`<br>gépterhelés ${l}%${ENG.under?` · kimaradás ${ENG.under}`:''}${l>=95?' – a telefon nem bírja, válassz kisebb motort':''}`:'');}
   else if(SND.on)el.innerHTML='<b style="color:var(--warm)">Szól: régi, felvétel alapú hang</b> – ez csak gyorsítja a felvételt';
   else el.textContent='Indítsd a hangot fent, majd tartsd nyomva a GÁZ-t.';}
