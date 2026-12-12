@@ -20,3 +20,4 @@ Pattogás (sounds/pops.wav), valódi felvételekből vágott darabok: Freesound 
 Audi RS3 / TT RS (sounds/rs3/): a felhasználó által feltöltött "autohangok" csomag "Audi Sport Quattro RS3 TT RS - kipufogó" mappájából (alapjárat 1265, gázadás 2074/3023/4151/4781/6312/7136, gázelvétel 2109/2830/4007/5005/6539/7082 rpm), 22 kHz mono, hurokra vágva.
 Porsche Cayenne Turbo (sounds/cayenne/): ugyanebből a csomagból, "Porsche Cayenne Turbo 2018 és Panamera Turbo 2017 - kipufogó" (alapjárat 1142, gázadás 2021/3076/4242/4855/5627, gázelvétel 2144/2933/4442/4746/5031 rpm).
 RS3 pattogás (sounds/rs3/pops.wav): ugyanebből a csomagból, az RS3 mappa 12 „váltási pattanás” felvétele.
+Toyota Supra GR 2020 (sounds/supra/): ugyanebből a csomagból, "Toyota Supra GR 2020 - kipufogó" (alapjárat 1200, gázadás 1992/3203/4081/4716/5651/6796, gázelvétel 2050/2958/4101/4570/5595/6650 rpm), pattogás: a mappa 5 „váltási pattanás” felvétele.
