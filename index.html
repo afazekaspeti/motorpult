@@ -781,7 +781,10 @@ const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm
       this.lp.connect(comp);comp.connect(this.out);this.out.connect(this.ctx.destination);
       this.hissG=this.ctx.createGain();this.hissG.gain.value=0;this.hissG.connect(this.out);}
     if(this.ctx.state!=='running')this.ctx.resume();
-    if(!this.meta)this.meta=await (await fetch('sounds/packs.json')).json();
+    // a hanglistát mindig frissen kérjük (ne a böngésző régi, gyorsítótárazott példányát), és ha a választott hang nincs benne, újratöltjük
+    const getMeta=async()=>(await fetch('sounds/packs.json?v='+Date.now(),{cache:'no-store'})).json();
+    if(!this.meta||!this.meta[this.pack])this.meta=await getMeta();
+    if(!this.meta[this.pack])throw new Error('ez a hang még nem érhető el – frissítsd az oldalt');
     const m=this.meta[this.pack],load=async(k,f)=>{if(this.buf[k])return;const ab=await (await fetch(f)).arrayBuffer();this.buf[k]=await new Promise((res,rej)=>this.ctx.decodeAudioData(ab,res,rej));};
     await load('turbo_loop','sounds/turbo_loop.mp3');await load('blowoff','sounds/blowoff.mp3');await load('pops','sounds/pops.wav');if(m.pops)await load(m.pops,m.pops);
     if(m.type==='loops'){for(const L of m.layers){await load(L.file,L.file);if(L.off)await load(L.off,L.off);}if(m.start)await load(m.start,m.start);return;}
