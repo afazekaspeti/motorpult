@@ -780,7 +780,7 @@ const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm
     if(this.ctx.state!=='running')this.ctx.resume();
     if(!this.meta)this.meta=await (await fetch('sounds/packs.json')).json();
     const m=this.meta[this.pack],load=async(k,f)=>{if(this.buf[k])return;const ab=await (await fetch(f)).arrayBuffer();this.buf[k]=await new Promise((res,rej)=>this.ctx.decodeAudioData(ab,res,rej));};
-    await load('turbo_loop','sounds/turbo_loop.mp3');await load('blowoff','sounds/blowoff.mp3');
+    await load('turbo_loop','sounds/turbo_loop.mp3');await load('blowoff','sounds/blowoff.mp3');await load('pops','sounds/pops.wav');
     if(m.type==='loops'){for(const L of m.layers){await load(L.file,L.file);if(L.off)await load(L.off,L.off);}if(m.start)await load(m.start,m.start);return;}
     await load(this.pack,m.file);if(!m._ep)this.analyse(m,this.buf[this.pack]);
   },
@@ -871,14 +871,12 @@ const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm
   },
   noise(){if(!this._nz){const c=this.ctx,b=c.createBuffer(1,c.sampleRate*0.5,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this._nz=b;}return this._nz;},
   // egy kipufogó-pattanás: szűrt zajlöket + mély puffanás; a nagy durranás hosszabb és mélyebb
-  pop(when,amp,big){const c=this.ctx,n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),o=c.createOscillator(),og=c.createGain();
-    n.buffer=this.noise();f.type=big?'lowpass':'bandpass';f.frequency.value=big?1400:700+Math.random()*1900;f.Q.value=big?0.7:1.1;
-    const d=big?0.16:0.018+Math.random()*0.04;g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(amp*(big?1.3:0.9),when+0.0015);g.gain.exponentialRampToValueAtTime(0.001,when+d);
-    n.connect(f);f.connect(g);g.connect(this.popBus());n.start(when,Math.random()*0.3,d+0.02);
-    o.type='sine';o.frequency.setValueAtTime(big?75:95+Math.random()*40,when);o.frequency.exponentialRampToValueAtTime(40,when+d*1.5);
-    og.gain.setValueAtTime(0,when);og.gain.linearRampToValueAtTime(amp*(big?1.1:0.55),when+0.002);og.gain.exponentialRampToValueAtTime(0.001,when+d*1.6);
-    o.connect(og);og.connect(this.popBus());o.start(when);o.stop(when+d*1.6+0.02);},
-  popBus(){if(!this._pb){const c=this.ctx,ws=c.createWaveShaper(),k=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;k[i]=Math.tanh(2.2*x);}ws.curve=k;const g=c.createGain();g.gain.value=0.7;ws.connect(g);g.connect(this.out);this._pb=ws;}return this._pb;},
+  // valódi kipufogó-pattanás felvételekből (pops & bangs): véletlen darab, kissé eltérő hangmagassággal
+  pop(when,amp,big){const c=this.ctx,L=this.meta._pops||[];if(!L.length||!this.buf.pops)return;
+    const pool=L.filter(x=>!!x.big===!!big),it=(pool.length?pool:L)[Math.floor(Math.random()*(pool.length||L.length))];
+    const s=c.createBufferSource(),g=c.createGain();s.buffer=this.buf.pops;s.playbackRate.value=0.88+Math.random()*0.26;
+    g.gain.value=amp*(big?1.1:0.9);s.connect(g);g.connect(this.popBus());s.start(when,it.t,it.d);},
+  popBus(){if(!this._pb){const c=this.ctx,ws=c.createWaveShaper(),k=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;k[i]=Math.tanh(1.4*x)/Math.tanh(1.4);}ws.curve=k;const g=c.createGain();g.gain.value=0.6;ws.connect(g);g.connect(this.out);this._pb=ws;}return this._pb;},
   // turbó-csiripelés (flutter): gyors, csillapodó légcsapások a lefúvatás alatt
   flutter(when){if(!this.turbo)return;const c=this.ctx;let t=when;for(let i=0;i<7;i++){const n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),a=0.35*Math.pow(0.78,i)*this.turboVol/0.7;
     n.buffer=this.noise();f.type='bandpass';f.frequency.value=900+i*60;f.Q.value=1.5;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+0.004);g.gain.exponentialRampToValueAtTime(0.001,t+0.045);

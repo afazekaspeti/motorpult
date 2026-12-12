@@ -15,3 +15,4 @@ muscle/*.wav – LMGLolo, "FREE CAR SFX Pack" (lmglolo.itch.io/free-car-sfx), in
 i6 German (sounds/i6/): Skril Studio, Szlacki Attila, "i6 German - Free Engine Sound Pack" (Unity Asset Store), a szerző engedélyével használva a Motorpultban.
 BMW M3 (sounds/m3.mp3): Freesound, ikbenraar – "BMWM3_01.wav" (#415276), CC BY 4.0, vágva és normalizálva.
 BMW E60 (sounds/e60.mp3): Freesound, C-R-I-X-U-S – "Bmw E60" (#718130), CC0.
+Pattogás (sounds/pops.wav), valódi felvételekből vágott darabok: Freesound modusmogulus "Car Antilag" (#797835, CC0); Jonas_Jocys "Audi R8 Idling Reving Backfire" (#457733, CC BY 4.0); klankbeeld "car pass by - afterfire crackle" (#873008, CC BY 4.0).
