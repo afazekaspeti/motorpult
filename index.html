@@ -228,6 +228,64 @@ nav{position:relative!important;flex:0 0 auto}
 #connCard .connect{margin:0}
 @media (max-height:700px){.steps span{display:none}.conn h3{font-size:20px}.steps li{padding:10px 12px}}
 @media (max-height:600px){#connFoot{display:none}.conn h3{display:none}}
+
+/* ---- Fekvő mód (telefon vízszintesen a tartóban) ---- */
+@media (orientation:landscape) and (max-height:560px){
+  body{display:grid!important;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;padding-left:env(safe-area-inset-left)!important;padding-right:env(safe-area-inset-right)!important}
+  .top{grid-column:2;grid-row:1;padding:6px 16px 4px!important}
+  .top h1{font-size:16px}
+  main{grid-column:2;grid-row:2;padding:0 14px 8px;max-width:none;margin:0}
+  .top{max-width:none}
+  nav{grid-column:1;grid-row:1/3;flex-direction:column;justify-content:center;border-top:0;border-right:1px solid var(--line);padding:6px 2px!important;width:84px}
+  nav button{flex:0 0 auto;padding:11px 4px;font-size:12px}
+  nav button.act::after{left:0;right:auto;top:28%;bottom:28%;width:2px;height:auto}
+  .seg{margin-bottom:6px;padding:3px}.seg button{min-height:30px;padding:5px 4px;font-size:13px}
+  .pane{gap:8px}
+  /* Fő: ív balra, „Most” + kártyák jobbra */
+  .p-main{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto 1fr;gap:8px 16px}
+  .p-main.act{display:grid}
+  .p-main .rpmwrap{grid-column:1;grid-row:1/3;min-height:0}
+  .p-main .now{grid-column:2;grid-row:1;align-items:flex-start;text-align:left;justify-content:center}
+  .p-main .tiles{grid-column:2;grid-row:2;align-self:end}
+  .p-main .tiles.t3 .tv b{font-size:24px}
+  .tile{padding:9px 12px 11px}
+  .tv b{font-size:24px}
+  /* Csatlakozás: lépések balra, állapot és gombok jobbra */
+  #d1.offline{display:flex}
+  #d1.offline.act{display:flex}
+  .conn{display:none}
+  #d1.offline .conn{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;align-content:center}
+  .conn h3{grid-column:1/-1}
+  .conn .connect{align-self:center}
+  .conn .connect .btn{height:52px;flex:1}
+  .conn .steps{grid-column:1}
+  .conn .prog,.conn #connErr,.conn #bleWarn,.conn .connect,.conn #connFoot{grid-column:2}
+  .conn.busy .prog{grid-column:1}
+  .steps span{display:none}
+  /* Adatok: kártyák 3 oszlopban, grafikon alul */
+  #d2{flex-direction:row}
+  #d2 .tiles.t2{flex:1.5;grid-template-columns:1fr 1fr;align-content:center}
+  #d2 .spark{flex:1;min-width:0}
+  .sph{gap:10px;font-size:12px}.sph .note{display:none}
+  #d2 .minor{display:none}
+  /* DPF */
+  #p1{display:none;grid-template-columns:1fr 1fr;gap:8px 16px;align-content:start}
+  #p1.act{display:grid}
+  #p1 .banner{grid-column:1/-1}
+  #p1 .tiles{grid-column:2;grid-row:auto}
+  /* 0–100 */
+  #f1{flex-direction:row;align-items:stretch}
+  #f1 .connect{flex-direction:column;justify-content:center;width:200px;flex:0 0 auto}
+  #f1 .connect .btn{flex:0 0 auto}
+  /* Hang */
+  #s1{flex-direction:row;align-items:stretch}
+  #s1>.card{flex:1.3!important;min-width:0}
+  #engFrame{height:100%!important;min-height:220px}
+  #s1 .pedalwrap{flex:1;flex-direction:column;justify-content:center}
+  #s1 .pedal{height:min(150px,55%);width:100%;flex:0 0 auto}
+  /* Napló */
+  #l3 #logBox{min-height:80px}
+}
 </style>
 </head>
 <body>
