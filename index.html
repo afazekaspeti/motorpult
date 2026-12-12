@@ -427,7 +427,7 @@ nav{position:relative!important;flex:0 0 auto}
           <option value="mapo2">Mapo – motor 2 (felvétel)</option>
           <option value="sim">Szimuláció (régi)</option></select></label>
         <div class="smprow"><button class="btn pri" id="btnSmp">Hang indítása</button><label class="note smpvol">Hangerő<input type="range" id="smpVol" min="0" max="100" value="80"></label></div>
-        <label class="chk" style="margin:0"><input type="checkbox" id="smpTurbo" checked> Turbó: süvítés és lefúvatás</label>
+        <div class="smprow"><label class="chk" style="margin:0"><input type="checkbox" id="smpTurbo" checked> Turbó</label><label class="chk" style="margin:0"><input type="checkbox" id="smpPops" checked> Pattogás</label><label class="note smpvol">Turbó hangereje<input type="range" id="smpTv" min="0" max="100" value="70"></label></div>
       </div>
       <div class="card" id="simCard" hidden style="padding:0;overflow:hidden;flex:0 0 auto">
         <iframe id="engFrame" title="Motorhang-szimulátor" src="engine/bridge.html" style="width:100%;height:330px;border:0;display:block;background:var(--bg)" allow="autoplay"></iframe>
@@ -769,7 +769,7 @@ document.addEventListener('pointerdown',()=>{iosUnlock();try{if(SND.ctx&&SND.ctx
 // Egy valódi felpörgetés-felvételt fordulat szerint darabolunk; mindig a kért fordulathoz tartozó
 // rövid szemcsék szólnak, átfedéssel. Nincs nagy hangmagasság-tolás, alig terheli a telefont.
 const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm:800,load:0,boost:0,sr:800,sl:0,sb:0,next:0,timer:null,
-  hiss:null,hissG:null,lastHi:0,lastBO:0,vol:0.8,turbo:true,
+  hiss:null,hissG:null,lastHi:0,lastBO:0,vol:0.8,turbo:true,pops:true,turboVol:0.7,popUntil:0,nextPop:0,prevLoad:0,
   async ensure(){
     if(!this.ctx){const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C();
       this.lp=this.ctx.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=6000;this.lp.Q.value=0.5;
@@ -811,7 +811,7 @@ const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm
       if(m.start){const s=this.ctx.createBufferSource(),g=this.ctx.createGain();s.buffer=this.buf[m.start];g.gain.value=0.9;s.connect(g);g.connect(this.lp);s.start();}}
     if(!this.hiss){this.hiss=this.ctx.createBufferSource();this.hiss.buffer=this.buf.turbo_loop;this.hiss.loop=true;this.hiss.connect(this.hissG);this.hiss.start();}
     clearInterval(this.timer);this.timer=setInterval(()=>this.tick(),25);},
-  stop(){this.on=false;clearInterval(this.timer);this.timer=null;if(this.layers){this.layers.forEach(l=>{[l,l.o].forEach(x=>{if(!x)return;try{x.g.gain.setTargetAtTime(0,this.ctx.currentTime,0.03);x.s.stop(this.ctx.currentTime+0.2);}catch(e){}});});this.layers=null;}if(this.hissG)this.hissG.gain.setTargetAtTime(0,this.ctx.currentTime,0.05);},
+  stop(){this.on=false;clearInterval(this.timer);this.timer=null;if(this.layers){this.layers.forEach(l=>{[l,l.o].forEach(x=>{if(!x)return;try{x.g.gain.setTargetAtTime(0,this.ctx.currentTime,0.03);x.s.stop(this.ctx.currentTime+0.2);}catch(e){}});});this.layers=null;}if(this.hissG)this.hissG.gain.setTargetAtTime(0,this.ctx.currentTime,0.05);if(this.whis)this.whis.g.gain.setTargetAtTime(0,this.ctx.currentTime,0.05);this.popUntil=0;},
   update(rpm,load,boost){if(isFinite(rpm))this.rpm=rpm;if(isFinite(load))this.load=load;if(isFinite(boost))this.boost=boost;},
   hann:(()=>{const n=64,h=new Float32Array(n);for(let i=0;i<n;i++)h[i]=Math.sin(Math.PI*i/(n-1))**2;return h;})(),
   // a következő ciklus kiválasztása: ha a kért hangmagassághoz közeli ciklusnál vagyunk, sorban lépünk tovább
@@ -851,10 +851,38 @@ const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm
     const now=c.currentTime,ln=Math.max(0,Math.min(1,this.sl/100));
     this.lp.frequency.setTargetAtTime(this.pack==='sport'&&!m._off?1800+ln*9000:2500+ln*7000,now,0.05);
     const bn=Math.max(0,Math.min(1,(this.sb-0.15)/1.4));
-    this.hissG.gain.setTargetAtTime(this.turbo?bn*(0.25+0.75*ln)*0.55:0,now,0.08);
+    const tv=this.turbo?this.turboVol:0;
+    this.hissG.gain.setTargetAtTime(bn*(0.25+0.75*ln)*0.9*tv,now,0.08);
+    // turbó-sípolás: a töltőnyomással emelkedő, éles hang
+    if(!this.whis){const o=c.createOscillator(),o2=c.createOscillator(),bp=c.createBiquadFilter(),g=c.createGain();o.type='sine';o2.type='triangle';bp.type='bandpass';bp.Q.value=6;g.gain.value=0;o.connect(bp);o2.connect(bp);bp.connect(g);g.connect(this.out);o.start();o2.start();this.whis={o,o2,bp,g};}
+    const wf=2600+bn*5200;this.whis.o.frequency.setTargetAtTime(wf,now,0.12);this.whis.o2.frequency.setTargetAtTime(wf*1.5,now,0.12);this.whis.bp.frequency.setTargetAtTime(wf,now,0.12);
+    this.whis.g.gain.setTargetAtTime(bn*bn*(0.2+0.8*ln)*0.07*tv,now,0.1);
+    // gázelvétel: pattogás/durrogás a kipufogóban, magas fordulatról hosszabban
+    if(this.load>40)this.hiT=now;if(this.load<12&&now-(this.hiT||-9)<0.7&&!this.popArmed&&this.sr>1600){this.popArmed=true;this.popUntil=now+1.0+Math.min(2.4,(this.sr-1500)/1000);this.bangDue=Math.random()<0.6;this.nextPop=now+0.06;}
+    this.prevLoad=this.load;
+    if(this.load>25){this.popUntil=0;this.popArmed=false;}
+    if(this.pops&&now<this.popUntil&&this.sr>1000){
+      while(this.nextPop<now+0.12){const left=(this.popUntil-this.nextPop),big=this.bangDue&&Math.random()<0.5;if(big)this.bangDue=false;
+        this.pop(this.nextPop,big?1:0.35+Math.random()*0.55,big);
+        this.nextPop+=(Math.random()<0.5?0.018+Math.random()*0.03:0.05+Math.random()*0.13)*(left<0.5?1.7:1);}}
     if(this.hiss)this.hiss.playbackRate.setTargetAtTime(0.75+0.6*bn,now,0.1);
     if(this.load>55&&this.sb>0.7)this.lastHi=now;
-    if(this.turbo&&this.load<20&&now-this.lastHi<0.6&&now-this.lastBO>1.5){this.lastBO=now;const s=c.createBufferSource(),g=c.createGain();s.buffer=this.buf.blowoff;g.gain.value=0.55;s.connect(g);g.connect(this.out);s.start();}
+    if(this.turbo&&this.load<20&&now-this.lastHi<0.6&&now-this.lastBO>1.5){this.lastBO=now;const s=c.createBufferSource(),g=c.createGain();s.buffer=this.buf.blowoff;g.gain.value=0.75*this.turboVol/0.7;s.connect(g);g.connect(this.out);s.start();this.flutter(now+0.05);}
+  },
+  noise(){if(!this._nz){const c=this.ctx,b=c.createBuffer(1,c.sampleRate*0.5,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this._nz=b;}return this._nz;},
+  // egy kipufogó-pattanás: szűrt zajlöket + mély puffanás; a nagy durranás hosszabb és mélyebb
+  pop(when,amp,big){const c=this.ctx,n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),o=c.createOscillator(),og=c.createGain();
+    n.buffer=this.noise();f.type=big?'lowpass':'bandpass';f.frequency.value=big?1400:700+Math.random()*1900;f.Q.value=big?0.7:1.1;
+    const d=big?0.16:0.018+Math.random()*0.04;g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(amp*(big?1.3:0.9),when+0.0015);g.gain.exponentialRampToValueAtTime(0.001,when+d);
+    n.connect(f);f.connect(g);g.connect(this.popBus());n.start(when,Math.random()*0.3,d+0.02);
+    o.type='sine';o.frequency.setValueAtTime(big?75:95+Math.random()*40,when);o.frequency.exponentialRampToValueAtTime(40,when+d*1.5);
+    og.gain.setValueAtTime(0,when);og.gain.linearRampToValueAtTime(amp*(big?1.1:0.55),when+0.002);og.gain.exponentialRampToValueAtTime(0.001,when+d*1.6);
+    o.connect(og);og.connect(this.popBus());o.start(when);o.stop(when+d*1.6+0.02);},
+  popBus(){if(!this._pb){const c=this.ctx,ws=c.createWaveShaper(),k=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;k[i]=Math.tanh(2.2*x);}ws.curve=k;const g=c.createGain();g.gain.value=0.7;ws.connect(g);g.connect(this.out);this._pb=ws;}return this._pb;},
+  // turbó-csiripelés (flutter): gyors, csillapodó légcsapások a lefúvatás alatt
+  flutter(when){if(!this.turbo)return;const c=this.ctx;let t=when;for(let i=0;i<7;i++){const n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),a=0.35*Math.pow(0.78,i)*this.turboVol/0.7;
+    n.buffer=this.noise();f.type='bandpass';f.frequency.value=900+i*60;f.Q.value=1.5;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+0.004);g.gain.exponentialRampToValueAtTime(0.001,t+0.045);
+    n.connect(f);f.connect(g);g.connect(this.out);n.start(t,Math.random()*0.3,0.06);t+=0.058+i*0.004;}
   }};
 function smpBoostPedal(rpm,thr){return thr*Math.max(0,Math.min(1.8,(rpm-1100)/1400));}
 
@@ -972,7 +1000,7 @@ function buildAllGauges(){buildArc('aRpm',{min:0,max:5000,major:1000,red:4500,wa
       SMP.pack=mode;$('btnSmp').textContent='Töltés…';await SMP.start();pedalStart();}
     setBtn();srcLine();}catch(e){say('A hang nem indult: '+(e.message||e));setBtn();}};
   $('smpVol').oninput=e=>{SMP.vol=e.target.value/100;if(SMP.out)SMP.out.gain.value=SMP.vol;};
-  $('smpTurbo').onchange=e=>{SMP.turbo=e.target.checked;};
+  $('smpTurbo').onchange=e=>{SMP.turbo=e.target.checked;};$('smpPops').onchange=e=>{SMP.pops=e.target.checked;};$('smpTv').oninput=e=>{SMP.turboVol=e.target.value/100;};
 })();
 
 // ---------- Mutatós órák ----------
