@@ -229,6 +229,11 @@ nav{position:relative!important;flex:0 0 auto}
 @media (max-height:700px){.steps span{display:none}.conn h3{font-size:20px}.steps li{padding:10px 12px}}
 @media (max-height:600px){#connFoot{display:none}.conn h3{display:none}}
 
+
+.smpcard{display:flex;flex-direction:column;gap:10px;flex:0 0 auto}
+.smpcard .seg{margin:0}
+.smprow{display:flex;gap:12px;align-items:center}.smprow .btn{flex:0 0 46%}
+.smpvol{flex:1;display:flex;flex-direction:column;gap:4px}.smpvol input{width:100%;accent-color:#E53A2C}
 /* ---- Fekvő mód (telefon vízszintesen a tartóban) ---- */
 @media (orientation:landscape) and (max-height:560px){
   body{display:grid!important;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;padding-left:env(safe-area-inset-left)!important;padding-right:env(safe-area-inset-right)!important}
@@ -406,12 +411,17 @@ nav{position:relative!important;flex:0 0 auto}
     <h2 class="vh">Motorhang</h2>
     <div class="seg"><button class="act" data-p="s1">Motor</button><button data-p="s2">Régi hang</button><button data-p="s3">Felvétel</button><button data-p="s4">Beállítás</button></div>
     <div class="pane act" id="s1">
-      <div class="card" style="padding:0;overflow:hidden;flex:0 0 auto">
+      <div class="card smpcard">
+        <div class="seg" id="sndPick"><button class="act" data-s="diesel">Dízel</button><button data-s="sport">Sport</button><button data-s="sim">Szimuláció</button></div>
+        <div class="smprow"><button class="btn pri" id="btnSmp">Hang indítása</button><label class="note smpvol">Hangerő<input type="range" id="smpVol" min="0" max="100" value="80"></label></div>
+        <label class="chk" style="margin:0"><input type="checkbox" id="smpTurbo" checked> Turbó: süvítés és lefúvatás</label>
+      </div>
+      <div class="card" id="simCard" hidden style="padding:0;overflow:hidden;flex:0 0 auto">
         <iframe id="engFrame" title="Motorhang-szimulátor" src="engine/bridge.html" style="width:100%;height:330px;border:0;display:block;background:var(--bg)" allow="autoplay"></iframe>
       </div>
       <div class="pedalwrap" id="pedalWrap">
         <button class="pedal" id="pedal" aria-label="Gázpedál – nyomva tartva pörög a motor">GÁZ</button>
-        <div class="pedalinfo"><div class="note">Fordulat</div><div class="num" id="pedRpm">800</div><div class="pedalbar"><b id="pedBar"></b></div><p class="note" id="engNote" style="margin:8px 0 0">Indítsd a motort fent, majd tartsd nyomva a GÁZ-t.</p></div>
+        <div class="pedalinfo"><div class="note">Fordulat</div><div class="num" id="pedRpm">800</div><div class="pedalbar"><b id="pedBar"></b></div><p class="note" id="engNote" style="margin:8px 0 0">Indítsd a hangot fent, majd tartsd nyomva a GÁZ-t.</p></div>
       </div>
     </div>
     <div class="pane" id="s2">
@@ -447,7 +457,7 @@ nav{position:relative!important;flex:0 0 auto}
       <label class="chk"><input type="checkbox" id="sndShift"> Váltásjelző hang</label>
       <label class="note">Váltásjelző fordulat: <b id="shiftTxt">3800</b></label><input type="range" class="slider" id="sndShiftRpm" min="2500" max="4800" step="100" value="3800">
     </div>
-      <p class="note">Beépített hangok (CC0): AC Cobra – BigSoundBank.com, Versenyautó – OpenGameArt, domasx2. Motorszimuláció: engine-sim, Ange Yaghi (MIT).</p>
+      <p class="note">Beépített hangok (CC0): AC Cobra – BigSoundBank.com, Versenyautó – OpenGameArt, domasx2. Motorszimuláció: engine-sim, Ange Yaghi (MIT). Valódi motorhangok: dízel és turbó – Pixabay (Pixabay-licenc); sport – „Acceleration Aston Martin”, Joseph Sardin, BigSoundBank.com (CC0).</p>
     </div>
   </section>
 
@@ -679,7 +689,7 @@ async function loopReal(){
     for(const [k,m] of Object.entries(S.map)){
       if(!VAG[k].fast&&cycle%5!==0)continue;
       const r=await readDid(m.did);if(r.bytes)S.v[k]=decode(r.bytes,m.dec,m.f,m.o);
-      if(SND.on||ENG.on){S.v.rpm=await readStd('rpm');try{$('engFrame').contentWindow.postMessage({type:'mp',rpm:S.v.rpm,load:S.v.load},location.origin);}catch(e){}SND.update(S.v.rpm,S.v.load,boostNow(S.v));}
+      if(SND.on||ENG.on||SMP.on){S.v.rpm=await readStd('rpm');if(SMP.on)SMP.update(S.v.rpm,S.v.load,boostNow(S.v));try{$('engFrame').contentWindow.postMessage({type:'mp',rpm:S.v.rpm,load:S.v.load},location.origin);}catch(e){}SND.update(S.v.rpm,S.v.load,boostNow(S.v));}
     }
     if(S.extSession&&cycle%3===0)await ELM.send('3E00');
     cycle++;tick();
@@ -708,6 +718,63 @@ function iosUnlock(){
 }
 document.addEventListener('pointerdown',()=>{iosUnlock();try{if(SND.ctx&&SND.ctx.state!=='running')SND.ctx.resume();}catch(e){}},true);
 
+
+// ---------- Felvétel alapú motorhang (szemcsés szintézis valódi felvételekből) ----------
+// Egy valódi felpörgetés-felvételt fordulat szerint darabolunk; mindig a kért fordulathoz tartozó
+// rövid szemcsék szólnak, átfedéssel. Nincs nagy hangmagasság-tolás, alig terheli a telefont.
+const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm:800,load:0,boost:0,sr:800,sl:0,sb:0,next:0,timer:null,
+  hiss:null,hissG:null,lastHi:0,lastBO:0,vol:0.8,turbo:true,
+  async ensure(){
+    if(!this.ctx){const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C();
+      this.lp=this.ctx.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=6000;this.lp.Q.value=0.5;
+      const comp=this.ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=3;
+      this.out=this.ctx.createGain();this.out.gain.value=this.vol;
+      this.lp.connect(comp);comp.connect(this.out);this.out.connect(this.ctx.destination);
+      this.hissG=this.ctx.createGain();this.hissG.gain.value=0;this.hissG.connect(this.out);}
+    if(this.ctx.state!=='running')this.ctx.resume();
+    if(!this.meta)this.meta=await (await fetch('sounds/packs.json')).json();
+    const need=[this.pack,'turbo_loop','blowoff'];
+    for(const k of need){if(this.buf[k])continue;const f=k===this.pack?this.meta[k].file:`sounds/${k}.mp3`;
+      const ab=await (await fetch(f)).arrayBuffer();this.buf[k]=await new Promise((res,rej)=>this.ctx.decodeAudioData(ab,res,rej));}
+    for(const k of [this.pack]){const m=this.meta[k];if(m._seg)continue;
+      const seg=r=>m.ridge.filter(p=>p[0]>=r[0]&&p[0]<=r[1]);m._on=seg(m.on);m._off=m.off?seg(m.off):null;
+      const fs=m._on.map(p=>p[1]);m._fmin=Math.min(...fs);m._fmax=Math.max(...fs);
+      // hangerő-kiegyenlítés: minden szemcsehely helyi RMS-e, hogy alapjáraton se legyen túl halk
+      const d=this.buf[k].getChannelData(0),sr=this.buf[k].sampleRate,W=Math.round(sr*0.04);
+      const rms=t=>{const c=Math.round(t*sr);let a=0,n=0;for(let i=Math.max(0,c-W);i<Math.min(d.length,c+W);i+=4){a+=d[i]*d[i];n++;}return Math.sqrt(a/Math.max(1,n))+1e-4;};
+      const all=[...m._on,...(m._off||[])];all.forEach(p=>p[2]=rms(p[0]));const ref=all.reduce((a,p)=>a+p[2],0)/all.length;
+      all.forEach(p=>p[3]=Math.max(0.6,Math.min(3,ref/p[2])));m._seg=1;}
+  },
+  async start(){iosUnlock();await this.ensure();this.on=true;this.next=this.ctx.currentTime+0.05;
+    if(!this.hiss){this.hiss=this.ctx.createBufferSource();this.hiss.buffer=this.buf.turbo_loop;this.hiss.loop=true;this.hiss.connect(this.hissG);this.hiss.start();}
+    clearInterval(this.timer);this.timer=setInterval(()=>this.tick(),25);},
+  stop(){this.on=false;clearInterval(this.timer);this.timer=null;if(this.hissG)this.hissG.gain.setTargetAtTime(0,this.ctx.currentTime,0.05);},
+  update(rpm,load,boost){if(isFinite(rpm))this.rpm=rpm;if(isFinite(load))this.load=load;if(isFinite(boost))this.boost=boost;},
+  pick(list,f){let b=list[0],d=1e9;for(const p of list){const e=Math.abs(p[1]-f);if(e<d){d=e;b=p;}}return b;},
+  grain(t,rate,gain,when,L){const c=this.ctx,src=c.createBufferSource(),g=c.createGain();src.buffer=this.buf[this.pack];src.playbackRate.value=rate;
+    g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(gain,when+L/2);g.gain.linearRampToValueAtTime(0,when+L);
+    src.connect(g);g.connect(this.lp);const st=Math.max(0,t-L*rate/2);src.start(when,st,L*rate+0.02);src.stop(when+L+0.03);},
+  tick(){if(!this.on||!this.ctx)return;const c=this.ctx,m=this.meta[this.pack],L=0.085,hop=L/2;
+    if(this.next<c.currentTime)this.next=c.currentTime+0.02;
+    while(this.next<c.currentTime+0.12){
+      this.sr+=(this.rpm-this.sr)*0.35;this.sl+=(this.load-this.sl)*0.3;this.sb+=(this.boost-this.sb)*0.3;
+      const ex=Math.log(m._fmax/m._fmin)/Math.log(4500/800),f=m._fmin*Math.pow(Math.max(400,this.sr)/800,ex);
+      const ln=Math.max(0,Math.min(1,this.sl/100)),j=()=>(Math.random()-0.5)*0.025;
+      const pOn=this.pick(m._on,f),rOn=Math.max(0.5,Math.min(2,f/pOn[1]));
+      const offW=m._off?Math.max(0,1-ln*2.2):0;
+      this.grain(pOn[0]+j(),rOn,(0.45+0.55*ln)*(1-offW*0.85)*(pOn[3]||1),this.next,L);
+      if(offW>0.02){const pOf=this.pick(m._off,f),rOf=Math.max(0.5,Math.min(2,f/pOf[1]));this.grain(pOf[0]+j(),rOf,0.9*offW*(pOf[3]||1),this.next,L);}
+      this.next+=hop;}
+    const now=c.currentTime,ln=Math.max(0,Math.min(1,this.sl/100));
+    this.lp.frequency.setTargetAtTime(this.pack==='sport'&&!m._off?1800+ln*9000:2500+ln*7000,now,0.05);
+    const bn=Math.max(0,Math.min(1,(this.sb-0.15)/1.4));
+    this.hissG.gain.setTargetAtTime(this.turbo?bn*(0.25+0.75*ln)*0.55:0,now,0.08);
+    if(this.hiss)this.hiss.playbackRate.setTargetAtTime(0.75+0.6*bn,now,0.1);
+    if(this.load>55&&this.sb>0.7)this.lastHi=now;
+    if(this.turbo&&this.load<20&&now-this.lastHi<0.6&&now-this.lastBO>1.5){this.lastBO=now;const s=c.createBufferSource(),g=c.createGain();s.buffer=this.buf.blowoff;g.gain.value=0.55;s.connect(g);g.connect(this.out);s.start();}
+  }};
+function smpBoostPedal(rpm,thr){return thr*Math.max(0,Math.min(1.8,(rpm-1100)/1400));}
+
 // ---------- Gázpedál (Hang fül, demó / kapcsolat nélkül) ----------
 const PEDAL={down:false,rpm:800,thr:0,timer:null};
 function pedalActive(){return S.mode!=='ble'&&$('tab-snd').classList.contains('act')&&$('s1').classList.contains('act');}
@@ -720,9 +787,10 @@ function pedalStep(){
   P.rpm+=Math.sign(target-P.rpm)*Math.min(Math.abs(target-P.rpm),rate*dt);
   if(P.rpm>4600&&P.down)P.rpm=4450+Math.random()*120; // leszabályzó
   const load=Math.round(8+P.thr*92);
-  try{$('engFrame').contentWindow.postMessage({type:'mp',rpm:P.rpm,load,throttle:P.down?1:0},location.origin);}catch(e){}
+  if(!SMP.on){try{$('engFrame').contentWindow.postMessage({type:'mp',rpm:P.rpm,load,throttle:P.down?1:0},location.origin);}catch(e){}}
   try{if(SND.on&&!ENG.on)SND.update(P.rpm,load,P.thr*1.6);}catch(e){}
-  const shown=ENG.on&&ENG.rpm?ENG.rpm:P.rpm,top=ENG.on?7000:4700;$('pedRpm').textContent=Math.round(shown/10)*10;$('pedBar').style.width=Math.min(100,100*shown/top)+'%';
+  if(SMP.on)SMP.update(P.rpm,load,smpBoostPedal(P.rpm,P.thr));
+  const shown=!SMP.on&&ENG.on&&ENG.rpm?ENG.rpm:P.rpm,top=!SMP.on&&ENG.on?7000:4700;$('pedRpm').textContent=Math.round(shown/10)*10;$('pedBar').style.width=Math.min(100,100*shown/top)+'%';
 }
 function pedalStart(){if(S.mode==='ble'||PEDAL.timer)return;PEDAL.timer=setInterval(pedalStep,50);}
 (function(){const b=$('pedal');
@@ -808,6 +876,26 @@ function drawSpark(){const c=$('sparkC');if(!c||!c.offsetParent)return;const w=c
   line('rpm',5000,COL.neutral);line('boost',2.4,COL.boost);}
 function buildAllGauges(){buildArc('aRpm',{min:0,max:5000,major:1000,red:4500,warn:3800,lab:v=>v/1000,unit:'ford/perc'});}
 
+
+// Hangforrás választó
+(function(){
+  const pick=$('sndPick');let mode='diesel';
+  const setBtn=()=>{$('btnSmp').textContent=SMP.on?'Hang leállítása':'Hang indítása';$('btnSmp').classList.toggle('pri',!SMP.on);};
+  pick.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+    pick.querySelectorAll('button').forEach(x=>x.classList.toggle('act',x===b));mode=b.dataset.s;
+    const sim=mode==='sim';$('simCard').hidden=!sim;$('btnSmp').parentElement.style.display=sim?'none':'';
+    if(sim){SMP.stop();setBtn();}else{const was=SMP.on;SMP.pack=mode;if(was){SMP.stop();await SMP.start();}}
+    srcLine();});
+  $('btnSmp').onclick=async()=>{try{
+    if(SMP.on){SMP.stop();}else{
+      if(ENG.on){try{$('engFrame').contentWindow.postMessage({type:'mp-cmd',cmd:'toggle'},location.origin);}catch(e){}}
+      if(SND.on){SND.stop();$('btnSnd').textContent='Hang bekapcsolása';$('btnSnd').classList.add('pri');}
+      SMP.pack=mode;$('btnSmp').textContent='Töltés…';await SMP.start();pedalStart();}
+    setBtn();srcLine();}catch(e){say('A hang nem indult: '+(e.message||e));setBtn();}};
+  $('smpVol').oninput=e=>{SMP.vol=e.target.value/100;if(SMP.out)SMP.out.gain.value=SMP.vol;};
+  $('smpTurbo').onchange=e=>{SMP.turbo=e.target.checked;};
+})();
+
 // ---------- Mutatós órák ----------
 const G={};
 const NEEDLE='#FF5A1F';
@@ -866,6 +954,7 @@ function tick(){
   const soot=!isNaN(v.sootMeas)&&v.sootMeas!=null?v.sootMeas:v.sootCalc;
   v.gear=GEAR.calc(v.speed,v.rpm);
   setArc('aRpm',v.rpm,(v.speed==null||isNaN(v.speed)?'–':Math.round(v.speed))+' km/h',v.speed>=3?(v.gear?'D'+v.gear:'D'):'');
+  if(!ped&&SMP.on)SMP.update(v.rpm,v.load,boost);
   setTile('tBoost',boost);setTile('tCool',v.coolant);setTile('tOil',v.oilTemp);setTile('tVolt',v.volt);setTile('tLoad',v.load);setTile('tIat',v.iat);
   setTile('tSoot',soot);setTile('tSoot2',soot);setTile('tExh',v.tBefore);setTile('tExhD',v.tBefore);setTile('tExhO',v.tAfter);
   try{const th=regenThreshold().g;for(const k of ['tSoot','tSoot2']){$(k+'Pct').textContent=soot!=null&&!isNaN(soot)?(soot<th?Math.round(100*soot/th)+'% a küszöbig':'küszöb felett'):'';const m=$(k+'Mark');m.style.display='block';m.style.left=Math.min(100,100*th/24)+'%';}}catch(e){}
@@ -1231,10 +1320,11 @@ try{const p=localStorage.getItem('mp_car');if(p&&allCars().some(c=>c.id===p))SND
 renderCars();
 $('sndMult').oninput=e=>$('multTxt').textContent=(e.target.value/10).toFixed(1).replace('.',',')+'×';
 const ENG={on:false};
-function srcLine(){const el=$('engNote');if(!el||!el.dataset.ok)return;
+function srcLine(){const el=$('engNote');if(!el)return;if(!el.dataset.ok&&!SMP.on)return;
+  if(SMP.on){el.innerHTML=`<b style="color:var(--ok)">Szól: valódi felvétel</b> · ${SMP.pack==='diesel'?'dízel':'sport'}`;return;}
   if(ENG.on){const l=ENG.load!=null?Math.round(ENG.load*100):null;el.innerHTML=`<b style="color:var(--ok)">Szól: motorszimuláció</b> · ${ENG.name||''}`+(l!=null?`<br>gépterhelés ${l}%${ENG.under?` · kimaradás ${ENG.under}`:''}${l>=95?' – a telefon nem bírja, válassz kisebb motort':''}`:'');}
   else if(SND.on)el.innerHTML='<b style="color:var(--warm)">Szól: régi, felvétel alapú hang</b> – ez csak gyorsítja a felvételt';
-  else el.textContent='Indítsd a motort fent, majd tartsd nyomva a GÁZ-t.';}
+  else el.textContent='Indítsd a hangot fent, majd tartsd nyomva a GÁZ-t.';}
 window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(d.type==='mp-engine'){$('engNote').dataset.ok='1';const was=ENG.on;ENG.on=!!d.running;ENG.rpm=d.rpm;ENG.load=d.load;ENG.under=d.underruns;ENG.name=d.name;if(ENG.on&&!was&&SND.on){SND.stop();$('btnSnd').textContent='Hang bekapcsolása';$('btnSnd').classList.add('pri');}srcLine();}if(d.type==='mp-engine-ready')$('engNote').dataset.ok='1';});
 setTimeout(()=>{if(!$('engNote').dataset.ok)$('engNote').textContent='A motorhang-szimulátor itt nem érhető el (csak a GitHub-os címen, a Bluefy-ban működik). Próbáld a Régi hang fület.';},4000);
 // skála
