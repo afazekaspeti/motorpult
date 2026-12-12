@@ -744,7 +744,7 @@ function loopDemo(){
   if(!loopOn||S.mode!=='demo')return;
   const st=DEMO.state();
   if(S.perf.armed){perfSample(st.speed);setTimeout(loopDemo,90);return;}
-  Object.assign(S.v,st);tick();setTimeout(loopDemo,(SND.on||ENG.on)?120:400);
+  Object.assign(S.v,st);tick();setTimeout(loopDemo,125); // kb. 8 frissítés/mp, ennyit tud fordulatra a BLE-olvasó
 }
 function stopLoop(){loopOn=false;}
 
@@ -1047,7 +1047,7 @@ function tick(){
   try{dpfUpdate(v,soot,regen);}catch(e){console.error(e);}
   if(regen!==S.regen){S.regen=regen;$('regenBanner').classList.toggle('show',regen);
     if($('optSpeech').checked&&'speechSynthesis' in window){try{speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(regen?'Regenerálás indult. Ne állítsd le a motort.':'Regenerálás befejeződött.'),{lang:'hu-HU'}));}catch(e){}}}
-  if(!isNaN(soot)&&soot!=null){S.hist.push(soot);if(S.hist.length>150)S.hist.shift();drawLine('sootChart',S.hist,0,SOOT_MAX,'#E53A2C');}
+  if(!isNaN(soot)&&soot!=null&&Date.now()-(S.histT||0)>=380){S.histT=Date.now();S.hist.push(soot);if(S.hist.length>150)S.hist.shift();drawLine('sootChart',S.hist,0,SOOT_MAX,'#E53A2C');}
   // sáv
   const strip=$('dashStrip');const n=S.dtc?S.dtc.length:null;
   const parts=[];parts.push(n==null?'Kódok: nincs olvasva':n===0?'Nincs hibakód':`${n} hibakód`);
