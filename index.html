@@ -432,7 +432,7 @@ nav{position:relative!important;flex:0 0 auto}
       </div>
       <div class="pedalwrap" id="pedalWrap">
         <button class="pedal" id="pedal" aria-label="Gázpedál – nyomva tartva pörög a motor">GÁZ</button>
-        <div class="pedalinfo"><div class="note">Fordulat</div><div class="num" id="pedRpm">800</div><div class="pedalbar"><b id="pedBar"></b></div><p class="note" id="engNote" style="margin:8px 0 0">Indítsd a hangot fent, majd tartsd nyomva a GÁZ-t.</p></div>
+        <div class="pedalinfo"><div class="note">Fordulat · <b id="pedGear">D</b></div><div class="num" id="pedRpm">800</div><div class="pedalbar"><b id="pedBar"></b></div><p class="note" id="engNote" style="margin:8px 0 0">Indítsd a hangot fent, majd tartsd nyomva a GÁZ-t.</p></div>
       </div>
     </div>
     <div class="pane" id="s2">
@@ -629,26 +629,59 @@ const ELM = {
 };
 
 // ---------- Demó adapter (szimulált autó) ----------
+// ---------- Jármű-szimuláció (demó és gázpedál): 2.0 TDI + DSG7, valódi váltási logikával ----------
+// Fizika: nyomatékgörbe → kerékerő az adott fokozatban, légellenállás, gördülés; a DSG fordulat és pedálállás szerint vált,
+// váltáskor rövid nyomaték-elvétel és fordulatesés az új fokozat fordulatára.
+const VEH={v:0,g:0,rpm:800,sh:0,shFrom:0,lastSh:-9,t:0,thr:0,
+  K(){return (GEAR&&GEAR.prior)||[7.6,13.2,21,30.5,40,49,58.5];},
+  torque(r){if(r<1000)return 160+r*0.04;if(r<1600)return 200+(r-1000)/600*160;if(r<=2750)return 360;if(r<4200)return Math.min(360,110000/(r*Math.PI/30));return Math.max(0,250-(r-4200)*0.35);},
+  reset(){Object.assign(this,{v:0,g:0,rpm:800,sh:0,lastSh:-9,t:0,thr:0});},
+  step(dt,thr,brake){const K=this.K();this.t+=dt;this.thr+=(thr-this.thr)*Math.min(1,dt*8);const T=this.thr,kmh=this.v*3.6;
+    const wheelRpm=g=>kmh*1000/K[g];
+    // váltási pontok (D mód): kis gáznál korán, padlógáznál ~4300-nál vált fel; kickdown nagy gázra
+    const up=1750+Math.pow(T,1.4)*2550,dn=1150+T*1050;
+    if(this.sh<=0){
+      if(this.g<K.length-1&&wheelRpm(this.g)>up&&this.t-this.lastSh>0.6){this.shFrom=this.rpm;this.g++;this.sh=0.28;this.lastSh=this.t;}
+      else if(this.g>0&&wheelRpm(this.g)<dn&&this.t-this.lastSh>(T>0.6?0.4:1.2)){this.shFrom=this.rpm;this.g--;this.sh=0.22;this.lastSh=this.t;}}
+    // motor-fordulat: első fokozatban indulásnál csúszik a kuplung
+    let tgt=Math.max(wheelRpm(this.g),this.g===0?800+T*1300*Math.max(0,1-kmh/18):760);
+    if(kmh<3&&T<0.05)tgt=800;tgt=Math.max(760,Math.min(4700,tgt));
+    let cut=1;
+    if(this.sh>0){const d=this.g>this.shFrom?0:1;this.sh-=dt;const u=Math.min(1,1-this.sh/0.25);this.rpm=this.shFrom+(tgt-this.shFrom)*(u*u*(3-2*u));cut=0.25+0.75*u;}
+    else this.rpm+=(tgt-this.rpm)*Math.min(1,dt*18);
+    const eff=this.torque(this.rpm)*T*cut,F=eff*120*Math.PI/K[this.g]*0.9;
+    const engBrake=T<0.05&&kmh>3?55*120*Math.PI/K[this.g]*0.9:0;
+    const drag=0.5*1.2*0.63*this.v*this.v+0.012*1480*9.81*(this.v>0.1?1:0);
+    let a=(F-engBrake-drag)/1480;a=Math.min(a,4.2);if(brake)a-=brake;
+    this.v=Math.max(0,this.v+a*dt);if(kmh>235)this.v=235/3.6;
+    const load=this.v<0.5&&T<0.05?14:T<0.05?0:Math.round(Math.max(10,Math.min(100,T*100*cut)));
+    return {rpm:this.rpm,speed:this.v*3.6,gear:this.g+1,load,shifting:this.sh>0};}
+};
 const DEMO = {
   t0:0,regenUntil:0,soot:14,dist:312,
   speedFn:null,
   state(){
     const t=(Date.now()-this.t0)/1000;
-    const cyc=(Math.sin(t/4)+1)/2, cyc2=(Math.sin(t/1.7)+1)/2;
+    let cyc=(Math.sin(t/4)+1)/2;const cyc2=(Math.sin(t/1.7)+1)/2;
     const regen=Date.now()<this.regenUntil;
     if(!regen&&this.soot>=SOOT_MAX*0.95){this.regenUntil=Date.now()+40000;}
     this.soot+= regen? -0.35 : 0.04;this.soot=Math.max(2,this.soot);
     if(regen&&this.soot<3)this.dist=0;else this.dist+=0.02;
-    let spd=Math.round(40+cyc*55);
-    const stop=!this.speedFn&&t>25&&(t%50)>38; // 50 mp-enként 12 mp megállás alapjáraton
+    // vezetési ciklus: indulás, gyorsítás, tempó, lassítás, megállás (70 mp)
+    const ph=t%70,dt=Math.min(0.5,Math.max(0.02,t-(this.lt||t)));this.lt=t;
+    let thr=0,brk=0;
+    const hold=tg=>Math.max(0.05,Math.min(0.6,0.16+(tg-VEH.v*3.6)*0.05));
+    if(ph<3)thr=0;else if(ph<10)thr=VEH.v*3.6<55?0.6:hold(60);else if(ph<24)thr=hold(60);else if(ph<31)thr=VEH.v*3.6<100?0.95:hold(100);else if(ph<46)thr=hold(100);else if(ph<52)thr=0;else if(ph<62)brk=2.6;else thr=0;
+    if(ph>=56&&VEH.v<1)brk=3;
+    let st;for(let q=dt;q>0;q-=0.05)st=VEH.step(Math.min(0.05,q),thr,brk);
+    let spd=Math.round(st.speed);
     if(this.speedFn)spd=this.speedFn();
-    if(stop)return Object.assign(this.last||{},{rpm:820+cyc2*30,speed:0,load:14,map:101,boostAbs:1.01,coolant:Math.min(91,40+t*1.5),oilTemp:Math.min(98,35+t*1.2)});
-    const acc=Math.cos(t/4)>0, K=GEAR.prior;let g=K.length-1;
-    while(g>0&&spd*1000/K[g]<(acc?1750:1250))g--;
-    const rpmD=Math.max(850,spd*1000/K[g]*(1+(cyc2-0.5)*0.02));
-    return this.last={rpm:this.speedFn?900+cyc*2400+cyc2*200:rpmD,speed:spd,coolant:Math.min(91,40+t*1.5),load:20+cyc*60,map:101+cyc*95,iat:24+cyc*6,baro:101,
+    const stop=!this.speedFn&&spd===0;
+    if(stop)return this.last=Object.assign(this.last||{},{rpm:st.rpm+cyc2*20,speed:0,load:14,map:101,boostAbs:1.01,coolant:Math.min(91,40+t*1.5),oilTemp:Math.min(98,35+t*1.2)});
+    const rpmD=st.rpm,ld=st.load,bst=Math.max(0,Math.min(1,(rpmD-1200)/1300))*ld/100;cyc=ld/100;
+    return this.last={rpm:this.speedFn?900+cyc*2400+cyc2*200:rpmD,speed:spd,coolant:Math.min(91,40+t*1.5),load:this.speedFn?20+cyc*60:ld,map:101+bst*110,iat:24+cyc*6,baro:101,
       sootCalc:this.soot+0.6,sootMeas:this.soot,distRegen:this.dist,timeRegen:this.dist*1.3,regenDur:regen?Math.round(40-(this.regenUntil-Date.now())/1000):0,
-      regenInt:1,ash:31.4,tBefore:regen?610+cyc*30:230+cyc*120,tAfter:regen?640+cyc*20:210+cyc*110,oilTemp:Math.min(98,35+t*1.2),boostAbs:1.01+cyc*0.95,volt:13.9+cyc2*0.4};
+      regenInt:1,ash:31.4,tBefore:regen?610+cyc*30:230+cyc*120,tAfter:regen?640+cyc*20:210+cyc*110,oilTemp:Math.min(98,35+t*1.2),boostAbs:1.01+(this.speedFn?cyc*0.95:bst*1.1),volt:13.9+cyc2*0.4};
   }
 };
 
@@ -824,21 +857,18 @@ const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm
 function smpBoostPedal(rpm,thr){return thr*Math.max(0,Math.min(1.8,(rpm-1100)/1400));}
 
 // ---------- Gázpedál (Hang fül, demó / kapcsolat nélkül) ----------
-const PEDAL={down:false,rpm:800,thr:0,timer:null};
+const PEDAL={down:false,rpm:800,thr:0,timer:null};const PVEH=Object.create(VEH);PVEH.reset();
 function pedalActive(){return S.mode!=='ble'&&$('tab-snd').classList.contains('act')&&$('s1').classList.contains('act');}
 function pedalStep(){
   if(!pedalActive()){clearInterval(PEDAL.timer);PEDAL.timer=null;return;}
   const dt=0.05,P=PEDAL;
   P.thr+=((P.down?1:0)-P.thr)*Math.min(1,dt*(P.down?9:12));
-  const target=800+P.thr*3900;
-  const rate=target>P.rpm?2600+1600*P.thr:2200; // ford/perc / mp
-  P.rpm+=Math.sign(target-P.rpm)*Math.min(Math.abs(target-P.rpm),rate*dt);
-  if(P.rpm>4600&&P.down)P.rpm=4450+Math.random()*120; // leszabályzó
-  const load=Math.round(8+P.thr*92);
+  const st=PVEH.step(dt,P.thr,P.down?0:3);P.rpm=st.rpm;P.st=st;
+  const load=st.load;
   if(!SMP.on){try{$('engFrame').contentWindow.postMessage({type:'mp',rpm:P.rpm,load,throttle:P.down?1:0},location.origin);}catch(e){}}
   try{if(SND.on&&!ENG.on)SND.update(P.rpm,load,P.thr*1.6);}catch(e){}
-  if(SMP.on)SMP.update(P.rpm,load,smpBoostPedal(P.rpm,P.thr));
-  const shown=!SMP.on&&ENG.on&&ENG.rpm?ENG.rpm:P.rpm,top=!SMP.on&&ENG.on?7000:4700;$('pedRpm').textContent=Math.round(shown/10)*10;$('pedBar').style.width=Math.min(100,100*shown/top)+'%';
+  if(SMP.on)SMP.update(P.rpm,load,smpBoostPedal(P.rpm,load/100));
+  const shown=!SMP.on&&ENG.on&&ENG.rpm?ENG.rpm:P.rpm,top=!SMP.on&&ENG.on?7000:4700;$('pedRpm').textContent=Math.round(shown/10)*10;$('pedGear').textContent=(st.speed<1&&P.thr<0.05?'D':'D'+st.gear)+' · '+Math.round(st.speed)+' km/h';$('pedBar').style.width=Math.min(100,100*shown/top)+'%';
 }
 function pedalStart(){if(S.mode==='ble'||PEDAL.timer)return;PEDAL.timer=setInterval(pedalStep,50);}
 (function(){const b=$('pedal');
@@ -1310,7 +1340,7 @@ function runTest(kind){
 function startLoop(){loopOn=true;if(S.mode==='ble')loopReal();else if(S.mode==='demo')loopDemo();}
 let wake=null;async function keepAwake(){if(!$('optWake').checked)return;try{wake=await navigator.wakeLock.request('screen');}catch(e){}}
 $('btnDemo').onclick=()=>{
-  stopLoop();S.mode='demo';S.map={};S.v={};S.peak=0;Object.assign(AS,{warmDone:false,heat:0,lastT:0,idleSince:0});Object.assign(DPF,{km:0,lastT:0,samples:[],cur:null});setTimeout(renderRegenLog,0);S.dtc=null;S.hist=[];DEMO.t0=Date.now();DEMO.soot=19;DEMO.regenUntil=0;
+  stopLoop();S.mode='demo';S.map={};S.v={};S.peak=0;Object.assign(AS,{warmDone:false,heat:0,lastT:0,idleSince:0});Object.assign(DPF,{km:0,lastT:0,samples:[],cur:null});setTimeout(renderRegenLog,0);S.dtc=null;S.hist=[];DEMO.t0=Date.now();DEMO.lt=0;VEH.reset();DEMO.soot=19;DEMO.regenUntil=0;
   setStatus('demo','Demó mód');renderMap();renderDtc();keepAwake();log('..','Demó mód indult (szimulált adatok)');
   setTimeout(()=>{loopOn=true;loopDemo();},50);
 };
