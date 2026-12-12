@@ -818,7 +818,7 @@ const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm
     if(!this.hiss){this.hiss=this.ctx.createBufferSource();this.hiss.buffer=this.buf.turbo_loop;this.hiss.loop=true;this.hiss.connect(this.hissG);this.hiss.start();}
     clearInterval(this.timer);this.timer=setInterval(()=>this.tick(),25);},
   stop(){this.on=false;clearInterval(this.timer);this.timer=null;if(this.layers){this.layers.forEach(l=>{[l,l.o].forEach(x=>{if(!x)return;try{x.g.gain.setTargetAtTime(0,this.ctx.currentTime,0.03);x.s.stop(this.ctx.currentTime+0.2);}catch(e){}});});this.layers=null;}if(this.hissG)this.hissG.gain.setTargetAtTime(0,this.ctx.currentTime,0.05);if(this.whis)this.whis.g.gain.setTargetAtTime(0,this.ctx.currentTime,0.05);this.popUntil=0;},
-  update(rpm,load,boost){if(isFinite(rpm))this.rpm=rpm;if(isFinite(load))this.load=load;if(isFinite(boost))this.boost=boost;},
+  update(rpm,load,boost){if(isFinite(rpm))this.rpm=rpm;if(isFinite(load))this.load=load;if(isFinite(boost))this.boost=boost;if(this.on&&this.ctx&&this.layers)this.tick();},
   hann:(()=>{const n=64,h=new Float32Array(n);for(let i=0;i<n;i++)h[i]=Math.sin(Math.PI*i/(n-1))**2;return h;})(),
   // a következő ciklus kiválasztása: ha a kért hangmagassághoz közeli ciklusnál vagyunk, sorban lépünk tovább
   // (oda-vissza egy szűk tartományban), így tartott fordulaton is élő, változatos marad a hang
@@ -834,7 +834,7 @@ const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm
   tick(){if(!this.on||!this.ctx)return;const c=this.ctx,m=this.meta[this.pack];
     if(m.type==='loops'&&this.layers){
       // Több fordulatú hurkok: a két szomszédos hurkot keverjük egyenletes teljesítménnyel, finom hangmagasság-igazítással
-      this.sr+=(this.rpm-this.sr)*0.3;this.sl+=(this.load-this.sl)*0.3;this.sb+=(this.boost-this.sb)*0.3;
+      this.sr+=(this.rpm-this.sr)*0.3;this.sl+=(this.load-this.sl)*0.55;this.sb+=(this.boost-this.sb)*0.3;
       const Ls=this.layers,fmin=Ls[0].f,fmax=Ls[Ls.length-1].f,ex=Math.log(fmax/fmin)/Math.log(4500/800),f=fmin*Math.pow(Math.max(400,this.sr)/800,ex);
       let i=0;while(i<Ls.length-2&&Ls[i+1].f<f)i++;const a=Ls[i],b=Ls[i+1],u=Math.max(0,Math.min(1,Math.log(f/a.f)/Math.log(b.f/a.f)));
       const ln=Math.max(0,Math.min(1,this.sl/100)),lvl=0.55+0.45*ln,now=c.currentTime;
@@ -842,8 +842,8 @@ const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm
       Ls.forEach((L,j)=>{const w=j===i?Math.cos(u*Math.PI/2):j===i+1?Math.sin(u*Math.PI/2):0,r=Math.max(0.5,Math.min(2,f/L.f));
         // gázon (on) és gázelvételen (off) felvett hurkok keverése a terhelés szerint
         const wOn=L.o?Math.sin(on*Math.PI/2):1,wOff=L.o?Math.cos(on*Math.PI/2):0;
-        L.g.gain.setTargetAtTime(w*lvl*wOn,now,0.04);if(w>0)L.s.playbackRate.setTargetAtTime(r,now,0.04);
-        if(L.o){L.o.g.gain.setTargetAtTime(w*0.85*wOff,now,0.05);if(w>0)L.o.s.playbackRate.setTargetAtTime(Math.max(0.5,Math.min(2,f/L.fo)),now,0.04);}});
+        L.g.gain.setTargetAtTime(w*lvl*wOn,now,0.025);if(w>0)L.s.playbackRate.setTargetAtTime(r,now,0.04);
+        if(L.o){L.o.g.gain.setTargetAtTime(w*0.85*wOff,now,0.03);if(w>0)L.o.s.playbackRate.setTargetAtTime(Math.max(0.5,Math.min(2,f/L.fo)),now,0.04);}});
     } else {if(!m._ep||!m._ep.length)return;
     if(this.next<c.currentTime)this.next=c.currentTime+0.02;
     while(this.next<c.currentTime+0.12){
@@ -905,14 +905,16 @@ function pedalStep(){
   else P.rpm=st.rpm;
   if(!SMP.on){try{$('engFrame').contentWindow.postMessage({type:'mp',rpm:P.rpm,load,throttle:P.down?1:0},location.origin);}catch(e){}}
   try{if(SND.on&&!ENG.on)SND.update(P.rpm,load,P.thr*1.6);}catch(e){}
-  if(SMP.on)SMP.update(P.rpm,load,smpBoostPedal(P.rpm,load/100)*(P.n?0.45:1));
+  if(SMP.on){const sl=P.down?Math.max(load,100*Math.min(1,P.thr*1.6)):Math.min(load,100*P.thr);SMP.update(P.rpm,sl,smpBoostPedal(P.rpm,load/100)*(P.n?0.45:1));}
   const shown=!SMP.on&&ENG.on&&ENG.rpm?ENG.rpm:P.rpm,top=!SMP.on&&ENG.on?7000:4700;$('pedRpm').textContent=Math.round(shown/10)*10;$('pedGear').textContent=(P.n?'N':st.speed<1&&P.thr<0.05?'D':'D'+st.gear)+' · '+Math.round(st.speed)+' km/h';$('pedBar').style.width=Math.min(100,100*shown/top)+'%';
 }
 function pedalStart(){if(S.mode==='ble'||PEDAL.timer)return;PEDAL.timer=setInterval(pedalStep,50);}
+// azonnali lépés gombnyomáskor: újraindítjuk az ütemet, hogy a hang ne késsen
+function pedalKick(){if(S.mode==='ble')return;clearInterval(PEDAL.timer);PEDAL.timer=null;pedalStep();pedalStart();}
 (function(){const n=$('pedN');n.onclick=()=>{const P=PEDAL;P.n=!P.n;P.nr=P.rpm;n.classList.toggle('on',P.n);n.setAttribute('aria-pressed',P.n);n.textContent=P.n?'Üres (N) – be':'Üres (N)';pedalStart();};})();
 (function(){const b=$('pedal');
-  const on=e=>{e.preventDefault();PEDAL.down=true;b.classList.add('down');pedalStart();try{b.setPointerCapture(e.pointerId)}catch(_){}};
-  const off=()=>{PEDAL.down=false;b.classList.remove('down');};
+  const on=e=>{e.preventDefault();PEDAL.down=true;b.classList.add('down');pedalKick();try{b.setPointerCapture(e.pointerId)}catch(_){}};
+  const off=()=>{if(!PEDAL.down)return;PEDAL.down=false;b.classList.remove('down');pedalKick();};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);
   b.addEventListener('contextmenu',e=>e.preventDefault());
   b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();PEDAL.down=true;b.classList.add('down');pedalStart();}});
