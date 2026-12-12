@@ -745,35 +745,55 @@ const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm
     const need=[this.pack,'turbo_loop','blowoff'];
     for(const k of need){if(this.buf[k])continue;const f=k===this.pack?this.meta[k].file:`sounds/${k}.mp3`;
       const ab=await (await fetch(f)).arrayBuffer();this.buf[k]=await new Promise((res,rej)=>this.ctx.decodeAudioData(ab,res,rej));}
-    for(const k of [this.pack]){const m=this.meta[k];if(m._seg)continue;
-      const seg=r=>m.ridge.filter(p=>p[0]>=r[0]&&p[0]<=r[1]);m._on=seg(m.on);m._off=m.off?seg(m.off):null;
-      const fs=m._on.map(p=>p[1]);m._fmin=Math.min(...fs);m._fmax=Math.max(...fs);
-      // hangerő-kiegyenlítés: minden szemcsehely helyi RMS-e, hogy alapjáraton se legyen túl halk
-      const d=this.buf[k].getChannelData(0),sr=this.buf[k].sampleRate,W=Math.round(sr*0.04);
-      const rms=t=>{const c=Math.round(t*sr);let a=0,n=0;for(let i=Math.max(0,c-W);i<Math.min(d.length,c+W);i+=4){a+=d[i]*d[i];n++;}return Math.sqrt(a/Math.max(1,n))+1e-4;};
-      const all=[...m._on,...(m._off||[])];all.forEach(p=>p[2]=rms(p[0]));const ref=all.reduce((a,p)=>a+p[2],0)/all.length;
-      all.forEach(p=>p[3]=Math.max(0.6,Math.min(3,ref/p[2])));m._seg=1;}
+    const m=this.meta[this.pack];if(!m._ep)this.analyse(m,this.buf[this.pack]);
+  },
+  // Munkaciklushoz igazított elemzés: megkeressük a motor ismétlődő ciklusait (korrelációval),
+  // így a darabok pontosan ciklushatáron kezdődnek, és fázishelyesen illeszkednek egymáshoz.
+  analyse(m,buf){
+    const sr0=buf.sampleRate,d0=buf.getChannelData(0),ds=Math.max(1,Math.round(sr0/11025)),sr=sr0/ds;
+    const x=new Float32Array(Math.floor(d0.length/ds));for(let i=0;i<x.length;i++)x[i]=d0[i*ds];
+    const R=m.ridge,fr=t=>{let i=0;while(i<R.length-2&&R[i+1][0]<t)i++;const a=R[i],b=R[i+1]||a;const u=b[0]>a[0]?Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0]))):0;return a[1]+(b[1]-a[1])*u;};
+    const ncc=(i,j,n)=>{let ab=0,aa=0,bb=0;for(let q=0;q<n;q++){const u=x[i+q],v=x[j+q];ab+=u*v;aa+=u*u;bb+=v*v;}return ab/Math.sqrt(aa*bb+1e-12);};
+    // hányadik felharmonikus a követett gerinc: ott a legerősebb a ciklus-ismétlődés
+    const tm=(m.on[0]+m.on[1])/2,f0=fr(tm),im=Math.round(tm*sr);let best=-1,res=[];
+    for(let k=1;k<=16;k++){const L=Math.round(k/f0*sr);if(L<sr*0.012||L>sr*0.3||im+L*2>=x.length)continue;const c=ncc(im,im+L,L);res.push([k,c]);if(c>best)best=c;}
+    let K=(res.find(r=>r[1]>=0.88*best)||[1])[0];m._k=K;
+    const walk=(seg)=>{if(!seg)return null;const ep=[];let t=seg[0];
+      while(t<seg[1]){const P=K/fr(t),n=Math.round(P*sr),i=Math.round(t*sr);if(i+n*2.3>=x.length)break;
+        let bl=n,bc=-2;for(let L=Math.round(n*0.85);L<=Math.round(n*1.15);L++){const c=ncc(i,i+L,n);if(c>bc){bc=c;bl=L;}}
+        const Ps=bl/sr;let e=0;for(let q=0;q<bl;q++)e+=x[i+q]*x[i+q];ep.push({t,P:Ps,f:K/Ps,r:Math.sqrt(e/bl)+1e-4});t+=Ps;}
+      return ep;};
+    m._ep=walk(m.on);m._epo=walk(m.off);
+    const all=[...m._ep,...(m._epo||[])],ref=all.reduce((a,e)=>a+e.r,0)/all.length;all.forEach(e=>e.g=Math.max(0.6,Math.min(3,ref/e.r)));
+    const fs=m._ep.map(e=>e.f);m._fmin=Math.min(...fs);m._fmax=Math.max(...fs);this.io=0;this.ioff=0;this.dOn=1;this.dOff=1;
   },
   async start(){iosUnlock();await this.ensure();this.on=true;this.next=this.ctx.currentTime+0.05;
     if(!this.hiss){this.hiss=this.ctx.createBufferSource();this.hiss.buffer=this.buf.turbo_loop;this.hiss.loop=true;this.hiss.connect(this.hissG);this.hiss.start();}
     clearInterval(this.timer);this.timer=setInterval(()=>this.tick(),25);},
   stop(){this.on=false;clearInterval(this.timer);this.timer=null;if(this.hissG)this.hissG.gain.setTargetAtTime(0,this.ctx.currentTime,0.05);},
   update(rpm,load,boost){if(isFinite(rpm))this.rpm=rpm;if(isFinite(load))this.load=load;if(isFinite(boost))this.boost=boost;},
-  pick(list,f){let b=list[0],d=1e9;for(const p of list){const e=Math.abs(p[1]-f);if(e<d){d=e;b=p;}}return b;},
-  grain(t,rate,gain,when,L){const c=this.ctx,src=c.createBufferSource(),g=c.createGain();src.buffer=this.buf[this.pack];src.playbackRate.value=rate;
-    g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(gain,when+L/2);g.gain.linearRampToValueAtTime(0,when+L);
-    src.connect(g);g.connect(this.lp);const st=Math.max(0,t-L*rate/2);src.start(when,st,L*rate+0.02);src.stop(when+L+0.03);},
-  tick(){if(!this.on||!this.ctx)return;const c=this.ctx,m=this.meta[this.pack],L=0.085,hop=L/2;
+  hann:(()=>{const n=64,h=new Float32Array(n);for(let i=0;i<n;i++)h[i]=Math.sin(Math.PI*i/(n-1))**2;return h;})(),
+  // a következő ciklus kiválasztása: ha a kért hangmagassághoz közeli ciklusnál vagyunk, sorban lépünk tovább
+  // (oda-vissza egy szűk tartományban), így tartott fordulaton is élő, változatos marad a hang
+  step(ep,idx,dir,f){const n=ep.length;let b=0,bd=1e9;for(let j=0;j<n;j++){const e=Math.abs(ep[j].f-f);if(e<bd){bd=e;b=j;}}
+    // a kért hangmagassághoz legközelebbi néhány ciklus között lépkedünk oda-vissza, hogy ne ismétlődjön egyetlen ciklus
+    const W=Math.max(3,Math.round(n*0.02)),lo=Math.max(0,b-W),hi=Math.min(n-1,b+W);
+    let i=idx;if(i<lo||i>hi)return [b,dir];let j=i+dir;if(j<lo||j>hi){dir=-dir;j=i+dir;}return [Math.max(lo,Math.min(hi,j)),dir];},
+  grain(e,Pt,gain,when){const c=this.ctx,src=c.createBufferSource(),g=c.createGain();src.buffer=this.buf[this.pack];
+    const rate=Math.max(0.5,Math.min(2,e.P/Pt));src.playbackRate.value=rate;const dur=2*e.P/rate;
+    const cv=new Float32Array(this.hann.length);for(let i=0;i<cv.length;i++)cv[i]=this.hann[i]*gain;
+    g.gain.value=0;g.gain.setValueCurveAtTime(cv,when,dur);src.connect(g);g.connect(this.lp);
+    src.start(when,e.t,2*e.P+0.002);src.stop(when+dur+0.01);},
+  tick(){if(!this.on||!this.ctx)return;const c=this.ctx,m=this.meta[this.pack];if(!m._ep||!m._ep.length)return;
     if(this.next<c.currentTime)this.next=c.currentTime+0.02;
     while(this.next<c.currentTime+0.12){
-      this.sr+=(this.rpm-this.sr)*0.35;this.sl+=(this.load-this.sl)*0.3;this.sb+=(this.boost-this.sb)*0.3;
-      const ex=Math.log(m._fmax/m._fmin)/Math.log(4500/800),f=m._fmin*Math.pow(Math.max(400,this.sr)/800,ex);
-      const ln=Math.max(0,Math.min(1,this.sl/100)),j=()=>(Math.random()-0.5)*0.025;
-      const pOn=this.pick(m._on,f),rOn=Math.max(0.5,Math.min(2,f/pOn[1]));
-      const offW=m._off?Math.max(0,1-ln*2.2):0;
-      this.grain(pOn[0]+j(),rOn,(0.45+0.55*ln)*(1-offW*0.85)*(pOn[3]||1),this.next,L);
-      if(offW>0.02){const pOf=this.pick(m._off,f),rOf=Math.max(0.5,Math.min(2,f/pOf[1]));this.grain(pOf[0]+j(),rOf,0.9*offW*(pOf[3]||1),this.next,L);}
-      this.next+=hop;}
+      this.sr+=(this.rpm-this.sr)*0.25;this.sl+=(this.load-this.sl)*0.25;this.sb+=(this.boost-this.sb)*0.25;
+      const ex=Math.log(m._fmax/m._fmin)/Math.log(4500/800),f=m._fmin*Math.pow(Math.max(400,this.sr)/800,ex),Pt=m._k/f;
+      const ln=Math.max(0,Math.min(1,this.sl/100)),offW=m._epo?Math.max(0,1-ln*2.2):0;
+      [this.io,this.dOn]=this.step(m._ep,this.io,this.dOn,f);const e=m._ep[this.io];
+      this.grain(e,Pt,(0.45+0.55*ln)*(1-offW*0.85)*e.g,this.next);
+      if(offW>0.02){[this.ioff,this.dOff]=this.step(m._epo,this.ioff,this.dOff,f);const o=m._epo[this.ioff];this.grain(o,Pt,0.9*offW*o.g,this.next);}
+      this.next+=Pt;}
     const now=c.currentTime,ln=Math.max(0,Math.min(1,this.sl/100));
     this.lp.frequency.setTargetAtTime(this.pack==='sport'&&!m._off?1800+ln*9000:2500+ln*7000,now,0.05);
     const bn=Math.max(0,Math.min(1,(this.sb-0.15)/1.4));
