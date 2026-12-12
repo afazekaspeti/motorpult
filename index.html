@@ -424,6 +424,7 @@ nav{position:relative!important;flex:0 0 auto}
           <option value="e60">BMW E60 soros hatos, felpörgetés</option>
           <option value="i6">Soros hathengeres benzines (i6), gáz és gázelvétel hurkok</option>
           <option value="rs3">Audi RS3 / TT RS 2.5 TFSI, öthengeres turbó – gáz és gázelvétel hurkok</option>
+          <option value="cayenne">Porsche Cayenne Turbo 4.0 V8 biturbó – gáz és gázelvétel hurkok</option>
           <option value="mapo1">Mapo – motor 1 (felvétel)</option>
           <option value="mapo2">Mapo – motor 2 (felvétel)</option>
           <option value="sim">Szimuláció (régi)</option></select></label>
@@ -781,7 +782,7 @@ const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm
     if(this.ctx.state!=='running')this.ctx.resume();
     if(!this.meta)this.meta=await (await fetch('sounds/packs.json')).json();
     const m=this.meta[this.pack],load=async(k,f)=>{if(this.buf[k])return;const ab=await (await fetch(f)).arrayBuffer();this.buf[k]=await new Promise((res,rej)=>this.ctx.decodeAudioData(ab,res,rej));};
-    await load('turbo_loop','sounds/turbo_loop.mp3');await load('blowoff','sounds/blowoff.mp3');await load('pops','sounds/pops.wav');
+    await load('turbo_loop','sounds/turbo_loop.mp3');await load('blowoff','sounds/blowoff.mp3');await load('pops','sounds/pops.wav');if(m.pops)await load(m.pops,m.pops);
     if(m.type==='loops'){for(const L of m.layers){await load(L.file,L.file);if(L.off)await load(L.off,L.off);}if(m.start)await load(m.start,m.start);return;}
     await load(this.pack,m.file);if(!m._ep)this.analyse(m,this.buf[this.pack]);
   },
@@ -873,9 +874,9 @@ const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm
   noise(){if(!this._nz){const c=this.ctx,b=c.createBuffer(1,c.sampleRate*0.5,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this._nz=b;}return this._nz;},
   // egy kipufogó-pattanás: szűrt zajlöket + mély puffanás; a nagy durranás hosszabb és mélyebb
   // valódi kipufogó-pattanás felvételekből (pops & bangs): véletlen darab, kissé eltérő hangmagassággal
-  pop(when,amp,big){const c=this.ctx,L=this.meta._pops||[];if(!L.length||!this.buf.pops)return;
+  pop(when,amp,big){const c=this.ctx,m=this.meta[this.pack]||{},own=m.pops&&m.popList&&this.buf[m.pops],L=own?m.popList:(this.meta._pops||[]),pb=own?this.buf[m.pops]:this.buf.pops;if(!L.length||!pb)return;
     const pool=L.filter(x=>!!x.big===!!big),it=(pool.length?pool:L)[Math.floor(Math.random()*(pool.length||L.length))];
-    const s=c.createBufferSource(),g=c.createGain();s.buffer=this.buf.pops;s.playbackRate.value=0.88+Math.random()*0.26;
+    const s=c.createBufferSource(),g=c.createGain();s.buffer=pb;s.playbackRate.value=0.88+Math.random()*0.26;
     g.gain.value=amp*(big?1.1:0.9);s.connect(g);g.connect(this.popBus());s.start(when,it.t,it.d);},
   popBus(){if(!this._pb){const c=this.ctx,ws=c.createWaveShaper(),k=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;k[i]=Math.tanh(1.4*x)/Math.tanh(1.4);}ws.curve=k;const g=c.createGain();g.gain.value=0.6;ws.connect(g);g.connect(this.out);this._pb=ws;}return this._pb;},
   // turbó-csiripelés (flutter): gyors, csillapodó légcsapások a lefúvatás alatt
