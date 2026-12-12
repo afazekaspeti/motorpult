@@ -11,3 +11,5 @@ volvo.mp3    – "Volvo S60 test ramp, engine EM258" by el-bee, freesound.org/pe
 rover.mp3    – "car engine revving up to 7000 rpm (Rover 216 GSi)" by Tomlija, freesound.org/people/Tomlija/sounds/106553/, CC BY 3.0
 mapo1.mp3, mapo2.mp3 – "Free ENGINE SOUND EFFECTS for Editing (Pack 02)", Mapo Recordingame (recordingame.it); a felhasználó szerint a szerző saját felvételei, és engedélyt adott a használatra ebben a saját appban.
 muscle/*.wav – LMGLolo, "FREE CAR SFX Pack" (lmglolo.itch.io/free-car-sfx), ingyenes, jogdíjmentes
+
+i6 German (sounds/i6/): Skril Studio, Szlacki Attila, "i6 German - Free Engine Sound Pack" (Unity Asset Store), a szerző engedélyével használva a Motorpultban.
