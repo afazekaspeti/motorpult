@@ -13,3 +13,5 @@ mapo1.mp3, mapo2.mp3 – "Free ENGINE SOUND EFFECTS for Editing (Pack 02)", Mapo
 muscle/*.wav – LMGLolo, "FREE CAR SFX Pack" (lmglolo.itch.io/free-car-sfx), ingyenes, jogdíjmentes
 
 i6 German (sounds/i6/): Skril Studio, Szlacki Attila, "i6 German - Free Engine Sound Pack" (Unity Asset Store), a szerző engedélyével használva a Motorpultban.
+BMW M3 (sounds/m3.mp3): Freesound, ikbenraar – "BMWM3_01.wav" (#415276), CC BY 4.0, vágva és normalizálva.
+BMW E60 (sounds/e60.mp3): Freesound, C-R-I-X-U-S – "Bmw E60" (#718130), CC0.
