@@ -419,6 +419,8 @@ nav{position:relative!important;flex:0 0 auto}
           <option value="sport">Aston Martin (valódi)</option>
           <option value="volvo">Volvo 5 hengeres, terhelés alatt (valódi)</option>
           <option value="rover">Rover 1.6 16V, gázfröccs (valódi)</option>
+          <option value="mapo1">Mapo – motor 1 (felvétel)</option>
+          <option value="mapo2">Mapo – motor 2 (felvétel)</option>
           <option value="sim">Szimuláció (régi)</option></select></label>
         <div class="smprow"><button class="btn pri" id="btnSmp">Hang indítása</button><label class="note smpvol">Hangerő<input type="range" id="smpVol" min="0" max="100" value="80"></label></div>
         <label class="chk" style="margin:0"><input type="checkbox" id="smpTurbo" checked> Turbó: süvítés és lefúvatás</label>
@@ -464,7 +466,7 @@ nav{position:relative!important;flex:0 0 auto}
       <label class="chk"><input type="checkbox" id="sndShift"> Váltásjelző hang</label>
       <label class="note">Váltásjelző fordulat: <b id="shiftTxt">3800</b></label><input type="range" class="slider" id="sndShiftRpm" min="2500" max="4800" step="100" value="3800">
     </div>
-      <p class="note">Beépített hangok (CC0): AC Cobra – BigSoundBank.com, Versenyautó – OpenGameArt, domasx2. Motorszimuláció: engine-sim, Ange Yaghi (MIT). Valódi motorhangok: dízel és turbó – Pixabay (Pixabay-licenc); Aston Martin – Joseph Sardin, BigSoundBank.com (CC0); V8 Studebaker – lonemonk, freesound.org (CC BY 4.0); Volvo S60 – el-bee, freesound.org (CC BY-NC 4.0); Rover 216 GSi – Tomlija, freesound.org (CC BY 3.0).</p>
+      <p class="note">Beépített hangok (CC0): AC Cobra – BigSoundBank.com, Versenyautó – OpenGameArt, domasx2. Motorszimuláció: engine-sim, Ange Yaghi (MIT). Valódi motorhangok: dízel és turbó – Pixabay (Pixabay-licenc); Aston Martin – Joseph Sardin, BigSoundBank.com (CC0); V8 Studebaker – lonemonk, freesound.org (CC BY 4.0); Volvo S60 – el-bee, freesound.org (CC BY-NC 4.0); Rover 216 GSi – Tomlija, freesound.org (CC BY 3.0); Mapo – Mapo Recordingame (recordingame.it), a szerző engedélyével.</p>
     </div>
   </section>
 
@@ -1327,7 +1329,7 @@ renderCars();
 $('sndMult').oninput=e=>$('multTxt').textContent=(e.target.value/10).toFixed(1).replace('.',',')+'×';
 const ENG={on:false};
 function srcLine(){const el=$('engNote');if(!el)return;if(!el.dataset.ok&&!SMP.on)return;
-  if(SMP.on){el.innerHTML=`<b style="color:var(--ok)">Szól: valódi felvétel</b> · ${$('sndPick').selectedOptions[0].text.replace(' (valódi felvétel)','').replace(' (valódi)','')}`;return;}
+  if(SMP.on){el.innerHTML=`<b style="color:var(--ok)">Szól: valódi felvétel</b> · ${$('sndPick').selectedOptions[0].text.replace(' (valódi felvétel)','').replace(' (valódi)','').replace(' (felvétel)','')}`;return;}
   if(ENG.on){const l=ENG.load!=null?Math.round(ENG.load*100):null;el.innerHTML=`<b style="color:var(--ok)">Szól: motorszimuláció</b> · ${ENG.name||''}`+(l!=null?`<br>gépterhelés ${l}%${ENG.under?` · kimaradás ${ENG.under}`:''}${l>=95?' – a telefon nem bírja, válassz kisebb motort':''}`:'');}
   else if(SND.on)el.innerHTML='<b style="color:var(--warm)">Szól: régi, felvétel alapú hang</b> – ez csak gyorsítja a felvételt';
   else el.textContent='Indítsd a hangot fent, majd tartsd nyomva a GÁZ-t.';}
