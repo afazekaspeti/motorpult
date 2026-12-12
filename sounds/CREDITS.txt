@@ -16,3 +16,5 @@ i6 German (sounds/i6/): Skril Studio, Szlacki Attila, "i6 German - Free Engine S
 BMW M3 (sounds/m3.mp3): Freesound, ikbenraar – "BMWM3_01.wav" (#415276), CC BY 4.0, vágva és normalizálva.
 BMW E60 (sounds/e60.mp3): Freesound, C-R-I-X-U-S – "Bmw E60" (#718130), CC0.
 Pattogás (sounds/pops.wav), valódi felvételekből vágott darabok: Freesound modusmogulus "Car Antilag" (#797835, CC0); Jonas_Jocys "Audi R8 Idling Reving Backfire" (#457733, CC BY 4.0); klankbeeld "car pass by - afterfire crackle" (#873008, CC BY 4.0).
+
+Audi RS3 / TT RS (sounds/rs3/): a felhasználó által feltöltött "autohangok" csomag "Audi Sport Quattro RS3 TT RS - kipufogó" mappájából (alapjárat 1265, gázadás 2074/3023/4151/4781/6312/7136, gázelvétel 2109/2830/4007/5005/6539/7082 rpm), 22 kHz mono, hurokra vágva.
