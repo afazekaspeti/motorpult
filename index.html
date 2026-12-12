@@ -141,7 +141,7 @@ nav button.act::after{content:'';position:absolute;left:30%;right:30%;top:0;heig
 .pedalwrap{display:flex;align-items:center;gap:16px;margin:14px 0 6px}
 .pedal{flex:0 0 132px;height:168px;border-radius:22px 22px 30px 30px;border:1px solid #2C3037;background:repeating-linear-gradient(0deg,#1A1D22 0 10px,#121418 10px 14px);color:var(--txt);font:600 17px var(--disp);font-stretch:118%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 8px 0 #050607,inset 0 1px 0 #3A3E46;transition:transform .08s,box-shadow .08s}
 .pedal.down{transform:translateY(6px) perspective(400px) rotateX(10deg);box-shadow:0 2px 0 #050607,inset 0 0 22px #FF5A1F55;border-color:#FF5A1F}
-.pedalinfo{flex:1}.pedalinfo .num{font:600 40px var(--disp);font-stretch:118%;font-variant-numeric:tabular-nums;line-height:1}
+.pedalinfo{flex:1}.ntog{margin:0 0 8px;padding:6px 14px;min-height:0}.ntog.on{border-color:#FF5A1F;color:#FF5A1F;box-shadow:inset 0 0 14px #FF5A1F44}.pedalinfo .num{font:600 40px var(--disp);font-stretch:118%;font-variant-numeric:tabular-nums;line-height:1}
 .pedalbar{height:8px;border-radius:4px;background:#1B1E23;margin-top:10px;overflow:hidden}.pedalbar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#FF5A1F,#E53A2C)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -436,7 +436,7 @@ nav{position:relative!important;flex:0 0 auto}
       </div>
       <div class="pedalwrap" id="pedalWrap">
         <button class="pedal" id="pedal" aria-label="Gázpedál – nyomva tartva pörög a motor">GÁZ</button>
-        <div class="pedalinfo"><div class="note">Fordulat · <b id="pedGear">D</b></div><div class="num" id="pedRpm">800</div><div class="pedalbar"><b id="pedBar"></b></div><p class="note" id="engNote" style="margin:8px 0 0">Indítsd a hangot fent, majd tartsd nyomva a GÁZ-t.</p></div>
+        <div class="pedalinfo"><button class="btn ntog" id="pedN" aria-pressed="false">Üres (N)</button><div class="note">Fordulat · <b id="pedGear">D</b></div><div class="num" id="pedRpm">800</div><div class="pedalbar"><b id="pedBar"></b></div><p class="note" id="engNote" style="margin:8px 0 0">Indítsd a hangot fent, majd tartsd nyomva a GÁZ-t.</p></div>
       </div>
     </div>
     <div class="pane" id="s2">
@@ -893,14 +893,19 @@ function pedalStep(){
   if(!pedalActive()){clearInterval(PEDAL.timer);PEDAL.timer=null;return;}
   const dt=0.05,P=PEDAL;
   P.thr+=((P.down?1:0)-P.thr)*Math.min(1,dt*(P.down?9:12));
-  const st=PVEH.step(dt,P.thr,P.down?0:3);P.rpm=st.rpm;P.st=st;
-  const load=st.load;
+  const st=PVEH.step(dt,P.n?0:P.thr,P.down&&!P.n?0:3);P.st=st;let load=st.load;
+  if(P.n){// üres: terhelésmentes gázfröccs, a kocsi közben gurul
+    const tg=800+P.thr*3800;let r=P.nr||800;
+    if(r<tg)r+=Math.min(tg-r,(500+2900*P.thr)*dt);else r-=Math.min(r-tg,1500*dt);
+    if(r>4550)r-=300;P.nr=r;P.rpm=r;load=P.down?Math.round(100*P.thr):0;}
+  else P.rpm=st.rpm;
   if(!SMP.on){try{$('engFrame').contentWindow.postMessage({type:'mp',rpm:P.rpm,load,throttle:P.down?1:0},location.origin);}catch(e){}}
   try{if(SND.on&&!ENG.on)SND.update(P.rpm,load,P.thr*1.6);}catch(e){}
-  if(SMP.on)SMP.update(P.rpm,load,smpBoostPedal(P.rpm,load/100));
-  const shown=!SMP.on&&ENG.on&&ENG.rpm?ENG.rpm:P.rpm,top=!SMP.on&&ENG.on?7000:4700;$('pedRpm').textContent=Math.round(shown/10)*10;$('pedGear').textContent=(st.speed<1&&P.thr<0.05?'D':'D'+st.gear)+' · '+Math.round(st.speed)+' km/h';$('pedBar').style.width=Math.min(100,100*shown/top)+'%';
+  if(SMP.on)SMP.update(P.rpm,load,smpBoostPedal(P.rpm,load/100)*(P.n?0.45:1));
+  const shown=!SMP.on&&ENG.on&&ENG.rpm?ENG.rpm:P.rpm,top=!SMP.on&&ENG.on?7000:4700;$('pedRpm').textContent=Math.round(shown/10)*10;$('pedGear').textContent=(P.n?'N':st.speed<1&&P.thr<0.05?'D':'D'+st.gear)+' · '+Math.round(st.speed)+' km/h';$('pedBar').style.width=Math.min(100,100*shown/top)+'%';
 }
 function pedalStart(){if(S.mode==='ble'||PEDAL.timer)return;PEDAL.timer=setInterval(pedalStep,50);}
+(function(){const n=$('pedN');n.onclick=()=>{const P=PEDAL;P.n=!P.n;P.nr=P.rpm;n.classList.toggle('on',P.n);n.setAttribute('aria-pressed',P.n);n.textContent=P.n?'Üres (N) – be':'Üres (N)';pedalStart();};})();
 (function(){const b=$('pedal');
   const on=e=>{e.preventDefault();PEDAL.down=true;b.classList.add('down');pedalStart();try{b.setPointerCapture(e.pointerId)}catch(_){}};
   const off=()=>{PEDAL.down=false;b.classList.remove('down');};
