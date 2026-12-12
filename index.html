@@ -622,7 +622,10 @@ const DEMO = {
     const stop=!this.speedFn&&t>25&&(t%50)>38; // 50 mp-enként 12 mp megállás alapjáraton
     if(this.speedFn)spd=this.speedFn();
     if(stop)return Object.assign(this.last||{},{rpm:820+cyc2*30,speed:0,load:14,map:101,boostAbs:1.01,coolant:Math.min(91,40+t*1.5),oilTemp:Math.min(98,35+t*1.2)});
-    return this.last={rpm:900+cyc*2400+cyc2*200,speed:spd,coolant:Math.min(91,40+t*1.5),load:20+cyc*60,map:101+cyc*95,iat:24+cyc*6,baro:101,
+    const acc=Math.cos(t/4)>0, K=GEAR.prior;let g=K.length-1;
+    while(g>0&&spd*1000/K[g]<(acc?1750:1250))g--;
+    const rpmD=Math.max(850,spd*1000/K[g]*(1+(cyc2-0.5)*0.02));
+    return this.last={rpm:this.speedFn?900+cyc*2400+cyc2*200:rpmD,speed:spd,coolant:Math.min(91,40+t*1.5),load:20+cyc*60,map:101+cyc*95,iat:24+cyc*6,baro:101,
       sootCalc:this.soot+0.6,sootMeas:this.soot,distRegen:this.dist,timeRegen:this.dist*1.3,regenDur:regen?Math.round(40-(this.regenUntil-Date.now())/1000):0,
       regenInt:1,ash:31.4,tBefore:regen?610+cyc*30:230+cyc*120,tAfter:regen?640+cyc*20:210+cyc*110,oilTemp:Math.min(98,35+t*1.2),boostAbs:1.01+cyc*0.95,volt:13.9+cyc2*0.4};
   }
@@ -743,6 +746,18 @@ document.querySelectorAll('.tab').forEach(tab=>{
 });
 
 
+
+// ---------- Fokozat (DSG7) a sebesség és a fordulat arányából ----------
+// km/h 1000 ford/percenként; kiinduló becslés a 2.0 TDI DSG7-re, az app menet közben finomítja.
+const GEAR={prior:[7.6,13.2,21,30.5,40,49,58.5],c:null,n:0,
+  load(){try{const a=JSON.parse(localStorage.getItem('mp_gears')||'null');this.c=Array.isArray(a)&&a.length===7?a:this.prior.slice();}catch(e){this.c=this.prior.slice();}},
+  calc(speed,rpm){if(!this.c)this.load();if(!(speed>=8)||!(rpm>=700))return null;
+    const k=speed/(rpm/1000);let best=-1,bd=1;
+    this.c.forEach((c,i)=>{const d=Math.abs(k-c)/c;if(d<bd){bd=d;best=i;}});
+    if(bd>0.09)return null; // váltás közben / csúszik a kuplung
+    if(bd<0.05&&S.mode==='ble'){this.c[best]+=(k-this.c[best])*0.02;if(++this.n%50===0)try{localStorage.setItem('mp_gears',JSON.stringify(this.c));}catch(e){}}
+    return best+1;}};
+
 // ---------- Letisztult kijelzők ----------
 const COL={cold:'#5CB8FF',ok:'#6FD08C',warm:'#F5C542',hot:'#FF5A4A',boost:'#3FD0E0',soot:'#FF8A3D',neutral:'#E9ECEF',grey:'#9AA0A8'};
 const tempCol=(v,cold,hot)=>v<cold?COL.cold:v<hot?COL.ok:COL.hot;
@@ -778,12 +793,13 @@ function buildArc(id,o){const el=$(id);if(!el)return;
     ${t}
     <text class="av" x="100" y="106" text-anchor="middle" fill="#F2F2F0" font-size="40" font-weight="600" font-family="Archivo,Inter,sans-serif" font-stretch="118%">–</text>
     <text x="100" y="125" text-anchor="middle" fill="#7A808A" font-size="10" font-family="Inter,sans-serif">${o.unit}</text>
+    <text class="ag" x="100" y="58" text-anchor="middle" fill="#F2F2F0" font-size="20" font-weight="600" font-family="Archivo,Inter,sans-serif" font-stretch="118%"></text>
     <text class="as" x="100" y="166" text-anchor="middle" fill="#B9BEC6" font-size="15" font-weight="600" font-family="Archivo,Inter,sans-serif" font-stretch="112%">– km/h</text>
   </svg>`;
-  ARC[id]={o,len,f:el.querySelector('.arcf'),v:el.querySelector('.av'),s:el.querySelector('.as')};}
-function setArc(id,v,sub){const g=ARC[id];if(!g)return;const o=g.o,ok=v!=null&&!isNaN(v);const f=ok?Math.max(0,Math.min(1,(v-o.min)/(o.max-o.min))):0;
+  ARC[id]={o,len,f:el.querySelector('.arcf'),v:el.querySelector('.av'),s:el.querySelector('.as'),g:el.querySelector('.ag')};}
+function setArc(id,v,sub,gear){const g=ARC[id];if(!g)return;const o=g.o,ok=v!=null&&!isNaN(v);const f=ok?Math.max(0,Math.min(1,(v-o.min)/(o.max-o.min))):0;
   g.f.setAttribute('stroke-dasharray',`${(f*g.len).toFixed(1)} 999`);g.f.style.opacity=f>0.005?1:0;g.f.setAttribute('stroke',!ok?COL.neutral:v>=o.red?COL.hot:v>=o.warn?COL.warm:COL.neutral);
-  g.v.textContent=ok?String(Math.round(v/10)*10):'–';g.s.textContent=sub;}
+  g.v.textContent=ok?String(Math.round(v/10)*10):'–';g.s.textContent=sub;if(g.g)g.g.textContent=gear||'';}
 const SPK=[];
 function drawSpark(){const c=$('sparkC');if(!c||!c.offsetParent)return;const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const d=devicePixelRatio||1;if(c.width!==w*d){c.width=w*d;c.height=h*d;}
   const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
@@ -848,7 +864,8 @@ function tick(){
   if(v.boostAbs!=null&&!isNaN(v.boostAbs)){boost=v.boostAbs-(v.baro||101.3)/100;$('sBoost').textContent='';}
   else if(!isNaN(v.map)){boost=(v.map-(v.baro||101.3))/100;$('sBoost').textContent='(OBD)';}
   const soot=!isNaN(v.sootMeas)&&v.sootMeas!=null?v.sootMeas:v.sootCalc;
-  setArc('aRpm',v.rpm,(v.speed==null||isNaN(v.speed)?'–':Math.round(v.speed))+' km/h');
+  v.gear=GEAR.calc(v.speed,v.rpm);
+  setArc('aRpm',v.rpm,(v.speed==null||isNaN(v.speed)?'–':Math.round(v.speed))+' km/h',v.speed>=3?(v.gear?'D'+v.gear:'D'):'');
   setTile('tBoost',boost);setTile('tCool',v.coolant);setTile('tOil',v.oilTemp);setTile('tVolt',v.volt);setTile('tLoad',v.load);setTile('tIat',v.iat);
   setTile('tSoot',soot);setTile('tSoot2',soot);setTile('tExh',v.tBefore);setTile('tExhD',v.tBefore);setTile('tExhO',v.tAfter);
   try{const th=regenThreshold().g;for(const k of ['tSoot','tSoot2']){$(k+'Pct').textContent=soot!=null&&!isNaN(soot)?(soot<th?Math.round(100*soot/th)+'% a küszöbig':'küszöb felett'):'';const m=$(k+'Mark');m.style.display='block';m.style.left=Math.min(100,100*th/24)+'%';}}catch(e){}
