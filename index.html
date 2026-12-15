@@ -3,11 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0A0D12">
+<meta name="theme-color" content="#000000">
 <title>Motorpult – OBD app (v1)</title>
 <meta name="claude:search" content="Sötét, mobilra tervezett autódiagnosztikai webapp ELM327 Bluetooth-adapterhez. Élő műszerfal fordulatszám-mutatóval, DPF-korom figyelő regenerálás-riasztással, hibakód-olvasó magyar leírással, 0–100 mérés és napló. Demó móddal szimulált adatokkal is kipróbálható.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#0A0B0D;--s1:#131519;--s2:#1A1D22;--line:#1F2228;--txt:#F2F2F0;--soft:#9096A0;--dim:#7A808A;--red:#E53A2C;--ok:#8FD3A6;--amber:#E8B04A;--blue:#7DB4EE;
   --green:var(--ok);--orange:var(--red);--edge:var(--line);--panel:var(--s1);
@@ -292,11 +290,89 @@ nav{position:relative!important;flex:0 0 auto}
   /* Napló */
   #l3 #logBox{min-height:80px}
 }
+
+/* ================= Apple-szerű téma (2026-12) ================= */
+:root{--bg:#000;--s1:#1C1C1E;--s2:#2C2C2E;--s3:#3A3A3C;--line:rgba(84,84,88,.55);--txt:#fff;--soft:#98989F;--dim:#8E8E93;
+  --red:#FF453A;--ok:#30D158;--amber:#FF9F0A;--blue:#0A84FF;--teal:#64D2FF;--warm:#FF9F0A;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;
+  --disp:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",system-ui,sans-serif;
+  --num:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1)}
+html,body{font-family:var(--font);letter-spacing:-.01em}
+h1,h2,h3{font-family:var(--disp);font-stretch:normal}
+.num,.tv,.big,.tm,.code,.pedalinfo .num,.perf .big,.duo .num,.tile .v,.row span:last-child,.soundbig .num{font-family:var(--num)!important;font-stretch:normal!important;font-variant-numeric:tabular-nums}
+.tv small,.tv em{font-family:var(--font)!important}
+::selection{background:rgba(255,69,58,.45)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* fejléc: nagy cím a fül nevével + állapot-kapszula */
+.top{padding:calc(10px + env(safe-area-inset-top)) 20px 10px;background:var(--bg)}
+.top h1{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.pill{background:var(--s1);border-radius:999px;padding:6px 12px 6px 10px;font-size:13px;font-weight:500}
+.pill i{width:8px;height:8px}
+/* kártyák: keret nélkül, iOS-es csoportos felületek */
+.card,.tile,.steps li,.prog,.dtc,.assist,.prof{border:0!important}
+.card{border-radius:18px}
+.tile{border-radius:16px;padding:12px 14px 14px}
+.tl,.note,.minor{color:var(--soft)}
+.tv b{font-weight:600;letter-spacing:-.02em}
+.tv small{color:var(--dim)}
+.tb{background:var(--s3);height:4px;border-radius:2px}.tb i{border-radius:2px}
+.bar{background:var(--s3)}
+/* szegmentált kapcsoló (UISegmentedControl) */
+.seg{background:rgba(118,118,128,.24);border-radius:10px;padding:2px;gap:0;margin-bottom:12px}
+.seg button{border-radius:8px;min-height:32px;padding:6px 4px;font-size:13px;font-weight:600;color:var(--txt);opacity:.85;transition:background .2s var(--ease)}
+.seg button.act{background:#636366;opacity:1;box-shadow:0 3px 8px rgba(0,0,0,.18),0 3px 1px rgba(0,0,0,.06)}
+/* gombok: lekerekített téglalap, töltött / szürke / piros árnyalatú */
+.btn{border:0;border-radius:14px;min-height:50px;padding:13px 16px;font-size:16px;font-weight:600;background:var(--s2);color:var(--txt);transition:transform .15s var(--ease),opacity .15s,background .2s}
+.btn:active{transform:scale(.97);opacity:.8;background:var(--s2)}
+.btn.pri{background:#fff;color:#000}
+.btn.warn{background:rgba(255,69,58,.16);color:var(--red)}
+.btn.ghost{background:transparent;color:var(--blue)}
+.btn:disabled{opacity:.35;transform:none}
+.ntog{min-height:34px!important;border-radius:999px;font-size:14px}
+.ntog.on{background:rgba(255,159,10,.18);color:var(--amber);box-shadow:none;border:0}
+select,.smpsel select{appearance:none;-webkit-appearance:none;background:var(--s2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2398989F' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;border:0!important;border-radius:12px!important;padding:12px 36px 12px 14px!important;color:var(--txt);font:600 15px var(--font)!important}
+input[type=range]{accent-color:var(--red)}
+label.chk input{accent-color:var(--ok)}
+/* figyelmeztetések: iOS-es piros árnyalat, lüktetés nélkül */
+.banner{background:rgba(255,69,58,.14);border:0;color:#FFD3CF}
+.banner.show{animation:none}
+.assist.alert{background:rgba(255,69,58,.16);animation:none}
+.strip{background:var(--s1)}
+.steps i{background:var(--s3);border:0;font-family:var(--num)}
+.pedal{border-color:var(--s3);background:repeating-linear-gradient(0deg,var(--s2) 0 10px,var(--s1) 10px 14px)}
+.pedal.down{border-color:var(--red);box-shadow:0 2px 0 #000;background:repeating-linear-gradient(0deg,#3A2422 0 10px,#2A1A19 10px 14px)}
+.pedalbar,.meter{background:var(--s3)}.pedalbar b{background:var(--red)}
+pre{background:var(--s1);color:#C7C7CC}
+.con input{background:var(--s2);border:0}
+#modal{background:rgba(0,0,0,.55)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#modal .card{background:var(--s2);border-radius:16px}
+#toast{background:rgba(44,44,46,.92)!important;border:0!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+/* alsó fülsáv: ikon + felirat, áttetsző anyag */
+nav{background:rgba(22,22,24,.82);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-top:.5px solid var(--line);padding:5px 2px calc(4px + env(safe-area-inset-bottom))}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0 2px;font-size:11px;font-weight:500;letter-spacing:-.01em;color:#8E8E93}
+nav button i{display:block;width:26px;height:26px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+nav button.act{color:var(--red)}
+nav button.act::after{display:none}
+nav button:active i{transform:scale(.9)}
+nav button i{transition:transform .15s var(--ease)}
+@media (orientation:landscape) and (max-height:560px){
+  nav{border-right:.5px solid var(--line);width:78px}
+  nav button{padding:8px 2px}
+  .top h1{font-size:20px}
+}
+
+nav button[data-tab="dash"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4.2%2017.5a9%209%200%201%201%2015.6%200'/%3E%3Cpath%20d='M12%2013.2l4.2-4.4'/%3E%3Ccircle%20cx='12'%20cy='13.5'%20r='1.6'%20fill='black'/%3E%3Cpath%20d='M12%205.2v1.4M6.2%207.6l1%201M17.8%207.6l-1%201M3.8%2013.5h1.4M18.8%2013.5h1.4'/%3E%3C/svg%3E")}
+nav button[data-tab="dpf"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='3'%20y='6.5'%20width='18'%20height='11'%20rx='3.5'/%3E%3Ccircle%20cx='8'%20cy='10.2'%20r='.9'%20fill='black'/%3E%3Ccircle%20cx='12'%20cy='13.6'%20r='.9'%20fill='black'/%3E%3Ccircle%20cx='16'%20cy='10.2'%20r='.9'%20fill='black'/%3E%3Ccircle%20cx='8.6'%20cy='14.2'%20r='.6'%20fill='black'/%3E%3Ccircle%20cx='15.4'%20cy='14'%20r='.6'%20fill='black'/%3E%3C/svg%3E")}
+nav button[data-tab="dtc"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5%209h2l1.5-2.2h5L15%209h1.8v2H19V9.5h1.5v6H19V14h-2.2l-1.6%202.6H9.5L7.8%2015H5z'/%3E%3Cpath%20d='M3%2010.5v4M5%2012.5H3M10.5%204.8h4M12.5%204.8v2'/%3E%3C/svg%3E")}
+nav button[data-tab="perf"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='13.5'%20r='7.5'/%3E%3Cpath%20d='M12%2013.5V9.5M10%203.5h4M18.4%207.2l1.3-1.3'/%3E%3C/svg%3E")}
+nav button[data-tab="snd"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3.5%2012h1.5M7%208.5v7M10.5%205.5v13M14%209v6M17.5%207v10M21%2011v2'/%3E%3C/svg%3E")}
+nav button[data-tab="log"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M9%206.5h11M9%2012h11M9%2017.5h11'/%3E%3Ccircle%20cx='4.6'%20cy='6.5'%20r='1.1'%20fill='black'/%3E%3Ccircle%20cx='4.6'%20cy='12'%20r='1.1'%20fill='black'/%3E%3Ccircle%20cx='4.6'%20cy='17.5'%20r='1.1'%20fill='black'/%3E%3C/svg%3E")}
 </style>
 </head>
 <body>
 <div class="top">
-  <h1>Motor<span>pult</span></h1>
+  <h1 id="topTitle">Műszerfal</h1>
   <span class="pill" id="status"><i></i><span id="statusTxt">Nincs kapcsolat</span></span>
 </div>
 
@@ -505,12 +581,12 @@ nav{position:relative!important;flex:0 0 auto}
 <div id="modal" hidden style="position:fixed;inset:0;z-index:20;background:#000A;display:flex;align-items:center;justify-content:center;padding:20px"><div class="card" style="max-width:420px;width:100%"><p id="modalTxt" style="margin:0 0 16px;line-height:1.5"></p><div class="connect" style="margin:0"><button class="btn" id="modalNo">Mégse</button><button class="btn warn" id="modalYes">Igen</button></div></div></div>
 <div id="toast" hidden style="position:fixed;left:16px;right:16px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:19;background:#1A212C;border:1px solid var(--edge);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.45"></div>
 <nav>
-  <button class="act" data-tab="dash"><i></i>Műszerfal</button>
-  <button data-tab="dpf"><i></i>DPF</button>
-  <button data-tab="dtc"><i></i>Kódok</button>
-  <button data-tab="perf"><i></i>0–100</button>
-  <button data-tab="snd"><i></i>Hang</button>
-  <button data-tab="log"><i></i>Napló</button>
+  <button class="act" data-tab="dash"><i aria-hidden="true"></i>Műszerfal</button>
+  <button data-tab="dpf"><i aria-hidden="true"></i>DPF</button>
+  <button data-tab="dtc"><i aria-hidden="true"></i>Kódok</button>
+  <button data-tab="perf"><i aria-hidden="true"></i>0–100</button>
+  <button data-tab="snd"><i aria-hidden="true"></i>Hang</button>
+  <button data-tab="log"><i aria-hidden="true"></i>Napló</button>
 </nav>
 
 <script>
@@ -1427,7 +1503,7 @@ $('btnDl').onclick=()=>{
   a.download='motorpult-naplo-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();
 };
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{setTimeout(()=>{if(b.dataset.tab==='snd')pedalStart();},0);
-  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('act',x===b));
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('act',x===b));$('topTitle').textContent=b.textContent.trim();
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('act',t.id==='tab-'+b.dataset.tab));
   window.scrollTo(0,0);
 });
