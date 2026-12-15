@@ -513,6 +513,9 @@ nav button[data-tab="hist"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http:
   <section class="page scr" id="pg-engine" data-title="Motor">
     <div class="pane act" id="d2">
       <div class="tiles t2">
+        <div class="tile" id="tCoolM"><span class="tl">Hűtővíz</span><span class="tv"><b>–</b><small>°C</small></span><span class="tb"><i></i></span></div>
+        <div class="tile" id="tOilM"><span class="tl">Olaj</span><span class="tv"><b>–</b><small>°C</small></span><span class="tb"><i></i></span></div>
+        <div class="tile wide" id="tBoostM"><span class="tl">Töltőnyomás (turbó)</span><span class="tv"><b>–</b><small>bar</small></span><span class="tb"><i></i></span></div>
         <div class="tile" id="tVolt"><span class="tl">Akku</span><span class="tv"><b>–</b><small>V</small></span><span class="tb"><i></i></span></div>
         <div class="tile" id="tLoad"><span class="tl">Terhelés</span><span class="tv"><b>–</b><small>%</small></span><span class="tb"><i></i></span></div>
         <div class="tile" id="tIat"><span class="tl">Szívólevegő</span><span class="tv"><b>–</b><small>°C</small></span><span class="tb"><i></i></span></div>
@@ -1190,7 +1193,36 @@ $('status').onclick=()=>openSheet();$('sheetClose').onclick=closeSheet;$('sheetB
 $('heroConnect').onclick=()=>{openSheet();doConnect(false);};
 $('heroDemo').onclick=()=>$('btnDemo').click();
 function navStatus(cls){if(cls==='on'||cls==='demo')setTimeout(closeSheet,cls==='on'?700:150);try{navRefresh();}catch(e){}}
-function navRefresh(){}
+// Autó főoldal: állapotkártya és élő menülista
+function lv(id,t,c){const e=$(id);if(!e)return;e.textContent=t;e.className='lv'+(c?' '+c:'');}
+function carIssues(){const v=S.v||{},I=[];const has=x=>x!=null&&!isNaN(x);
+  const soot=has(v.sootMeas)?v.sootMeas:v.sootCalc,th=(()=>{try{return regenThreshold().g;}catch(e){return SOOT_MAX*0.92;}})();
+  const regen=v.tBefore>450;
+  const useOil=has(v.oilTemp),T=useOil?v.oilTemp:v.coolant,warmAt=useOil?80:75,coldAt=useOil?60:55,lim=has(T)?(T<coldAt?2500:T<warmAt?3000:null):null;
+  if(lim&&v.rpm>lim)I.push({lv:'bad',t:'Túl magas fordulat hideg motorral',s:`Vegyél vissza ${lim} alá.`});
+  if(regen)I.push({lv:'warn',t:'Regenerál a DPF',s:'Ne állítsd le a motort, vezess tovább.'});
+  const n=S.dtc?S.dtc.length:0;if(n)I.push({lv:'bad',t:n===1?'1 hibakód':`${n} hibakód`,s:'Nézd meg a Hibakódok menüben.'});
+  if(!regen&&has(soot)&&soot>=th*0.9)I.push({lv:'warn',t:'Magas koromszint',s:`${Math.round(100*soot/th)}% – hamarosan regenerál, tegyél egy hosszabb utat.`});
+  if(has(v.volt)&&v.volt<12.2)I.push({lv:'warn',t:'Alacsony akkufeszültség',s:`${fmt(v.volt,1)} V`});
+  if(lim&&!(v.rpm>lim))I.push({lv:'warn',t:'Hideg motor',s:`${useOil?'olaj':'hűtővíz'} ${Math.round(T)} °C · maradj ${lim} alatt.`});
+  return {I,soot,th,regen,T,n};}
+function navRefresh(){
+  const live=S.mode==='ble'||S.mode==='demo',busy=$('status').classList.contains('busy'),v=S.v||{},h=$('carHero');
+  $('heroBtns').hidden=live||busy;
+  if(!live){h.className='hero';$('heroT').textContent=busy?'Csatlakozás…':'Nincs kapcsolat';$('heroS').textContent=busy?'Kövesd a lépéseket a csatlakozás lapon.':'Csatlakozz az adapterhez, vagy próbáld ki a demót.';
+    ['lvDpf','lvEng','lvBoost'].forEach(x=>lv(x,'–'));}
+  else{const r=carIssues(),top=r.I[0];
+    if(top){h.className='hero '+top.lv;$('heroT').textContent=top.t;$('heroS').textContent=top.s+(r.I.length>1?' Továbbá: '+r.I.slice(1).map(x=>x.t.toLowerCase()).join(', ')+'.':'');}
+    else{h.className='hero ok';$('heroT').textContent='Minden rendben';const has=x=>x!=null&&!isNaN(x);
+      $('heroS').textContent=[has(r.T)?'bemelegedett motor':null,has(r.soot)?`DPF ${Math.round(100*r.soot/r.th)}%`:null,S.dtc?'nincs hibakód':'kódok még nincsenek kiolvasva'].filter(Boolean).join(' · ');}
+    const has=x=>x!=null&&!isNaN(x);
+    if(r.regen)lv('lvDpf','regenerál','warn');else if(has(r.soot)){const pc=Math.round(100*r.soot/r.th);lv('lvDpf',pc+'%',pc>=100?'bad':pc>=80?'warn':'');}else lv('lvDpf','–');
+    const c=v.coolant,o=v.oilTemp;lv('lvEng',[has(c)?Math.round(c)+'°':null,has(o)?Math.round(o)+'°':null].filter(Boolean).join(' · ')||'–',has(r.T)&&r.T<60?'cold':'');
+    const b=boostNow(v);lv('lvBoost',has(b)?fmt(Math.max(0,b),2)+' bar':'–');}
+  lv('lvDtc',S.dtc==null?'nincs olvasva':S.dtc.length?S.dtc.length+' db':'nincs',S.dtc==null?'':S.dtc.length?'bad':'ok');
+  try{const n=regenLogAll().length;lv('lvRegen',n?n+' db':'nincs');}catch(e){}
+  try{const a=perfLoad();lv('lvPerf',a.length?a.length+' mérés':'nincs');}catch(e){}
+}
 
 
 
@@ -1221,6 +1253,7 @@ const TILES={
   tSoot:{min:0,max:24,dec:1,col:v=>v<20?COL.soot:COL.hot},
   tSoot2:{min:0,max:24,dec:1,col:v=>v<20?COL.soot:COL.hot},
 };
+TILES.tBoostM=TILES.tBoost;TILES.tCoolM=TILES.tCool;TILES.tOilM=TILES.tOil;
 function setTile(id,v){const el=$(id),o=TILES[id];if(!el)return;const ok=v!=null&&!isNaN(v);
   el.querySelector('.tv b').textContent=ok?fmt(v,o.dec||0):'–';
   const c=ok?o.col(v):'var(--dim)';el.style.setProperty('--c',c);
@@ -1333,7 +1366,7 @@ function tick(){
   v.gear=GEAR.calc(v.speed,v.rpm);
   setArc('aRpm',v.rpm,(v.speed==null||isNaN(v.speed)?'–':Math.round(v.speed))+' km/h',v.speed>=3?(v.gear?'D'+v.gear:'D'):'');
   if(!ped&&SMP.on)SMP.update(v.rpm,v.load,boost);
-  setTile('tBoost',boost);setTile('tCool',v.coolant);setTile('tOil',v.oilTemp);setTile('tVolt',v.volt);setTile('tLoad',v.load);setTile('tIat',v.iat);
+  setTile('tBoost',boost);setTile('tCool',v.coolant);setTile('tOil',v.oilTemp);setTile('tBoostM',boost);setTile('tCoolM',v.coolant);setTile('tOilM',v.oilTemp);setTile('tVolt',v.volt);setTile('tLoad',v.load);setTile('tIat',v.iat);
   setTile('tSoot',soot);setTile('tSoot2',soot);setTile('tExh',v.tBefore);setTile('tExhD',v.tBefore);setTile('tExhO',v.tAfter);
   try{const th=regenThreshold().g;for(const k of ['tSoot','tSoot2']){$(k+'Pct').textContent=soot!=null&&!isNaN(soot)?(soot<th?Math.round(100*soot/th)+'% a küszöbig':'küszöb felett'):'';const m=$(k+'Mark');m.style.display='block';m.style.left=Math.min(100,100*th/24)+'%';}}catch(e){}
   SPK.push({t:Date.now(),rpm:v.rpm,boost});while(SPK.length&&Date.now()-SPK[0].t>61000)SPK.shift();drawSpark();
@@ -1356,6 +1389,7 @@ function tick(){
   if(regen)parts.push('REGENERÁL');else if(DPF.fcShort)parts.push(DPF.fcShort.replace('regen kb.','regen ~'));
   strip.textContent=parts.join(' · ');strip.classList.toggle('bad',!!n||regen);
   try{nowLine(v,soot,regen);}catch(e){console.error(e);}
+  try{navRefresh();}catch(e){console.error(e);}
   renderMapValues();
 }
 function drawLine(id,data,min,max,col){
