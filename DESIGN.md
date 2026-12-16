@@ -89,3 +89,9 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - Beállítások teteje: nagy autókártya (a saját Octavia-vonalrajz, „Škoda Octavia · 2.0 TDI · DSG7 · 2025”, kapcsolat-állapot pöttyel), koppintásra a Kapcsolat oldalra visz. Fekvőben bal oldalt, a lista jobbra.
 - Kapcsolat: nagy állapotkártya (Bluetooth-ikon körben, állapot, „Vgate iCar Pro · Bluetooth LE”), mögötte fény: zöld = csatlakozva, narancs = demó/csatlakozás folyamatban, nincs = nincs kapcsolat.
 - Az állapot a meglévő setStatus() hívásokból frissül (burkoló függvény, a Bluetooth-kód érintetlen).
+
+## 2026-12-16 n: Eszközök, Gyorsulásmérés, Motorhang (4/4)
+- Eszközök: összegző számok doboz nélkül, nagyobb számmal (mint az Előzményeken).
+- Gyorsulásmérés: nagyobb idő (64 px; 760 px alatti magasságon 52), nagyobb sebesség, 18 px sarkú eredménycellák 21 px-es számmal.
+- Motorhang: a kiválasztott hang kék keret + kék felirat (nem teli kék háttér), 16 px sarok.
+- Teszt: a túllógás-ellenőrzés mostantól a lebegő fülsáv tetejéig méri a helyet (álló nézetben).
