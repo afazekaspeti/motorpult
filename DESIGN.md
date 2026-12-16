@@ -159,3 +159,9 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - Események ms pontossággal: kapcsolat változása (a kapcsolat megszakadása is), JS-/Promise-hibák, DSG-váltás felismerése, minden durranás (rpm, terhelés), G-irány megtanulása, regenerálás kezdete/vége, hang be/ki, hangprofil.
 - Export: „Mentés” (iPhone-on megosztás fájlként, ha a böngésző engedi; különben letöltés), „Másolás” (vágólapra, beilleszthető a chatbe), „Törlés” (megerősítéssel). A JSON-ban a hangbeállítások, a Vezetés-mezők, a talált mérőértékek, a hibakódok és a konzolnapló vége is benne van.
 - Beállítások oldal elrendezése: álló nézetben 700 px alatti magasságon az autókártya rajz nélkül, a sorok 44 px; fekvőben (≤420 px magas) 3 oszlop (autókártya | 4 sor | 2 sor). A régi túllógás (figyelmeztető sávval 390×600 és 844×330) is megszűnt.
+
+## 2026-12-16 w: Vezetés – autókép nélkül, teli háttér, nagyobb órák, hanggombok a fülsáv mellett
+- A háttérben lévő autórajz (#drvOl) rejtve. Semmi sem áttetsző: a csempék teli --s1 háttérrel; a figyelmeztető sáv teli --s1 + bal oldali fényfolt (narancs/piros/világoskék). A regenerálás-kártya fénye marad (jelzés).
+- A „Motorhang” sáv (.dchart) teljesen rejtve. A két gomb (#sndProf, #sndQuick) JS-sel áthelyezve: álló nézetben a lebegő fülsáv két oldalán (bal: profil, jobb: némítás), 50 px-es kerek gombok, csak a Vezetés nézetben látszanak; fekvőben a fejlécben az állapotkapszula előtt.
+- Nagyobb órák: a Vezetés-csempék óráinak viewBox-a 120×84 helyett „12 0 96 80” (az üres oldalmargó levágva), így ugyanakkora csempében kb. 25–30%-kal nagyobb az ív és a szám. A csempe belső margója 8 px.
+- Megjegyzés: magas álló képernyőn az órákat a csempe szélessége korlátozza, a csempe alja-teteje üresebb.

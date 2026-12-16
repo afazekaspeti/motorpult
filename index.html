@@ -1209,6 +1209,33 @@ html #tab-dash #rBig .rbs{-webkit-line-clamp:1;white-space:nowrap;text-overflow:
 @media (orientation:landscape) and (max-height:420px){html #tab-log.act{grid-template-columns:1fr 1fr 1fr!important;grid-auto-rows:min-content}html #tab-log .setcar{grid-column:1;grid-row:1/3}
   html #tab-log .group:nth-of-type(1){grid-column:2;grid-row:1}html #tab-log .group:nth-of-type(2){grid-column:2;grid-row:2}html #tab-log .group:nth-of-type(3){grid-column:3;grid-row:1}}
 @media (orientation:landscape) and (max-height:420px){html #tab-log .group:nth-of-type(3) .li .lt{font-size:15px}html #tab-log #lvTrip{display:none}html #pg-trip #trRec{display:none}html #pg-trip .tripst b{font-size:22px}html #pg-trip .tripc{gap:6px;padding-top:10px;padding-bottom:10px}}
+/* 2026-12-16 w: Vezetés – autókép nélkül, teli háttér, nagyobb órák; hanggombok a fülsáv két oldalán */
+html #tab-dash #drvOl{display:none!important}
+html #tab-dash .dt{background:var(--s1)!important}
+html #tab-dash .dn{background:var(--s1)}
+html #tab-dash .dn.warn{background:radial-gradient(130% 180% at 0% 50%,rgba(255,159,10,.32),rgba(255,159,10,0) 62%),var(--s1)}
+html #tab-dash .dn.bad{background:radial-gradient(130% 180% at 0% 50%,rgba(255,69,58,.36),rgba(255,69,58,0) 62%),var(--s1)}
+html #tab-dash .dn.cold{background:radial-gradient(130% 180% at 0% 50%,rgba(100,210,255,.26),rgba(100,210,255,0) 62%),var(--s1)}
+html[data-theme=day] #tab-dash .dn.warn{background:radial-gradient(130% 180% at 0% 50%,rgba(179,92,0,.18),rgba(179,92,0,0) 62%),var(--s1)}
+html[data-theme=day] #tab-dash .dn.bad{background:radial-gradient(130% 180% at 0% 50%,rgba(215,0,21,.16),rgba(215,0,21,0) 62%),var(--s1)}
+html[data-theme=day] #tab-dash .dn.cold{background:radial-gradient(130% 180% at 0% 50%,rgba(0,113,164,.16),rgba(0,113,164,0) 62%),var(--s1)}
+html #tab-dash .dchart{display:none!important}
+html #tab-dash .dt{padding:8px 8px 8px}
+html #tab-dash .dt .dl{font-size:14px}
+.drvfab{display:none}
+body[data-page=tab-dash] .drvfab{display:block}
+.drvfab .sndp,.drvfab .sndq{position:fixed;z-index:10;bottom:calc(13px + env(safe-area-inset-bottom));width:50px;height:50px;min-width:0;margin:0;padding:0;border-radius:999px;background:var(--s1);color:var(--txt);font:600 12px var(--font);letter-spacing:-.01em;display:flex;align-items:center;justify-content:center}
+.drvfab .sndp{left:max(4px,calc(25% - 95px))}
+.drvfab .sndq{right:max(4px,calc(25% - 95px));color:var(--soft)}
+.drvfab .sndq.on{background:var(--tint);color:#fff}
+.drvfab .sndq i{width:22px;height:22px}
+.drvfab .sndp::after,.drvfab .sndq::after{inset:-4px}
+html[data-theme=day] .drvfab .sndp,html[data-theme=day] .drvfab .sndq:not(.on){box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.top .sndp,.top .sndq{display:none}
+body[data-page=tab-dash] .top .sndp,body[data-page=tab-dash] .top .sndq{display:flex;align-items:center;justify-content:center;height:40px;margin:0 0 0 8px;border-radius:999px;background:var(--s1);color:var(--txt);font:600 14px var(--font);padding:0 14px;min-width:0;position:relative}
+body[data-page=tab-dash] .top .sndq{width:44px;padding:0;color:var(--soft)}body[data-page=tab-dash] .top .sndq.on{background:var(--tint);color:#fff}
+.top .sndp+.sndq{margin-left:6px}
+.top .sndp::after,.top .sndq::after{content:'';position:absolute;inset:-3px}
 </style>
 </head>
 <body>
@@ -2981,6 +3008,16 @@ const TL=(function(){const KEY='mp_trip',KEEP=90*60*1000,T={force:false,cur:null
   $('trDel').onclick=()=>{if(!T.ss.length)return;if(!confirm('Biztosan törlöd az összes rögzített utat? Nem vonható vissza.'))return;T.ss=[];T.cur=null;try{localStorage.removeItem(KEY);}catch(e){}ui();};
   window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
   T.save=save;T.pack=pack;T.ui=ui;return T;})();
+
+/* 2026-12-16 w: Vezetés – a hangprofil- és némítógomb álló nézetben a fülsáv két oldalán, fekvőben a fejlécben */
+(function(){const fab=document.createElement('div');fab.className='drvfab';document.body.appendChild(fab);
+  const bp=$('sndProf'),bq=$('sndQuick'),top=document.querySelector('.top'),st=$('status');
+  const mq=matchMedia('(orientation:landscape)');
+  const place=()=>{if(mq.matches){top.insertBefore(bp,st);top.insertBefore(bq,st);}else{fab.appendChild(bp);fab.appendChild(bq);}};
+  place();(mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place));
+  bq.setAttribute('aria-label','Motorhang be/ki');})();
+/* nagyobb órák a Vezetés nézetben: az óra rajzának üres oldalmargója levágva */
+document.querySelectorAll('#tab-dash .dt .gz').forEach(g=>g.setAttribute('viewBox','12 0 96 80'));
 </script>
 </body>
 </html>
