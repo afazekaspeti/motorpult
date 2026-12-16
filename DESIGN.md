@@ -76,3 +76,8 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - Vezetési napok: új tároló mp_days (demóban mp_days_demo), a nap akkor kerül bele, ha élő adatnál a sebesség > 3 km/h (csak naptári dátum, legfeljebb 120 nap). Regenerálás-napok a meglévő regenerálás-naplóból. Demóban a vezetési napok szimuláltak.
 - Regenerálások kártya: oszlopdiagram helyett szürke területgrafikon (km két regenerálás között, halvány pont = megszakadt). Az összegző számok doboz nélkül, nagyobb számmal.
 - Rövidebb üres-állapot szövegek; 760 px alatti magasságon kompaktabb kártyák.
+
+## 2026-12-16 k: minden oldal (1/4)
+- Figyelmeztető sáv: --s1 alap, bal oldali lágy fényfolt (piros = veszély, narancs = figyelmeztetés, zöld = rendben), 20 px sarok; nappal .3, éjjel .26 erősség.
+- Hibakódok: a lista/üres állapot kitöltő kártyában (24 px); fekvőben a gombok fix magasak.
+- Régi hang: a hangkártyák kitöltik a helyet. Regenerálások: a lista kártyája kitölti a maradékot, nem lóg ki 844×330-ban.

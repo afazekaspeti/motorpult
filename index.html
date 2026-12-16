@@ -1019,6 +1019,19 @@ html[data-theme=day] #tab-dash .rbig{--glo:.32}html[data-theme=day] #tab-dash .r
   #pg-hist .bigc .note{display:none}
   #pg-hist .cempty{font-size:13px;padding:0 6px}
 }
+/* ---- 2026-12-16 k: fénylő figyelmeztető sáv, kitöltött Hibakódok és Régi hang ---- */
+.alertbar,.alertbar.warn,.alertbar.ok,html[data-theme=day] .alertbar,html[data-theme=day] .alertbar.warn{position:relative;overflow:hidden;isolation:isolate;background:var(--s1);border-radius:20px}
+.alertbar{--glow:var(--red)}html[data-theme] .alertbar.warn{--glow:var(--amber)}html[data-theme] .alertbar.ok{--glow:var(--ok)}
+.alertbar::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(90% 180% at 0% 50%,var(--glow) 0%,transparent 70%);opacity:var(--glo,.5)}
+.alertbar.warn{--glow:var(--amber)}.alertbar.ok{--glow:var(--ok)}
+.alertbar span,.alertbar.warn span,.alertbar.ok span{color:var(--soft)}
+html[data-theme=day] .alertbar{--glo:.3}html[data-theme=night] .alertbar{--glo:.26}
+#tab-dtc #dtcList{flex:1 1 0;min-height:0;background:var(--s1);border-radius:24px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+#tab-dtc #dtcList:has(.dtc){justify-content:flex-start;background:transparent}
+#s2 .profiles{grid-auto-rows:minmax(0,1fr);align-content:stretch;margin:0;min-height:0}
+#s2 .prof{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;border-radius:24px;padding:16px}
+#pg-regen .regl{display:flex;flex-direction:column;min-height:0;overflow:hidden;flex:1 1 0}#regenLog{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+@media (orientation:landscape) and (max-height:560px){#tab-dtc .connect .btn{flex:0 0 auto;min-height:52px}}
 </style>
 </head>
 <body>
