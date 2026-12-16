@@ -1236,6 +1236,42 @@ body[data-page=tab-dash] .top .sndp,body[data-page=tab-dash] .top .sndq{display:
 body[data-page=tab-dash] .top .sndq{width:44px;padding:0;color:var(--soft)}body[data-page=tab-dash] .top .sndq.on{background:var(--tint);color:#fff}
 .top .sndp+.sndq{margin-left:6px}
 .top .sndp::after,.top .sndq::after{content:'';position:absolute;inset:-3px}
+/* 2026-12-16 x: Motorhang oldal átszervezve – lejátszó kártya, profil, lista */
+#tab-snd.act{display:flex;flex-direction:column;gap:10px}
+.spplay{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px;border-radius:24px;padding:16px 18px}
+.sphead{display:flex;flex-direction:column;gap:2px}.sphead small{font-size:13px;color:var(--soft);font-weight:600}.sphead b{font:700 26px/1.15 var(--font);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sprpm{display:flex;align-items:baseline;gap:8px}.sprpm b{font:800 60px/1 var(--num,var(--font));font-variant-numeric:tabular-nums;letter-spacing:-.03em}.sprpm small{font-size:16px;color:var(--soft);font-weight:600}
+.spbar{height:6px;border-radius:3px;background:var(--s3);overflow:hidden}.spbar i{display:block;height:100%;width:0;background:var(--teal);border-radius:3px;transition:width .1s linear}
+.spctl{display:flex;gap:10px}.spctl .btn{flex:1 1 0;min-height:50px;margin:0}.spctl #btnSmp{flex:1.6 1 0}
+.spvol{display:flex;align-items:center;gap:12px;min-height:44px}.spvol input{flex:1;width:auto;margin:0}
+.spvi{width:22px;height:22px;flex:0 0 auto;background:var(--soft);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4z'/%3E%3Cpath d='M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4z'/%3E%3Cpath d='M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E") center/contain no-repeat}
+#spProfSlot .smpprof{margin:0}#spProfSlot .pfb{height:44px}
+.splist{margin:0;flex:0 0 auto}.splist .li{min-height:48px}
+#pg-sndpick.act{display:flex;flex-direction:column;gap:10px}.spgridslot{flex:1 1 0;min-height:0;display:flex}
+#pg-sndpick #sndGrid{flex:1 1 0;display:grid;grid-template-columns:repeat(3,1fr)!important;grid-auto-rows:minmax(0,1fr)!important;gap:8px}
+#pg-sndpick #sndGrid .sc{height:auto!important;min-height:0!important;border-radius:18px;font:600 15px/1.2 var(--font);padding:6px 8px;background:var(--s1);color:var(--txt);box-shadow:none}
+#pg-sndpick #sndGrid .sc.act{background:var(--s1);color:var(--tint);box-shadow:inset 0 0 0 2px var(--tint)}
+.splic{flex:0 0 auto;border-radius:20px;background:var(--s1);min-height:48px}
+#pg-sndvol.act,#pg-sndturbo.act,#pg-sndlic.act{display:flex;flex-direction:column;gap:10px}
+.spset{display:flex;flex-direction:column;gap:14px;padding:16px 18px;border-radius:24px}
+.spset .smpset{display:flex;flex-direction:column;gap:18px}.spset label.note{display:flex;flex-direction:column;gap:8px;font-size:16px;color:var(--txt);margin:0}.spset label.note b{color:var(--soft);font-weight:600}
+.spset input[type=range]{width:100%;margin:0}
+#spTurboSlot{margin:0}#spTurboSlot .li{min-height:50px}
+#spLicSlot p{margin:0;font-size:15px;line-height:1.5}
+@media (orientation:portrait) and (max-height:700px){.sprpm b{font-size:46px}.sphead b{font-size:22px}.spplay{padding:12px 16px;gap:6px}.spctl .btn{min-height:46px}.splist .li{min-height:44px}#spProfSlot .pfb{height:40px}.spset{gap:8px;padding:12px 16px}.spset .smpset{gap:12px}}
+@media (orientation:landscape){#tab-snd.act{display:grid!important;grid-template-columns:1.15fr 1fr;grid-template-rows:auto minmax(0,1fr);gap:10px 12px}
+  #tab-snd .spplay{grid-column:1;grid-row:1/3}#spProfSlot{grid-column:2;grid-row:1}#tab-snd .splist{grid-column:2;grid-row:2;align-self:start}
+  #pg-sndpick #sndGrid{grid-template-columns:repeat(5,1fr)!important}
+  #pg-sndvol .smpset{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}}
+@media (orientation:landscape) and (max-height:420px){.sprpm b{font-size:40px}.sphead b{font-size:20px}.spplay{padding:10px 14px;gap:4px}.spctl .btn{min-height:44px}.splist .li{min-height:44px}#spProfSlot .pfb{height:40px}.spvol{min-height:36px}
+  #pg-sndpick #sndGrid .sc{font-size:13px}.spset{padding:10px 14px;gap:6px}#pg-sndvol .smpset{gap:6px 18px}.spset label.note{gap:2px;font-size:14px}#spTurboSlot .li{min-height:44px}}
+.spset label.note{display:grid!important;grid-template-columns:1fr auto;align-items:baseline;text-align:left;column-gap:10px;row-gap:8px}.spset label.note input{grid-column:1/-1}
+.spplay{overflow:hidden}
+@media (orientation:portrait) and (max-height:700px){.sphead small{display:none}.sprpm b{font-size:40px}.spbar{height:4px}.spvol{min-height:34px}.splist .li{min-height:44px;padding-top:0;padding-bottom:0}#tab-snd.act{gap:8px}.spset label.note{row-gap:4px;font-size:15px}}
+@media (orientation:landscape){#spTurboSlot{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}#spTurboSlot .li{border-bottom:0}}
+@media (orientation:portrait) and (min-height:760px){.sprpm b{font-size:84px}.sphead b{font-size:30px}}
+#pg-sndvol .spset{flex:1 1 0;min-height:0}#pg-sndvol .smpset{flex:1 1 0;justify-content:space-evenly}
+#pg-sndturbo #spTvSlot{flex:1 1 0;min-height:0;justify-content:center}#pg-sndlic .spset{flex:1 1 0;min-height:0;overflow:hidden}
 </style>
 </head>
 <body>
@@ -1346,7 +1382,7 @@ body[data-page=tab-dash] .top .sndq{width:44px;padding:0;color:var(--soft)}body[
     <div class="bigc"><button class="bh" data-go="tab-snd"><i class="ico" data-i="snd" style="--ib:#BF5AF2"></i><b>Motorhang</b><i class="chev"></i></button>
       <span class="note" id="tsName">–</span>
       <button class="btn pri bigbtn" id="tsPlay">Hang indítása és gázpedál</button>
-      <span class="connect pair"><button class="btn" data-go="pg-sndold">Régi hang</button><button class="btn" data-go="pg-sndrec">Új felvétel</button></span></div>
+      <span class="connect pair" hidden><button class="btn" data-go="pg-sndold">Régi hang</button><button class="btn" data-go="pg-sndrec">Új felvétel</button></span></div>
   </section>
   <section class="page" id="tab-perf" data-title="Gyorsulásmérés">
     <div class="pane act" id="f1">
@@ -1359,7 +1395,18 @@ body[data-page=tab-dash] .top .sndq{width:44px;padding:0;color:var(--soft)}body[
       <div class="connect"><button class="btn pri" id="btnArm">Mérés élesítése</button><button class="btn" id="btnDisarm">Mégse</button></div>
     </div>
   </section>
-  <section class="page scr" id="tab-snd" data-title="Motorhang">
+  <section class="page" id="tab-snd" data-title="Motorhang">
+    <div class="card spplay" id="spPlay"><div class="sphead"><small>Most szól</small><b id="spName">Turbódízel</b></div>
+      <div class="sprpm"><b id="spRpm">–</b><small>ford./perc</small></div><div class="spbar"><i id="spBar"></i></div>
+      <div class="spctl" id="spCtl"><button class="btn" data-go="pg-pedal" id="spPedal">Gázpedál</button></div>
+      <div class="spvol" id="spVol"><i class="spvi" aria-hidden="true"></i></div></div>
+    <div id="spProfSlot"></div>
+    <div class="group splist">
+      <button class="li" data-go="pg-sndpick"><i class="ico" data-i="snd" style="--ib:#BF5AF2"></i><span class="lt">Hang kiválasztása</span><span class="lv" id="spPickLv"></span><i class="chev"></i></button>
+      <button class="li" data-go="pg-sndvol"><i class="ico" data-i="sun" style="--ib:#0A84FF"></i><span class="lt">Hangerő és pörgés</span><i class="chev"></i></button>
+      <button class="li" data-go="pg-sndturbo"><i class="ico" data-i="turbo" style="--ib:#FF9F0A"></i><span class="lt">Turbó és pattogás</span><i class="chev"></i></button>
+    </div>
+    <div hidden id="sndHold">
     <div class="pane act" id="s1">
       <div class="card smpcard">
         <label class="note smpsel hid">Motorhang<select id="sndPick">
@@ -1376,8 +1423,7 @@ body[data-page=tab-dash] .top .sndq{width:44px;padding:0;color:var(--soft)}body[
           <option value="cayenne">Porsche Cayenne Turbo 4.0 V8 biturbó – gáz és gázelvétel hurkok</option>
           <option value="supra">Toyota Supra GR 3.0 (BMW B58) soros hatos turbó – gáz, gázelvétel, saját pattogás</option>
           <option value="mapo1">Mapo – motor 1 (felvétel)</option>
-          <option value="mapo2">Mapo – motor 2 (felvétel)</option>
-          <option value="sim">Szimuláció (régi)</option></select></label>
+          <option value="mapo2">Mapo – motor 2 (felvétel)</option></select></label>
         <div class="smpprof" id="smpProf" role="group" aria-label="Hangprofil"><button class="pfb" data-p="quiet">Csendes</button><button class="pfb" data-p="sport">Sport</button><button class="pfb" data-p="race">Race</button><span class="pfc" id="smpProfC">Egyéni</span></div>
         <div class="smprow"><button class="btn pri" id="btnSmp">Hang indítása</button><label class="note smpvol">Hangerő<input type="range" id="smpVol" min="0" max="100" value="80"></label></div>
         <div class="acc" data-acc="smp"><button class="acch">Hangerő és pörgés<i class="chev"></i></button><div class="accb"><div class="smpset">
@@ -1398,7 +1444,13 @@ body[data-page=tab-dash] .top .sndq{width:44px;padding:0;color:var(--soft)}body[
       </div>
     </div>
     <div class="connect pair tri"><button class="btn" data-go="pg-pedal">Teszt gázpedál</button><button class="btn" data-go="pg-sndold">Régi hang</button><button class="btn" data-go="pg-sndrec">Új felvétel</button></div>
+    </div>
   </section>
+  <section class="page" id="pg-sndpick" data-title="Hang kiválasztása"><div id="spGridSlot" class="spgridslot"></div>
+    <button class="li splic" data-go="pg-sndlic"><span class="lt">Hangok forrása és licencek</span><i class="chev"></i></button></section>
+  <section class="page" id="pg-sndvol" data-title="Hangerő és pörgés"><div class="card spset" id="spVolSlot"></div></section>
+  <section class="page" id="pg-sndturbo" data-title="Turbó és pattogás"><div class="group" id="spTurboSlot"></div><div class="card spset" id="spTvSlot"></div></section>
+  <section class="page" id="pg-sndlic" data-title="Licencek"><div class="card spset" id="spLicSlot"></div></section>
   <section class="page" id="pg-g" data-title="G-erő">
     <div class="card gcard"><div class="gwrap"><svg class="gsvg" id="gSvg" viewBox="-120 -120 240 240" aria-label="G-erő kör" role="img">
       <circle class="gr1" r="100"/><circle class="gr2" r="50"/><path class="gx" d="M-100 0H100M0-100V100"/>
@@ -1467,7 +1519,7 @@ body[data-page=tab-dash] .top .sndq{width:44px;padding:0;color:var(--soft)}body[
     <button class="setcar" data-go="pg-setconn"><span class="scimg"><i class="cm"></i></span><span class="scrow"><span class="sct"><b>Škoda Octavia</b><small>2.0 TDI · DSG7 · 2025</small></span><span class="scs st-none" id="setCarS"><i></i><span>Nincs kapcsolat</span></span></span></button>
     <div class="group">
       <button class="li" data-go="pg-setconn"><i class="ico" data-i="bt" style="--ib:#0A84FF"></i><span class="lt">Kapcsolat</span><i class="chev"></i></button>
-      <button class="li" data-go="pg-setsnd"><i class="ico" data-i="snd" style="--ib:#BF5AF2"></i><span class="lt">Hangbeállítás</span><i class="chev"></i></button>
+      <button class="li" data-go="pg-setsnd" hidden><i class="ico" data-i="snd" style="--ib:#BF5AF2"></i><span class="lt">Hangbeállítás</span><i class="chev"></i></button>
     </div>
     <div class="group">
       <button class="li" data-go="pg-setlook"><i class="ico" data-i="sun" style="--ib:#5E5CE6"></i><span class="lt">Megjelenés</span><span class="lv" id="lvTheme"></span><i class="chev"></i></button>
@@ -3018,6 +3070,24 @@ const TL=(function(){const KEY='mp_trip',KEEP=90*60*1000,T={force:false,cur:null
   bq.setAttribute('aria-label','Motorhang be/ki');})();
 /* nagyobb órák a Vezetés nézetben: az óra rajzának üres oldalmargója levágva */
 document.querySelectorAll('#tab-dash .dt .gz').forEach(g=>g.setAttribute('viewBox','12 0 96 80'));
+
+/* 2026-12-16 x: Motorhang oldal – a meglévő elemek áthelyezése az új szerkezetbe (ID-k és kezelők változatlanok) */
+(function(){const pk=$('sndPick');if(!pk.value||pk.value==='sim'){pk.value='diesel';pk.dispatchEvent(new Event('change'));}
+  $('spProfSlot').appendChild($('smpProf'));
+  $('spCtl').insertBefore($('btnSmp'),$('spPedal'));
+  $('spVol').appendChild($('smpVol'));$('smpVol').setAttribute('aria-label','Hangerő');
+  $('spGridSlot').appendChild($('sndGrid'));
+  $('spVolSlot').appendChild(document.querySelector('#sndHold .smpset'));
+  const T=$('spTurboSlot');[['smpTurbo','Turbó-süvítés'],['smpPops','Pattogás gázelvételkor'],['smpShiftPops','Durrogás váltáskor'],['smpLaunch','Launch control (álló autó, padlógáz)']].forEach(([id,t])=>{
+    const el=$(id),l=document.createElement('label');l.className='li sw';l.innerHTML='<span class="lt">'+t+'</span>';el.setAttribute('role','switch');l.appendChild(el);T.appendChild(l);});
+  const tv=document.createElement('label');tv.className='note';tv.innerHTML='Turbó hangereje';tv.appendChild($('smpTv'));$('spTvSlot').appendChild(tv);
+  const lic=document.querySelector('[data-acc="cred"] .accb p');if(lic)$('spLicSlot').appendChild(lic);
+  /* hangválasztás után vissza a lejátszóhoz */
+  $('sndGrid').addEventListener('click',e=>{if(e.target.closest('.sc')&&navCur()==='pg-sndpick')setTimeout(navBack,180);});
+  const nm=()=>{const a=$('sndGrid').querySelector('.sc.act');const t=a?a.textContent:(pk.selectedOptions[0]||{}).text||'–';$('spName').textContent=t;$('spPickLv').textContent=t;};
+  pk.addEventListener('change',()=>setTimeout(nm,0));nm();
+  setInterval(()=>{if(navCur()!=='tab-snd')return;const on=SMP.on,r=on?SMP.rpm:NaN;$('spRpm').textContent=on?Math.round(r/10)*10:'–';
+    $('spBar').style.width=on?Math.max(0,Math.min(100,(r-700)/(4600-700)*100))+'%':'0';$('spPlay').classList.toggle('on',on);},100);})();
 </script>
 </body>
 </html>

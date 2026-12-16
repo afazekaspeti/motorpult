@@ -165,3 +165,9 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - A „Motorhang” sáv (.dchart) teljesen rejtve. A két gomb (#sndProf, #sndQuick) JS-sel áthelyezve: álló nézetben a lebegő fülsáv két oldalán (bal: profil, jobb: némítás), 50 px-es kerek gombok, csak a Vezetés nézetben látszanak; fekvőben a fejlécben az állapotkapszula előtt.
 - Nagyobb órák: a Vezetés-csempék óráinak viewBox-a 120×84 helyett „12 0 96 80” (az üres oldalmargó levágva), így ugyanakkora csempében kb. 25–30%-kal nagyobb az ív és a szám. A csempe belső margója 8 px.
 - Megjegyzés: magas álló képernyőn az órákat a csempe szélessége korlátozza, a csempe alja-teteje üresebb.
+
+## 2026-12-16 x: Motorhang oldal átszervezve (a felhasználó kérésére)
+- Felül nagy „lejátszó” kártya (#spPlay): a választott hang neve, élő fordulatszám nagy számmal (SMP.rpm, 10-re kerekítve; leállítva „–”), vékony világoskék fordulatsáv, Hang indítása/leállítása (#btnSmp áthelyezve) + Gázpedál gomb (pg-pedal), hangerő-csúszka (#smpVol áthelyezve). Magas álló képernyőn 84 px-es szám.
+- Alatta a Csendes/Sport/Race választó (#smpProf áthelyezve), majd listasorok a Beállítások stílusában: Hang kiválasztása › (pg-sndpick: 3 oszlopos nagy hangkártyák, fekvőben 5; választás után magától visszalép; alul „Hangok forrása és licencek” › pg-sndlic), Hangerő és pörgés › (pg-sndvol, 4 csúszka, felirat balra, érték jobbra), Turbó és pattogás › (pg-sndturbo: 4 kapcsoló iOS-stílusú sorokban + turbó hangereje).
+- Nincs több lenyíló rész és zsúfolt hangrács. A régi elemek (sndPick, lenyílók, simCard, alsó gombsor) rejtett tárolóban (#sndHold), az ID-k és kezelők változatlanok (JS-sel áthelyezve).
+- Kivéve (a felhasználó kérésére): „Régi hang” és „Új felvétel” mindenhonnan (Motorhang, Eszközök kártya), a Beállítások → Hangbeállítás sor (csak a régi hanghoz tartozott), és a „Szimuláció (régi)” hang a listából. Az oldalak (pg-sndold, pg-sndrec, pg-setsnd) megmaradtak, csak nem érhetők el.
