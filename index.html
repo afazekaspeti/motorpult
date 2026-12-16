@@ -804,6 +804,12 @@ button.pill{position:relative;min-height:36px}
 #tab-dash .dch{margin:0;min-height:44px}.dsl{font-size:15px;color:var(--soft);font-weight:600;margin-right:auto}
 #tab-dash .dch .sndp{height:36px;min-width:72px;font-size:15px}#tab-dash .dch .sndq{height:36px;width:48px}
 #tab-dash .dgrid{flex:1 1 0!important}
+/* 2026-12-16 u: G-pont csempe, fix magasságú regenerálás-kártya */
+#tab-dash .dt.isg .gz,#tab-dash .dt.isg .dv{display:none}
+#tab-dash .dt:not(.isg) .gmini{display:none}
+.gmini{width:auto;height:100%;max-width:100%;aspect-ratio:1;display:block;margin:0 auto}
+#tab-dash .dt.isg .gw{display:flex;align-items:center;justify-content:center}
+#tab-dash .dt.isg .ds{font-variant-numeric:tabular-nums}
 /* 2026-12-16 r: hangprofilok */
 .sndp{margin-left:10px;height:32px;min-width:64px;padding:0 12px;border:0;border-radius:10px;background:var(--s2);color:var(--txt);font:600 14px var(--font);flex:0 0 auto;position:relative}
 .sndp::after{content:'';position:absolute;inset:-6px -3px}
@@ -1185,6 +1191,11 @@ nav#tabbar button{box-sizing:border-box;width:64px;min-width:64px;max-width:64px
 #sndGrid .sc{min-height:0!important;height:100%;overflow:hidden;font-size:14px;line-height:1.15;padding:2px 6px}
 .smprow2{margin-top:8px;gap:16px}
 @media (orientation:landscape){html #tab-dash.act{grid-template-rows:auto auto minmax(0,1fr) auto!important}html #tab-dash .dchart{align-self:end}}
+html #tab-dash #rBig{height:92px;box-sizing:border-box;align-content:center;overflow:hidden;padding-top:10px;padding-bottom:10px}
+html #tab-dash #rBig .rbt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html #tab-dash #rBig .rbs{-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}
+@media (orientation:landscape) and (max-height:560px){html #tab-dash #rBig{height:66px;padding-top:6px;padding-bottom:6px}}
+@media (orientation:landscape) and (max-height:360px){html #tab-dash #rBig{height:50px;padding-top:4px;padding-bottom:4px}}
 </style>
 </head>
 <body>
@@ -1441,7 +1452,7 @@ nav#tabbar button{box-sizing:border-box;width:64px;min-width:64px;max-width:64px
     <p class="gnote">Alapból kikapcsolva: az autó saját műszerfala mutatja a fordulatot és a sebességet. Ha bekapcsolod, induláskor a Vezetés nézetre vált, hosszabb állás után vissza.</p>
     <h4 class="gh">Vezetés nézet mezői</h4>
     <div class="group" id="drvPick"></div>
-    <div class="group"><label class="li"><span class="lt">Grafikon alul</span><select id="optChart"><option value="egt">Kipufogó-hőfok</option><option value="soot">Koromszint</option><option value="warm">Bemelegedés</option><option value="boost">Töltőnyomás</option></select></label></div>
+    <div class="group" hidden><label class="li"><span class="lt">Grafikon alul</span><select id="optChart"><option value="egt">Kipufogó-hőfok</option><option value="soot">Koromszint</option><option value="warm">Bemelegedés</option><option value="boost">Töltőnyomás</option></select></label></div>
   </section>
   <section class="page scr" id="pg-setconn" data-title="Kapcsolat">
     <div class="pane act" id="l2">
@@ -2035,7 +2046,7 @@ function regenDone(){const e=DPF.lastEnd;if(!e)return;$('rDoneS').textContent=e.
   const d=$('rDone');d.classList.toggle('bad',!e.ok);d.hidden=false;clearTimeout(regenDone.t);regenDone.t=setTimeout(()=>d.hidden=true,12000);}
 $('rDone').onclick=()=>$('rDone').hidden=true;
 // Vezetés: koppintható mezők és grafikon
-document.querySelectorAll('#tab-dash .dt').forEach((el,i)=>{el.onclick=()=>{const k=DRV.slots[i];navGo(/soot|egt/.test(k)?'tab-dpf':'pg-engine');};});
+document.querySelectorAll('#tab-dash .dt').forEach((el,i)=>{el.onclick=()=>{const k=DRV.slots[i];navGo(k==='gf'?'pg-g':/soot|egt/.test(k)?'tab-dpf':'pg-engine');};});
 $('dNote').onclick=e=>{const n=e.target.closest('.dn');if(!n)return;const t=n.textContent;navGo(/hibakód/.test(t)?'tab-dtc':/regener|Turbó|Leállíthatod/i.test(t)?'tab-dpf':/Hideg|fordulat/.test(t)?'pg-engine':'tab-dpf');};
 document.querySelector('#tab-dash .dchart').addEventListener('click',e=>{if(e.target.closest('#sndQuick,#sndProf')||!$('drvC').offsetParent)return;const o=$('optChart'),ks=[...o.options].map(x=>x.value);o.value=ks[(ks.indexOf(o.value)+1)%ks.length];o.dispatchEvent(new Event('change'));drvChart();});
 // ---------- Vezetés nézet: csak azt, amit az autó nem mutat ----------
@@ -2048,7 +2059,8 @@ const DRV={opts:{
   cool:{l:'Hűtővíz',u:'°C',d:0,v:v=>v.coolant,min:40,max:120,c:x=>tempCol(x,70,110)},
   volt:{l:'Akku',u:'V',d:1,v:v=>v.volt,min:11,max:15,c:x=>x<12?COL.hot:x<12.6?COL.warm:cv('--txt')},
   iat:{l:'Szívólevegő',u:'°C',d:0,v:v=>v.iat,min:-20,max:70,c:x=>x<5?COL.cold:x<50?cv('--txt'):COL.warm},
-  load:{l:'Terhelés',u:'%',d:0,v:v=>v.load,max:100,c:()=>cv('--txt')}},
+  load:{l:'Terhelés',u:'%',d:0,v:v=>v.load,max:100,c:()=>cv('--txt')},
+  gf:{l:'G-erő',u:'G',d:2,v:()=>{const g=window.GFX;return g&&(g.perm||g.sim)?Math.hypot(g.lon,g.lat):NaN;},max:1,c:x=>x>0.8?cv('--amber'):cv('--txt'),isg:1}},
   slots:['boost','soot','egt','oil'],buf:[]};
 try{const a=JSON.parse(localStorage.getItem('mp_drv')||'null');if(Array.isArray(a)&&a.length===4&&a.every(k=>DRV.opts[k]))DRV.slots=a;}catch(e){}
 (function(){const box=$('drvPick');box.innerHTML=DRV.slots.map((k,i)=>`<label class="li"><span class="lt">${i+1}. mező</span><select data-i="${i}">${Object.entries(DRV.opts).map(([kk,o])=>`<option value="${kk}"${kk===k?' selected':''}>${o.l}</option>`).join('')}</select></label>`).join('');
@@ -2064,9 +2076,10 @@ function drvNotes(){const v=S.v||{},has=x=>x!=null&&!isNaN(x),out=[];
   return out;}
 function drvTiles(){const live=S.mode==='ble'||S.mode==='demo',v=live?S.v||{}:{};
   document.querySelectorAll('#tab-dash .dt').forEach((el,i)=>{const o=DRV.opts[DRV.slots[i]],x=o.v(v),ok=x!=null&&!isNaN(x);
+    el.classList.toggle('isg',!!o.isg);if(o.isg&&!el.querySelector('.gmini'))el.querySelector('.gw').insertAdjacentHTML('beforeend','<svg class="gmini" viewBox="-110 -110 220 220" aria-hidden="true"><circle class="gr1" r="100"/><circle class="gr2" r="50"/><path class="gx" d="M-100 0H100M0-100V100"/><circle class="gdot" r="14"/></svg>');
     el.querySelector('.dl').textContent=o.l;el.querySelector('.dv b').textContent=ok?fmt(x,o.d):'–';el.querySelector('.dv small').textContent=o.u;
     el.style.setProperty('--c',ok?o.c(x):'var(--dim)');gz(el.querySelector('.gw'),ok?(x-(o.min||0))/(o.max-(o.min||0)):NaN,ok?o.c(x):'');
-    el.querySelector('.ds').textContent=DRV.slots[i]==='soot'&&ok?(v.tBefore>450?'regenerál':DPF.fcShort||''):DRV.slots[i]==='egt'&&ok?(x<250?'hideg szűrő':x<450?'normál':'regenerálási hőfok'):'';});}
+    el.querySelector('.ds').textContent=o.isg?(ok?fmt(x,2)+' G':'koppints → engedélyezés'):DRV.slots[i]==='soot'&&ok?(v.tBefore>450?'regenerál':DPF.fcShort||''):DRV.slots[i]==='egt'&&ok?(x<250?'hideg szűrő':x<450?'normál':'regenerálási hőfok'):'';});}
 function drvUpdate(){const live=S.mode==='ble'||S.mode==='demo',v=S.v||{};
   drvTiles();
   const rg=regenUpd();const big=rg&&rg.k!=='far';const ns=live?drvNotes().filter(n=>!(rg&&/egener/.test(n[1]))).slice(0,big?1:2):[];const html=(ns.length?ns:big?[]:[[live?'ok':'ok',live?'Minden rendben':'Nincs kapcsolat – koppints a kapszulára']]).map(n=>`<div class="dn ${n[0]}"><i></i><span>${n[1]}</span>${n[2]?`<em>${n[2]}</em>`:''}</div>`).join('');
@@ -2864,7 +2877,8 @@ const GF=(function(){const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sc=(a,k)=>[a
       if(typeof DeviceMotionEvent.requestPermission==='function'){const p=await DeviceMotionEvent.requestPermission();if(p!=='granted'){G.denied=true;st();return;}}
       if(!G.perm){window.addEventListener('devicemotion',onMotion);G.perm=true;}try{localStorage.setItem('mp_gperm','1');}catch(e){}st();}catch(e){G.denied=true;st();}}
   /* demó: ha nincs valódi érzékelőadat, a demó sebességéből + szimulált kanyarokból */
-  setInterval(()=>{const pg=$('pg-g');if(!pg||!pg.classList.contains('act'))return;
+  const gvis=()=>{const pg=$('pg-g');if(pg&&pg.classList.contains('act'))return true;const d=$('tab-dash');return !!(d&&d.classList.contains('act')&&typeof DRV!=='undefined'&&DRV.slots.includes('gf'));};
+  setInterval(()=>{if(!gvis())return;
     G.sim=(typeof S!=='undefined'&&S.mode==='demo')&&performance.now()-G.lastEv>1500;if(!G.sim)return;
     const t=performance.now()/1000,v=S.v.speed||0,dv=performance.now()-G.dvT<1500?G.dv:0,m=Math.min(1,v/50);
     feed(Math.max(-1,Math.min(1,dv/9.81))+0.03*Math.sin(t*5),m*(0.42*Math.sin(t*0.45)+0.15*Math.sin(t*1.7)),0.05);},50);
@@ -2879,7 +2893,9 @@ const GF=(function(){const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sc=(a,k)=>[a
     else if(!G.f)m='Gyorsíts egyszer határozottan: megtanulom, merre van az előre.';
     else m='Kalibrálva. A pötty a gyorsulás irányába mozdul.';
     el.textContent=m;$('gPerm').hidden=G.perm&&!G.denied;}
-  function draw(){const pg=$('pg-g');if(pg&&pg.classList.contains('act')){
+  function draw(){const dd=$('tab-dash');if(dd&&dd.classList.contains('act')){const x=Math.max(-100,Math.min(100,G.lat*100)),y=Math.max(-100,Math.min(100,-G.lon*100)),hi=Math.hypot(G.lon,G.lat)>0.8;
+      dd.querySelectorAll('.dt.isg .gdot').forEach(d=>{d.setAttribute('cx',x.toFixed(1));d.setAttribute('cy',y.toFixed(1));d.classList.toggle('hi',hi);});}
+    const pg=$('pg-g');if(pg&&pg.classList.contains('act')){
       const x=Math.max(-105,Math.min(105,G.lat*100)),y=Math.max(-105,Math.min(105,-G.lon*100)),mag=Math.hypot(G.lon,G.lat),hi=mag>0.8;
       $('gDot').setAttribute('cx',x.toFixed(1));$('gDot').setAttribute('cy',y.toFixed(1));$('gDot').classList.toggle('hi',hi);
       const t=performance.now();if(t-G.lt>50){G.lt=t;G.trail.push(x.toFixed(1)+','+y.toFixed(1));if(G.trail.length>60)G.trail.shift();$('gTrail').setAttribute('points',G.trail.join(' '));}
@@ -2891,7 +2907,9 @@ const GF=(function(){const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sc=(a,k)=>[a
   $('gCal').onclick=()=>{G.f=null;G.fsum=[0,0,0];G.fN=0;G.gEst=null;st();};
   /* ha korábban már engedélyezted és nem kell újra kérni (pl. Android), magától indul */
   try{if(localStorage.getItem('mp_gperm')&&typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission!=='function')enable();}catch(e){}
-  requestAnimationFrame(draw);st();G.onMotion=onMotion;return G;})();
+  /* iOS: ha korábban engedélyezted, az első koppintásnál csendben újra kéri (újratöltés után) */
+  try{if(localStorage.getItem('mp_gperm')&&typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){const once=()=>{document.removeEventListener('pointerup',once,true);if(!G.perm)enable();};document.addEventListener('pointerup',once,true);}}catch(e){}
+  requestAnimationFrame(draw);st();G.onMotion=onMotion;window.GFX=G;return G;})();
 </script>
 </body>
 </html>

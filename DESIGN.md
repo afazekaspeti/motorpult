@@ -145,3 +145,10 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - A vonaldiagram (kipufogó-hőfok stb.) rejtve; az elemek (#drvC, #dChartT, #dChartW, #optChart) megmaradtak, csak nem látszanak. A fejlécre koppintás már nem vált grafikont.
 - Helyette alul vékony sáv: „Motorhang” felirat + profilgomb (#sndProf) + hangszóró gomb (#sndQuick), 44 px magas.
 - A felszabadult helyet a 4 óra kapja (álló nézetben magasabb csempék, fekvőben a sor kitölti a helyet).
+
+## 2026-12-16 u: G-pont csempe választható, fix magasságú regenerálás-kártya
+- Beállítások → Vezetés nézet → mezők: új választható érték „G-erő” (DRV.opts.gf). A csempében kis kör (1 G / 0,5 G) kék pöttyel (0,8 G fölött narancs), alatta az aktuális érték („0,27 G”). Koppintásra a G-erő oldalra visz. Engedély nélkül: „koppints → engedélyezés”.
+- iOS: ha egyszer már engedélyezted (mp_gperm), újratöltés után az első koppintásnál csendben újra kéri az engedélyt.
+- A demó G-szimuláció a Vezetés nézetben is fut, ha van G-csempe.
+- A „Grafikon alul” beállítás rejtve (a grafikon már nincs a Vezetés nézetben; #optChart megmaradt).
+- Regenerálás-kártya (#rBig) fix magasságú: állva 92 px, fekvőben 66 px (≤560 px magas), 50 px (≤360 px magas). Cím és alsó sor egy sorban, „…”-val vágva – nem ugrál, ha változik a szöveg.
