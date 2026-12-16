@@ -95,3 +95,4 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - Gyorsulásmérés: nagyobb idő (64 px; 760 px alatti magasságon 52), nagyobb sebesség, 18 px sarkú eredménycellák 21 px-es számmal.
 - Motorhang: a kiválasztott hang kék keret + kék felirat (nem teli kék háttér), 16 px sarok.
 - Teszt: a túllógás-ellenőrzés mostantól a lebegő fülsáv tetejéig méri a helyet (álló nézetben).
+- 2026-12-16 javítás: iOS-en (Bluefy/WebKit) a lebegő fülsáv elcsúszott, mert a kapszula szélessége a gombok tartalmából számolódott. Most fix méretek: kapszula 280 px (4×64 px gomb), fekvőben 68 px széles oszlop 56 px-es gombokkal.

@@ -1096,6 +1096,13 @@ html[data-theme=day] .sc.act{background:var(--s1)}
 @media (orientation:landscape) and (max-height:560px){#tab-perf .perf .big{font-size:44px!important}}
 @media (orientation:landscape) and (max-height:420px){.pr{padding:4px 8px}.pr b{font-size:16px}#tab-perf .perf .big{font-size:36px!important}}
 @media (orientation:portrait) and (max-height:759px){#tab-perf .perf .big{font-size:52px!important}#tab-perf .perf{padding:8px 14px}#tab-perf .perf .st{font-size:13px}.pr{padding:5px 12px}.pr b{font-size:19px}#tab-perf .pch{min-height:60px}#tab-perf .pcond{display:none}}
+/* fülsáv: fix méretek (iOS WebKit a flex-basist nem veszi bele a tartalomszélességbe) */
+nav#tabbar{box-sizing:border-box;width:280px!important;max-width:calc(100% - 24px);flex:0 0 auto;justify-content:space-between}
+nav#tabbar button{box-sizing:border-box;width:64px;min-width:64px;max-width:64px;overflow:hidden;line-height:0}
+@media (orientation:landscape) and (max-height:560px){
+  nav#tabbar{width:68px!important;max-width:none;height:auto;justify-content:center}
+  nav#tabbar button{width:56px;min-width:56px;max-width:56px}
+}
 </style>
 </head>
 <body>
