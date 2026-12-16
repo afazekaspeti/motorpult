@@ -5,7 +5,8 @@ Irány (2026-12, a felhasználó választása): **Apple-szerű, letisztult**, na
 ## Alapok
 - Sötét, iOS-es csoportos felületek: háttér `#000`, kártya `#1C1C1E`, emelt `#2C2C2E`, `#3A3A3C`; elválasztó `rgba(84,84,88,.55)`; keretek nincsenek.
 - Szöveg: fehér; másodlagos `#98989F`; harmadlagos `#8E8E93`.
-- Egy kiemelő szín: rendszerpiros `#FF453A` (aktív fül, pedál, csúszkák). Állapotszínek: zöld `#30D158` (rendben), narancs `#FF9F0A` (figyelem/meleg), kék `#0A84FF` / `#64D2FF` (hideg, fókusz).
+- Színrend (CarPlay-elv: egy szín = egy jelentés): kezelhető elem (aktív fül, csúszka, pedál, vissza) = kék `#0A84FF`; piros `#FF453A` CSAK veszély (túl magas fordulat hidegen, hibakód, kritikus érték, piros zóna); narancs `#FF9F0A` CSAK figyelmeztetés (regenerálás, magas korom, hideg motor, küszöbvonal); zöld `#30D158` rendben / legjobb eredmény; világoskék `#64D2FF` hideg érték és adatvonalak. Normál értékek fehérek. A listaikonok háttere nem jelentésszín (lila, indigó, kékeszöld, szürke).
+- Üres terület nincs: a főoldalak nagy csempékkel és valódi adatos grafikonokkal töltődnek ki (Autó: 2×2 csempe + koromgrafikon küszöbvonallal; Eszközök: 0–100 kártya oszlopdiagrammal, Motorhang kártya nagy gombbal; Előzmények: regenerálás- és 0–100 oszlopdiagram összegző számokkal).
 - Betű: rendszerbetű (SF Pro); számok: `ui-rounded` (SF Pro Rounded), táblázatos számjegyekkel. Nincs letöltött webfont.
 - Nagy fejléc: az aktuális fül neve (30 px, 700), mellette állapot-kapszula.
 
