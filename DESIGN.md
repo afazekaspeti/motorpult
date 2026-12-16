@@ -70,3 +70,9 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - #rBig kompakt: bal oldalt nagy szám (#rBigN: telítettség % vagy regeneráláskor a kész %), jobbra cím + egy rövid sor (legfeljebb 2 sor). Vége állapotban nincs szám.
 - Háttér --s1, mögötte bal oldalról induló lágy fényfolt: narancs = hamarosan/közben, zöld = vége, nincs fény = messze. Erősség: sötét .55 (közben .75), nappal .32, éjszakai .28 (tompított).
 - A felszabadult helyet a 4 óra kapja (állva a grafikon kisebb, az üres alsor eltűnik), így az órák kb. 50%-kal nagyobbak.
+
+## 2026-12-16 j: Előzmények (5. lépés)
+- Felül „Elmúlt 30 nap” kártya: 10×3 kapszula (fekvőben 30×1). Üres körvonal = nem vezettél, szürke = vezettél, narancs = volt regenerálás, kék keret = ma. A fejlécben színes jelöléssel: „N nap vezetés · M regenerálás” (ez a jelmagyarázat).
+- Vezetési napok: új tároló mp_days (demóban mp_days_demo), a nap akkor kerül bele, ha élő adatnál a sebesség > 3 km/h (csak naptári dátum, legfeljebb 120 nap). Regenerálás-napok a meglévő regenerálás-naplóból. Demóban a vezetési napok szimuláltak.
+- Regenerálások kártya: oszlopdiagram helyett szürke területgrafikon (km két regenerálás között, halvány pont = megszakadt). Az összegző számok doboz nélkül, nagyobb számmal.
+- Rövidebb üres-állapot szövegek; 760 px alatti magasságon kompaktabb kártyák.

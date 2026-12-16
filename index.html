@@ -989,6 +989,36 @@ html[data-theme=day] #tab-dash .rbig{--glo:.32}html[data-theme=day] #tab-dash .r
 #tab-dash .dt .ds:empty{display:none}
 #tab-dash .dt .dl{font-size:13px}
 @media (orientation:portrait){#tab-dash .dgrid{flex:4.2 1 0!important}}
+/* ---- 2026-12-16 j: Előzmények – 30 napos rács ---- */
+.hdays{flex:0 0 auto;display:flex;flex-direction:column;gap:10px;padding:14px 16px;margin:0}
+.hdh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.hdh b{font-size:17px}.hdh span{font-size:13px;color:var(--soft);white-space:nowrap}
+.hdg{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.hdc{display:block;height:20px;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--s3)}
+.hdc.dr{background:var(--soft);box-shadow:none;opacity:.75}
+.hdc.rg{background:var(--amber);box-shadow:none}
+.hdc.td{box-shadow:inset 0 0 0 2.5px var(--tint)}
+.hdl{display:flex;gap:14px;font-size:12px;color:var(--soft)}.hdl span{display:flex;align-items:center;gap:6px}.hdl .hdc{width:18px;height:10px}
+#pg-hist .bstats>span{background:transparent;padding:0 2px}
+#pg-hist .bstats b{font-size:24px;font-weight:700}
+#pg-hist .bigc{gap:8px}
+@media (orientation:landscape) and (max-height:560px){
+  #pg-hist .hdays{grid-column:1/-1;padding:8px 14px;gap:6px}
+  #pg-hist.act{grid-template-rows:auto minmax(0,1fr)!important}#pg-hist .bigc{grid-row:2}
+  .hdg{grid-template-columns:repeat(30,1fr);gap:4px}.hdc{height:16px}.hdl{display:none}
+}
+.hdh span{display:flex;align-items:center;gap:6px}.hdh span .hdc{width:16px;height:9px;margin-left:4px}
+.hdc{height:16px}.hdg{gap:5px}
+#pg-hist .cempty{font-size:14px;line-height:1.35}
+#pg-hist .bigc:has(#hrE:not([hidden])) .note{display:none}
+@media (min-height:760px){.hdc{height:22px}.hdg{gap:7px}}
+.hdh b{white-space:nowrap}.hdh span{font-size:12px}
+@media (max-height:759px) and (orientation:portrait){
+  .hdays{padding:12px 14px;gap:8px}.hdc{height:13px}.hdg{gap:5px 6px}
+  #pg-hist .bigc{padding:12px 14px;gap:6px}
+  #pg-hist .bstats small{font-size:11px}#pg-hist .bstats b{font-size:19px}
+  #pg-hist .bigc .note{display:none}
+  #pg-hist .cempty{font-size:13px;padding:0 6px}
+}
 </style>
 </head>
 <body>
@@ -1175,13 +1205,14 @@ html[data-theme=day] #tab-dash .rbig{--glo:.32}html[data-theme=day] #tab-dash .r
 
   <!-- ELŐZMÉNYEK -->
   <section class="page scr" id="pg-hist" data-title="Előzmények">
+    <div class="card hdays" id="hDays"><div class="hdh"><b>Elmúlt 30 nap</b><span id="hDaysS"></span></div><div class="hdg" id="hDaysG"></div></div>
     <button class="bigc flexc" data-go="pg-regen"><span class="bh"><i class="ico" data-i="dpf" style="--ib:#30B0C7"></i><b>Regenerálások</b><i class="chev"></i></span>
       <span class="bstats"><span><small>Összesen</small><b id="hrN">0</b></span><span><small>Átlag táv</small><b id="hrKm">–</b></span><span><small>Átlag idő</small><b id="hrMin">–</b></span></span>
-      <span class="cwrap"><canvas id="hrChart"></canvas><span class="cempty" id="hrE">Még nincs regenerálás. Ha menet közben regenerál a DPF, itt látod, hány km-enként és meddig tartott.</span></span>
-      <span class="note">km két regenerálás között · szürke = megszakadt</span></button>
+      <span class="cwrap"><canvas id="hrChart"></canvas><span class="cempty" id="hrE">Még nincs regenerálás – menet közben magától rögzül.</span></span>
+      <span class="note">km két regenerálás között · halvány pont = megszakadt</span></button>
     <button class="bigc flexc" data-go="pg-perfhist"><span class="bh"><i class="ico" data-i="perf" style="--ib:#5E5CE6"></i><b>Gyorsulás eredmények</b><i class="chev"></i></span>
       <span class="bstats"><span><small>Legjobb</small><b id="hpBest">–</b></span><span><small>Átlag</small><b id="hpAvg">–</b></span><span><small>Mérések</small><b id="hpN">0</b></span></span>
-      <span class="cwrap"><canvas id="hpChart"></canvas><span class="cempty" id="hpE">Még nincs mérés. Az Eszközök → 0–100 mérés oldalon tudsz mérni.</span></span></button>
+      <span class="cwrap"><canvas id="hpChart"></canvas><span class="cempty" id="hpE">Még nincs mérés – az Eszközök → Gyorsulásmérés oldalon mérhetsz.</span></span></button>
   </section>
   <section class="page scr" id="pg-regen" data-title="Regenerálások">
     <div class="pane act" id="p3">
@@ -1883,7 +1914,7 @@ function gz(el,frac,col){if(!el)return;const v=el.querySelector('.gzv');if(!v)re
 document.querySelectorAll('.acch').forEach(h=>h.onclick=()=>{const a=h.parentElement,op=!a.classList.contains('open');document.querySelectorAll('.acc[data-acc="'+a.dataset.acc+'"]').forEach(x=>x.classList.remove('open'));a.classList.toggle('open',op);setTimeout(()=>{try{SUMK='';summaries();drawSpark();if(S.hist)drawLine('sootChart',S.hist,0,SOOT_MAX,cv('--teal'));}catch(e){}},30);});
 
 let SUMK='';
-function summaries(){
+function summaries(){try{hDays();}catch(e){}
   const pf=perfLoad(),rg=regenLogAll(),k=pf.length+'/'+rg.length+'/'+(pf.length?pf[pf.length-1].t:'');
   const sel=$('sndPick').selectedOptions[0];$('tsName').textContent='Kiválasztva: '+(sel?sel.text:'–');
   $('tsPlay').textContent=SMP.on?'Motorhang megnyitása':'Hang indítása és gázpedál';
@@ -1896,7 +1927,7 @@ function summaries(){
   $('hrN').textContent=rg.length;const km=rg.filter(r=>r.km!=null).map(r=>r.km),mn=rg.map(r=>r.min).filter(x=>x!=null);
   $('hrKm').textContent=km.length?Math.round(km.reduce((a,b)=>a+b,0)/km.length)+' km':'–';
   $('hrMin').textContent=mn.length?fmt(mn.reduce((a,b)=>a+b,0)/mn.length,0)+' perc':'–';
-  bars('hrChart',rg.slice(-8).map(r=>({v:Math.max(.1,r.km||0),l:r.km!=null?String(Math.round(r.km)):'?',c:r.ok?cv('--teal'):'',d:new Date(r.t).toLocaleDateString('hu-HU',{month:'numeric',day:'numeric'})})),{});$('hrE').hidden=!!rg.length;
+  area('hrChart',rg.slice(-8).map(r=>({v:Math.max(.1,r.km||0),l:r.km!=null?String(Math.round(r.km)):'?',c:r.ok?'':cv('--dim'),d:new Date(r.t).toLocaleDateString('hu-HU',{month:'numeric',day:'numeric'})})),{});$('hrE').hidden=!!rg.length;
 }
 $('tsPlay').onclick=()=>{navGo('tab-snd');if(!SMP.on)setTimeout(()=>$('btnSmp').click(),260);};
 $('pedHost').appendChild($('pedalWrap'));
@@ -1925,7 +1956,7 @@ const ADM=['coolant','oilTemp','_pct','_boost','volt','tBefore','sootMeas','dist
   $('pg-car').querySelectorAll('.adc[data-go]').forEach(b=>b.onclick=()=>navGo(b.dataset.go));
   $('dqRead').onclick=()=>{$('btnReadDtc').click();setTimeout(dtcQ,800);setTimeout(dtcQ,3000);};})();
 function dtcQ(){const n=S.dtc==null?null:S.dtc.length;$('dqS').textContent=n==null?'Még nincs kiolvasva – nyomd meg az Olvasást':n===0?'Nincs tárolt hibakód':n+' hibakód: '+S.dtc.slice(0,3).join(', ')+(n>3?'…':'');$('dtcQ').className='dtcq'+(n?' bad':n===0?' ok':'');}
-function carTiles(){const live=S.mode==='ble'||S.mode==='demo',v=live?S.v||{}:{},has=x=>x!=null&&!isNaN(x),T=cv('--txt');
+function carTiles(){const live=S.mode==='ble'||S.mode==='demo',v=live?S.v||{}:{},has=x=>x!=null&&!isNaN(x),T=cv('--txt');try{markDay(v);}catch(e){}
   const soot=has(v.sootMeas)?v.sootMeas:v.sootCalc;let th=SOOT_MAX*0.92;try{th=regenThreshold().g;}catch(e){}
   const pc=has(soot)?100*soot/th:NaN,regen=v.tBefore>450,b=boostNow(v),pcol=regen||pc>=80?(pc>=100?COL.hot:COL.warm):T;
   const val=k=>k==='_kmleft'?(DPF.kmLeft!=null?DPF.kmLeft:NaN):k==='_last'?(()=>{const a=regenLogAll();return a.length?(Date.now()-a[a.length-1].t)/864e5:NaN;})():k==='_boost'?(has(b)?Math.max(0,b):NaN):k==='_pct'?pc:k==='boostAbs'?(has(v.boostAbs)?v.boostAbs:NaN):v[k];
@@ -2518,6 +2549,27 @@ navShow('pg-car');setTimeout(()=>{$('splash').classList.add('out');setTimeout(()
   d.innerHTML='<defs><mask id="gzTk" maskUnits="userSpaceOnUse" x="-10" y="-10" width="140" height="110"><path d="'+A+'" pathLength="100" fill="none" stroke="#fff" stroke-width="20" stroke-dasharray="1.1 2.2"/></mask></defs>';
   document.body.appendChild(d);
   document.querySelectorAll('svg.gz').forEach(sv=>{if(sv.querySelector('g[mask]'))return;const g=document.createElementNS(NS,'g');g.setAttribute('mask','url(#gzTk)');[...sv.querySelectorAll('.gzt,.gzv')].forEach(p=>g.appendChild(p));sv.insertBefore(g,sv.firstChild);sv.classList.add('tk');});})();
+
+/* 2026-12-16 j: Előzmények – 30 napos rács és területgrafikon */
+const DAYK=()=>S.mode==='demo'?'mp_days_demo':'mp_days';
+function dKey(t){const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function markDay(v){if(!(S.mode==='ble'||S.mode==='demo')||!(v&&v.speed>3))return;const k=dKey(Date.now()),K=DAYK();if(markDay.l===K+k)return;
+  let a=[];try{a=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}if(!a.includes(k)){a.push(k);a=a.slice(-120);try{localStorage.setItem(K,JSON.stringify(a));}catch(e){}}markDay.l=K+k;hDays();}
+function hDays(){const G=$('hDaysG');if(!G)return;let dr=[];try{dr=JSON.parse(localStorage.getItem(DAYK())||'[]');}catch(e){}
+  const D=new Set(dr),R=new Set(regenLogAll().map(r=>dKey(r.t))),demo=S.mode==='demo',now=Date.now();
+  if(demo){for(let i=1;i<30;i++){const k=dKey(now-i*864e5);if((i*7)%10<6)D.add(k);}}
+  let h='',nd=0,nr=0;for(let i=29;i>=0;i--){const k=dKey(now-i*864e5),r=R.has(k),d=D.has(k)||r;nd+=d;nr+=r;
+    h+=`<i class="hdc${r?' rg':d?' dr':''}${i===0?' td':''}" title="${k}"></i>`;}
+  if(G.innerHTML!==h)G.innerHTML=h;const hs=`<i class="hdc dr"></i>${nd} nap vezetés <i class="hdc rg"></i>${nr} regenerálás`;if($('hDaysS').innerHTML!==hs)$('hDaysS').innerHTML=hs;}
+function area(id,vals){const F=fitC($(id));if(!F)return;const {g,W,H}=F;if(vals.length<2)return bars(id,vals,{});
+  const pt=24,pb=18,mx=Math.max(...vals.map(x=>x.v))*1.1||1,n=vals.length,X=k=>10+k*(W-20)/(n-1),Y=v=>pt+(H-pt-pb)*(1-v/mx),fs=Math.max(11,Math.min(14,H/9));
+  const P=vals.map((x,k)=>[X(k),Y(x.v)]);const path=()=>{g.moveTo(P[0][0],P[0][1]);for(let k=1;k<n;k++){const [a,b]=P[k-1],[c,d]=P[k],m=(a+c)/2;g.bezierCurveTo(m,b,m,d,c,d);}};
+  const gr=g.createLinearGradient(0,pt,0,H-pb);gr.addColorStop(0,cv('--soft')+'66');gr.addColorStop(1,cv('--soft')+'00');
+  g.beginPath();path();g.lineTo(P[n-1][0],H-pb);g.lineTo(P[0][0],H-pb);g.closePath();g.fillStyle=gr;g.fill();
+  g.beginPath();path();g.strokeStyle=cv('--soft');g.lineWidth=2.5;g.lineJoin='round';g.stroke();
+  g.textAlign='center';vals.forEach((x,k)=>{const [a,b]=P[k],xa=Math.min(W-14,Math.max(14,a));g.fillStyle=x.c||cv('--txt');g.beginPath();g.arc(a,b,3.5,0,7);g.fill();
+    g.font='600 '+fs+'px -apple-system,system-ui,sans-serif';g.fillStyle=cv('--txt');g.fillText(x.l,xa,b-8);
+    if(x.d){g.font='500 '+(fs-2)+'px -apple-system,system-ui,sans-serif';g.fillStyle=cv('--dim');g.fillText(x.d,xa,H-3);}});}
 </script>
 </body>
 </html>
