@@ -1310,6 +1310,39 @@ html[data-theme=night] .labhero{background:radial-gradient(130% 120% at 0% 100%,
 @media (orientation:landscape) and (max-height:420px){.labsw .pfb{height:38px}.ltile{min-height:0;padding:8px 12px}.lval b{font-size:24px}.labline{padding:8px 12px}.labline b{font-size:16px}.lchip{min-height:0;padding:8px 12px}.lchip b{font-size:18px}.labmini span{padding:6px 10px}.labmini b{font-size:18px}.labhero b{font-size:26px}.labhero{padding:14px}.labrow{min-height:44px}}
 @media (orientation:landscape){#labB .labline{align-content:center;row-gap:6px}#labB .labline span{white-space:normal}}
 .labline span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 2026-12-17 bb: Autó oldal = a választott „Állapot” változat (nagy állapotkártya + 4 csempe + Hibakódok + Összes érték) */
+#pg-car.act{display:flex!important;flex-direction:column;gap:10px}
+#pg-car #carHero{order:0;flex:1 1 0;min-height:118px;margin:0;border-radius:24px;padding:20px;justify-content:flex-end;gap:6px;
+  --lc:transparent;background:radial-gradient(130% 120% at 0% 100%,color-mix(in srgb,var(--lc) 42%,transparent),transparent 62%),var(--s1)!important}
+#pg-car #carHero.ok{--lc:var(--ok)}#pg-car #carHero.warn{--lc:var(--amber)}#pg-car #carHero.bad{--lc:var(--red)}#pg-car #carHero.cold{--lc:var(--teal)}
+html[data-theme=day] #pg-car #carHero{background:radial-gradient(130% 120% at 0% 100%,color-mix(in srgb,var(--lc) 24%,transparent),transparent 62%),var(--s1)!important}
+html[data-theme=night] #pg-car #carHero{background:radial-gradient(130% 120% at 0% 100%,color-mix(in srgb,var(--lc) 22%,transparent),transparent 62%),var(--s1)!important}
+#pg-car #carHero .dot{display:none}
+#pg-car #heroT{font:800 34px/1.08 var(--font);letter-spacing:-.02em}
+#pg-car #heroS{font-size:17px;line-height:1.35;color:var(--soft);font-weight:500;-webkit-line-clamp:2!important;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+#pg-car #aData{order:1;flex:0 0 auto;grid-auto-rows:76px;margin:0}
+#pg-car #aData .adc{border-radius:20px}
+#pg-car #dtcQ{order:2;flex:0 0 auto;margin:0;border-radius:20px}
+#pg-car #aAllAcc{order:3;flex:0 0 auto;margin:0}
+#pg-car #aAllAcc.open{flex:1 1 0;min-height:0}
+#pg-car:has(#aAllAcc.open) #carHero,#pg-car:has(#aAllAcc.open) #aData{display:none}
+@media (orientation:portrait) and (max-height:700px){#pg-car #heroT{font-size:28px}#pg-car #carHero{padding:16px;min-height:100px}#pg-car #aData{grid-auto-rows:66px}}
+@media (orientation:landscape){#pg-car.act{display:grid!important;grid-template-columns:1.1fr 1fr;grid-template-rows:minmax(0,1fr) auto auto;gap:10px}
+  #pg-car #carHero{grid-column:1;grid-row:1/4;min-height:0}#pg-car #aData{grid-column:2;grid-row:1;grid-template-columns:1fr 1fr!important;grid-auto-rows:minmax(0,1fr);align-self:stretch}
+  #pg-car #dtcQ{grid-column:2;grid-row:2}#pg-car #aAllAcc{grid-column:2;grid-row:3}
+  #pg-car:has(#aAllAcc.open){grid-template-columns:1fr}#pg-car:has(#aAllAcc.open) #aAllAcc{grid-column:1;grid-row:1/4}#pg-car:has(#aAllAcc.open) #dtcQ{display:none}}
+@media (orientation:landscape) and (max-height:420px){#pg-car #heroT{font-size:26px}#pg-car #carHero{padding:14px}#pg-car #heroS{font-size:15px}}
+#pg-car #heroT{white-space:normal!important;overflow:visible;text-overflow:clip}
+@media (orientation:landscape){html #pg-car.act{display:grid!important;grid-template-columns:1.1fr 1fr!important;grid-template-rows:minmax(0,1fr) auto auto!important;gap:10px!important}
+  html #pg-car #carHero{grid-column:1!important;grid-row:1/4!important}
+  html #pg-car #aData{grid-column:2!important;grid-row:1!important;display:grid!important;grid-template-columns:1fr 1fr!important;grid-auto-rows:minmax(0,1fr)!important;min-height:0;height:auto;align-self:stretch}
+  html #pg-car #aData .adc{min-height:0;padding:6px 14px}
+  html #pg-car #dtcQ{grid-column:2!important;grid-row:2!important;align-self:end}
+  html #pg-car #aAllAcc{grid-column:2!important;grid-row:3!important}
+  html #pg-car:has(#aAllAcc.open){grid-template-columns:1fr!important;grid-template-rows:minmax(0,1fr)!important}
+  html #pg-car:has(#aAllAcc.open) #aAllAcc{grid-column:1!important;grid-row:1!important}
+  html #pg-car:has(#aAllAcc.open) #dtcQ{display:none}}
+html #pg-car:has(#aAllAcc.open) #aData,html #pg-car:has(#aAllAcc.open) #carHero{display:none!important}
 </style>
 </head>
 <body>
@@ -2344,7 +2377,7 @@ function carIssues(){const v=S.v||{},I=[];const has=x=>x!=null&&!isNaN(x);
 const AD=[['Motor',[['rpm','Fordulat','',0,'pg-engine'],['speed','Sebesség','km/h',0,'pg-engine'],['load','Terhelés','%',0,'pg-engine'],['coolant','Hűtővíz','°C',0,'pg-engine'],['oilTemp','Olaj','°C',0,'pg-engine'],['volt','Akku','V',1,'pg-engine'],['gear','Fokozat','',0,'pg-engine']]],
   ['Levegő és turbó',[['_boost','Töltőnyomás','bar',2,'pg-engine'],['boostAbs','Abs. nyomás','bar',2,'pg-engine'],['map','Szívócső','kPa',0,'pg-engine'],['iat','Szívólevegő','°C',0,'pg-engine'],['baro','Légnyomás','kPa',0,'pg-engine']]],
   ['Részecskeszűrő',[['_pct','Telítettség','%',0,'tab-dpf'],['sootMeas','Korom mért','g',1,'tab-dpf'],['sootCalc','Korom szám.','g',1,'tab-dpf'],['tBefore','DPF előtt','°C',0,'tab-dpf'],['tAfter','DPF után','°C',0,'tab-dpf'],['distRegen','Regen óta','km',0,'tab-dpf'],['timeRegen','Regen óta','perc',0,'tab-dpf'],['ash','Hamu','g',1,'tab-dpf'],['regenInt','Megszakadt','db',0,'tab-dpf'],['regenDur','Regen hossza','s',0,'tab-dpf'],['_kmleft','Köv. regen','km',0,'tab-dpf'],['_last','Utolsó regen','napja',0,'pg-regen']]]];
-const ADM=['coolant','oilTemp','_pct','_boost','volt','tBefore','sootMeas','distRegen'];
+const ADM=['coolant','oilTemp','_pct','volt'];
 (function(){const all=AD.flatMap(([g,it],gi)=>it.map(i=>[...i,gi])),cell=([k,l,u,d,go,gi])=>`<button class="adc g${gi}" data-go="${go}" data-k="${k}"><small>${l}</small><b>–<i>${u}</i></b></button>`;
   $('aData').innerHTML=ADM.map(k=>cell(all.find(i=>i[0]===k))).join('');
   $('aAll').innerHTML=all.map(cell).join('');
@@ -2372,7 +2405,7 @@ function navRefresh(){
     ['lvDpf','lvEng','lvBoost'].forEach(x=>lv(x,'–'));}
   else{const r=carIssues(),top=r.I[0],rg=regenInfo();
     if(rg&&rg.k!=='far'&&(!top||top.lv!=='bad')){h.className='hero '+(rg.k==='done'?'ok':'warn');$('heroT').textContent=rg.t;$('heroS').textContent=rg.s;}
-    else if(top){h.className='hero '+top.lv;$('heroT').textContent=top.t;$('heroS').textContent=top.s+(r.I.length>1?' · +'+(r.I.length-1)+' további':'');}
+    else if(top){h.className='hero '+(top.lv==='warn'&&/^Hideg/.test(top.t)?'cold':top.lv);$('heroT').textContent=top.t;$('heroS').textContent=top.s+(r.I.length>1?' · +'+(r.I.length-1)+' további':'');}
     else{h.className='hero ok';$('heroT').textContent='Minden rendben';const has=x=>x!=null&&!isNaN(x);
       $('heroS').textContent=[has(r.T)?'bemelegedett motor':null,has(r.soot)?`DPF ${Math.round(100*r.soot/r.th)}%`:null,S.dtc?'nincs hibakód':'kódok még nincsenek kiolvasva'].filter(Boolean).join(' · ');}
     const has=x=>x!=null&&!isNaN(x);

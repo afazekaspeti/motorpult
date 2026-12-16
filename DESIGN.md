@@ -190,3 +190,11 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - B – Tárcsák: három osztásvonalas óra (Motor hőfok, DPF %, hibakódok száma), alattuk egy állapotsor és 3 kis érték (hűtővíz, akku, töltőnyomás).
 - C – Autórajz: állapotsor, középen az Octavia-rajz (a motor- és a kipufogórész kiszíneződik: hideg motor világoskék, melegedő narancs; DPF hamarosan/közben narancs), alatta 4 érték pöttyel (Motor, DPF, Akku, Hibakód).
 - Mindhárom ugyanazt az élő adatot használja: carIssues() és a közös dpfState(). A próbaoldalon nincs figyelmeztető sáv (mint az Autó oldalon). Javítva: a DPF-sorban nem ismétlődik a %.
+
+## 2026-12-17 bb: Új Autó oldal = a választott „Állapot” változat (A)
+- A felhasználó a próbaoldal 1. változatát választotta. A mostani #pg-car át lett alakítva (minden ID és funkció megmaradt):
+  - Nagy állapotkártya (#carHero) kitölti a helyet; cím 34 px (700 px alatti magasságon 28), alcím 17 px legfeljebb 2 sorban; a pötty helyett bal alsó fényfolt a jelentésszínnel: zöld rendben, narancs figyelmeztetés, piros veszély, világoskék hideg motor (új „cold” állapot, ha a fő figyelmeztetés „Hideg…”). Kapcsolat nélkül a Csatlakozás / Demó gombok a kártyában maradnak.
+  - Alatta 4 csempe: Hűtővíz, Olaj, Telítettség (DPF, a közös dpfState-ből), Akku (ADM). A többi érték (töltőnyomás, DPF előtt, korom, regen óta…) az „Összes érték” alatt van.
+  - Utána a Hibakódok sor az Olvasás gombbal, végül az „Összes érték” lenyíló; nyitva elrejti az állapotkártyát és a csempéket.
+  - Fekvőben: állapotkártya balra teljes magasságban, jobbra 2×2 csempe + Hibakódok + Összes érték; nyitott listánál a lista a teljes szélességet kapja.
+- A próbaoldal (#pg-carlab) egyelőre megmaradt a Fejlesztői eszközök alatt, összehasonlításhoz.
