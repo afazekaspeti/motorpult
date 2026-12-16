@@ -110,3 +110,11 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - Elrendezés: nyitott beállításnál a hangkártyák és a másik lenyíló rejtve; fekvőben 2×2 csúszka; 420 px alatti magasságon egy sorban a Hang indítása, a hangerő és a két lenyíló, a hangkártyák 8 oszlopban.
 - Következik: durrogás váltáskor + launch control, majd Csendes/Sport/Race profilok, utána traktorhang.
 - 2026-12-16 javítás: iPhone-on a Motorhang hangkártyái egymásra csúsztak (az iOS-betű magasabb). Most a két lenyíló fejléce álló nézetben is egymás mellett van („Hangerő és pörgés” | „Turbó, pattogás”), a hangkártyák nem lehetnek magasabbak a soruknál (14 px betű). Teszt: gombok átfedése is ellenőrizve, 390×600-on is.
+
+## 2026-12-16 q: Durrogás váltáskor és launch control (2. lépés)
+- Motorhang → „Turbó, pattogás”: két új kapcsoló (alapból be, mentés: mp_smpset.shiftPops / launch).
+- Durrogás felváltáskor: a DSG-váltás felismerésekor (lásd o) 1–3 gyors durranás, 35% eséllyel az első nagy.
+- Visszaváltás gázfröccsel: ha 0,45 mp alatt >350 ford./perc emelkedés van, végig 40% alatti terheléssel, 10 km/h fölött → 2–3 durranás (legfeljebb mp-enként egyszer).
+- Launch control: álló autó (<3 km/h, vagy üresben a tesztpedálnál), terhelés >60%, fordulat >2200 → 80–180 ms-onként durranás, minden durranásnál rövid hangerő-letörés (határolón pattogó hang).
+- A váltás- és visszaváltás-figyelés a hang indítása után 2 mp-ig nem jelez (indulási ugrás ellen). Sebesség: tesztpedálnál a pedál-szimulációból, egyébként S.v.speed.
+- Következik: Csendes / Sport / Race profilok, utána traktorhang.
