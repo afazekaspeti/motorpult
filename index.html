@@ -838,6 +838,35 @@ button.pill{position:relative;min-height:36px}
   #tab-log.act{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:10px 14px}
   #l2{flex-direction:row!important;align-items:flex-start}#l2>.card{flex:1}#l2 .connect{flex:0 0 200px}
   #s2>.card{padding:10px 14px}.prof{padding:8px 12px}#tab-perf .perf .big{font-size:56px}.recc .btn{min-height:36px;padding:6px 10px}.recc{gap:4px;padding:8px 12px}#recName{padding:7px!important}}
+/* ===== 2026-12-16 d: adattömör Autó oldal, koppintható Vezetés ===== */
+button.dt{border:0;color:var(--txt);font:inherit;text-align:center;position:relative}
+#tab-dash button.dt::after,.rbc{content:'';position:absolute;top:10px;right:10px;width:12px;height:12px;background:var(--dim);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 5.5l6.5 6.5-6.5 6.5'/%3E%3C/svg%3E")}
+.rbig{position:relative;padding-right:34px}.rbc{top:50%;right:14px;transform:translateY(-50%);width:14px;height:14px}
+.rbig.far{background:var(--s1);padding:10px 34px 10px 16px;gap:2px}
+.rbig.far .rbt{font:600 14px/1.2 var(--font);color:var(--soft);letter-spacing:0}
+.rbig.far .rbs{font:600 17px/1.25 var(--font);opacity:1}
+.dtcq{display:flex;align-items:center;gap:10px;background:var(--s1);border-radius:16px;padding:8px 10px 8px 12px;flex:0 0 auto}
+.dtcq-m{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--txt);text-align:left;font:inherit;padding:4px 0;min-height:44px}
+.dtcq-m span{display:flex;flex-direction:column;min-width:0}.dtcq-m b{font-size:17px}
+.dtcq-m small{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtcq.bad{background:rgba(255,69,58,.16)}.dtcq.bad small{color:var(--red)}.dtcq.ok small{color:var(--ok)}
+#dqRead{flex:0 0 auto;min-height:44px;padding:8px 16px;font-size:15px}
+.adata{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(0,1fr);gap:6px}
+.adc.g0{box-shadow:inset 0 3px 0 rgba(10,132,255,.55)}.adc.g1{box-shadow:inset 0 3px 0 rgba(94,92,230,.6)}.adc.g2{box-shadow:inset 0 3px 0 rgba(48,176,199,.6)}
+.dtcq{padding:6px 8px 6px 12px}#dqRead{min-height:40px}
+.adh{grid-column:1/-1;font-size:12px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.03em;margin:4px 2px 0}
+.adc{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-width:0;border:0;border-radius:12px;background:var(--s1);color:var(--txt);padding:7px 9px;text-align:left;font:inherit;min-height:46px;transition:transform .15s var(--ease)}
+.adc:active{transform:scale(.96)}
+.adc small{font-size:11px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.adc b{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:17px;font-weight:600;white-space:nowrap;line-height:1.15}
+.adc b i{font-style:normal;font-size:10px;color:var(--dim);margin-left:2px;font-family:var(--font)}
+.adc.na b{color:var(--dim)}
+@media (min-height:760px){.adc{min-height:54px}.adc b{font-size:19px}}
+@media (orientation:landscape) and (max-height:560px){
+  #pg-car.act{display:flex!important;flex-direction:column}
+  .adata{grid-template-columns:repeat(8,1fr)}.adc{min-height:38px;padding:4px 8px}.adc b{font-size:15px}
+  #pg-car .hero{padding:8px 14px}#pg-car .hero>span{-webkit-line-clamp:1!important}
+}
 /* fülsáv ikonok */
 nav button[data-tab="car"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5.2%2011l1.5-4a2%202%200%200%201%201.9-1.4h6.8a2%202%200%200%201%201.9%201.4l1.5%204'/%3E%3Cpath%20d='M3.5%2012.5a1.5%201.5%200%200%201%201.5-1.5h14a1.5%201.5%200%200%201%201.5%201.5v4a1%201%200%200%201-1%201h-15a1%201%200%200%201-1-1z'/%3E%3Cpath%20d='M6%2017.5v1.8M18%2017.5v1.8'/%3E%3Cpath%20d='M7%2014.3h1.2M15.8%2014.3H17'/%3E%3C/svg%3E")}
 nav button[data-tab="drive"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4.2%2017.5a9%209%200%201%201%2015.6%200'/%3E%3Cpath%20d='M12%2013.2l4.2-4.4'/%3E%3Ccircle%20cx='12'%20cy='13.5'%20r='1.6'%20fill='black'/%3E%3Cpath%20d='M12%205.2v1.4M6.2%207.6l1%201M17.8%207.6l-1%201M3.8%2013.5h1.4M18.8%2013.5h1.4'/%3E%3C/svg%3E")}
@@ -879,17 +908,18 @@ nav button[data-tab="hist"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http:
   <section class="page scr" id="pg-car" data-title="Autó">
     <div class="hero" id="carHero"><div class="hero-h"><i class="dot"></i><b id="heroT">Nincs kapcsolat</b></div><span id="heroS">Csatlakozz az adapterhez, vagy próbáld ki a demót.</span>
       <div class="connect" id="heroBtns"><button class="btn pri" id="heroConnect">Csatlakozás</button><button class="btn" id="heroDemo">Demó</button></div></div>
-    <div class="dgrid cgrid"><button class="dt cg" data-go="tab-dpf" id="cgDpf"><span class="dl">DPF telítettség</span><div class="gw"><svg class="gz" viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b id="cvDpf">–</b><small>%</small></span></div><span class="ds" id="csDpf"></span></button><button class="dt cg" data-go="pg-engine" id="cgBoost"><span class="dl">Töltőnyomás</span><div class="gw"><svg class="gz" viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b id="cvBoost">–</b><small>bar</small></span></div><span class="ds" id="csBoost"></span></button><button class="dt cg" data-go="pg-engine" id="cgCool"><span class="dl">Hűtővíz</span><div class="gw"><svg class="gz" viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b id="cvCool">–</b><small>°C</small></span></div><span class="ds" id="csCool"></span></button><button class="dt cg" data-go="pg-engine" id="cgOil"><span class="dl">Olaj</span><div class="gw"><svg class="gz" viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b id="cvOil">–</b><small>°C</small></span></div><span class="ds" id="csOil"></span></button></div>
-    <div class="group"><button class="li big" data-go="tab-dtc"><i class="ico" data-i="dtc" style="--ib:#636366"></i><span class="lt">Hibakódok</span><span class="lv" id="lvDtc">nincs olvasva</span><i class="chev"></i></button></div>
-    <button class="bigc chartc flexc" data-go="tab-dpf"><span class="bh"><b>Koromszint</b><span class="note" id="csHint">a mostani úton</span><i class="chev"></i></span><span class="cwrap"><canvas id="carSootC"></canvas><span class="cempty" id="carSootE">Csatlakozás után itt látod, hogyan telik a részecskeszűrő.</span></span></button>
+    <div class="dtcq" id="dtcQ"><button class="dtcq-m" data-go="tab-dtc"><i class="ico" data-i="dtc" style="--ib:#636366"></i><span><b>Hibakódok</b><small id="dqS">Még nincs kiolvasva</small></span></button><button class="btn pri" id="dqRead">Olvasás</button></div>
+    <div class="adata" id="aData"></div>
+    <!-- régi azonosítók, rejtve (a kód hivatkozik rájuk) -->
+    <div class="hid"><span id="lvDtc"></span><canvas id="carSootC"></canvas><span id="carSootE"></span><span id="csHint"></span></div>
   </section>
 
   <!-- VEZETÉS -->
   <section class="page" id="tab-dash" data-title="Vezetés">
     <div class="drvbg" id="drvOl"><div class="carimg "><div class="cm"></div><svg viewBox="0 0 1400 471" aria-hidden="true"><path class="olz olzEng" d="M978 124 C1060 138 1120 150 1168 163 C1230 180 1270 192 1286 202 C1300 212 1309 222 1309 240 L1309 293"/><path class="olz olzEx" d="M10 300 C60 318 120 330 176 336"/></svg></div></div>
-    <button class="rbig" id="rBig" hidden data-go="tab-dpf"><span class="rbt" id="rBigT"></span><span class="rbs" id="rBigS"></span><span class="rbb"><i id="rBigB"></i></span></button>
+    <button class="rbig" id="rBig" hidden data-go="tab-dpf"><span class="rbt" id="rBigT"></span><span class="rbs" id="rBigS"></span><span class="rbb"><i id="rBigB"></i></span><i class="chev rbc"></i></button>
     <div class="dnote" id="dNote" aria-live="polite"></div>
-    <div class="dgrid"><div class="dt" data-slot="0"><span class="dl">–</span><div class="gw"><svg class="gz " viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b>–</b><small></small></span></div><span class="ds"></span></div><div class="dt" data-slot="1"><span class="dl">–</span><div class="gw"><svg class="gz " viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b>–</b><small></small></span></div><span class="ds"></span></div><div class="dt" data-slot="2"><span class="dl">–</span><div class="gw"><svg class="gz " viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b>–</b><small></small></span></div><span class="ds"></span></div><div class="dt" data-slot="3"><span class="dl">–</span><div class="gw"><svg class="gz " viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b>–</b><small></small></span></div><span class="ds"></span></div></div>
+    <div class="dgrid"><button class="dt" data-slot="0"><span class="dl">–</span><div class="gw"><svg class="gz " viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b>–</b><small></small></span></div><span class="ds"></span></button><button class="dt" data-slot="1"><span class="dl">–</span><div class="gw"><svg class="gz " viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b>–</b><small></small></span></div><span class="ds"></span></button><button class="dt" data-slot="2"><span class="dl">–</span><div class="gw"><svg class="gz " viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b>–</b><small></small></span></div><span class="ds"></span></button><button class="dt" data-slot="3"><span class="dl">–</span><div class="gw"><svg class="gz " viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b>–</b><small></small></span></div><span class="ds"></span></button></div>
     <div class="dchart"><div class="dch"><span id="dChartT">Kipufogó-hőfok</span><span class="note" id="dChartW">utolsó 3 perc</span><button class="sndq" id="sndQuick" aria-label="Motorhang menet közben" aria-pressed="false"><i></i></button></div><div class="dcw"><canvas id="drvC"></canvas></div></div>
     <div class="pane act p-main offline" id="d1">
       <div class="assist" id="warmCard" hidden><i class="dot"></i><div style="flex:1"><b id="warmT">Hideg motor</b><span id="warmS"></span><div class="bar"><b id="warmBar"></b></div></div></div>
@@ -1636,14 +1666,17 @@ setInterval(()=>{const live=S.mode==='ble'||S.mode==='demo',st=live&&S.lastData&
 
 // ---------- Regenerálás: előrejelzés, folyamat, vége ----------
 function avgSpeed(){const now=Date.now(),a=DRV.buf.filter(p=>now-p.t<600000&&p.sp!=null&&!isNaN(p.sp)).map(p=>p.sp);if(a.length<10)return null;const m=a.reduce((x,y)=>x+y,0)/a.length;return m>=12?m:null;}
+function hhmm(min){const d=new Date(Date.now()+min*60000);return d.toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});}
+function durTxt(min){if(min<1)return 'kevesebb mint 1 perc';if(min<60)return Math.round(min)+' perc';const h=Math.floor(min/60),m=Math.round(min%60);return h+' óra'+(m?' '+m+' perc':'');}
 function regenInfo(){const live=S.mode==='ble'||S.mode==='demo',v=S.v||{};if(!live)return null;
-  const regen=v.tBefore>450,f0=x=>S.mode==='demo'?fmt(x,1):String(Math.max(1,Math.round(x)));
-  if(regen){const L=DPF.left,P=DPF.prog;return {k:'on',t:'Regenerál – ne állítsd le a motort',s:(L!=null?'Még kb. '+f0(L)+' perc':'Az időbecslés pár perc múlva jön')+(P!=null?' · '+Math.round(P*100)+'% kész':''),p:P};}
-  if(DPF.lastEnd&&Date.now()-DPF.lastEnd.t<60000)return {k:'done',t:'Regenerálás véget ért',s:DPF.lastEnd.ok?'Rendben lefutott, '+fmt(DPF.lastEnd.min,1)+' perc alatt':'Megszakadt '+fmt(DPF.lastEnd.min,1)+' perc után'};
-  const pc=DRV.opts.soot.v(v);if(!(pc>=85))return null;
-  if(pc>=100)return {k:'pred',t:'Regenerálás bármikor indulhat',s:'A DPF elérte a küszöböt. Egy hosszabb, egyenletes út segít.'};
+  const regen=v.tBefore>450,kmF=x=>S.mode==='demo'?fmt(x,1):String(Math.max(1,Math.round(x)));
+  if(regen){const L=DPF.left,P=DPF.prog;return {k:'on',t:'Regenerál – ne állítsd le a motort',s:(L!=null?'Még kb. '+durTxt(L)+', vége '+hhmm(L)+' körül':'A hátralévő időt pár perc múlva tudom')+(P!=null?' · '+Math.round(P*100)+'% kész':''),p:P};}
+  if(DPF.lastEnd&&Date.now()-DPF.lastEnd.t<60000)return {k:'done',t:'Regenerálás véget ért',s:DPF.lastEnd.ok?'Rendben lefutott, '+durTxt(DPF.lastEnd.min)+' alatt':'Megszakadt '+durTxt(DPF.lastEnd.min)+' után'};
+  const pc=DRV.opts.soot.v(v);if(isNaN(pc))return null;
+  if(pc>=100)return {k:'pred',t:'Regenerálás bármikor indulhat',s:'A DPF elérte a küszöböt ('+Math.round(pc)+'%). Egy hosszabb, egyenletes út segít.'};
   const km=DPF.kmLeft,sp=avgSpeed()||(S.mode==='demo'?60:50),min=km!=null?km/sp*60:null;
-  return {k:'pred',t:'Hamarosan regenerál',s:min!=null?'Kb. '+f0(min)+' perc múlva ('+(S.mode==='demo'?fmt(km,1):Math.max(1,Math.round(km)))+' km)':Math.round(pc)+'% telítettség – a becsléshez még pár km kell'};}
+  const when=min!=null?'kb. '+durTxt(min)+' múlva, '+hhmm(min)+' körül ('+kmF(km)+' km)':Math.round(pc)+'% telítettség · a becsléshez még pár km kell';
+  return pc>=85?{k:'pred',t:'Hamarosan regenerál',s:when.charAt(0).toUpperCase()+when.slice(1)}:{k:'far',t:'Következő regenerálás',s:min!=null?when:Math.round(pc)+'% telítettség · becslés pár km után'};}
 function regenUpd(){const r=regenInfo(),b=$('rBig');if(!r){b.hidden=true;return r;}
   b.hidden=false;b.className='rbig '+r.k;if($('rBigT').textContent!==r.t)$('rBigT').textContent=r.t;if($('rBigS').textContent!==r.s)$('rBigS').textContent=r.s;
   $('rBigB').style.width=r.p!=null?Math.round(r.p*100)+'%':'0';b.querySelector('.rbb').hidden=r.k!=='on';return r;}
@@ -1651,7 +1684,7 @@ function regenDone(){const e=DPF.lastEnd;if(!e)return;$('rDoneS').textContent=e.
   const d=$('rDone');d.classList.toggle('bad',!e.ok);d.hidden=false;clearTimeout(regenDone.t);regenDone.t=setTimeout(()=>d.hidden=true,12000);}
 $('rDone').onclick=()=>$('rDone').hidden=true;
 // Vezetés: koppintható mezők és grafikon
-document.querySelectorAll('#tab-dash .dt').forEach((el,i)=>{el.setAttribute('role','button');el.tabIndex=0;el.onclick=()=>{const k=DRV.slots[i];navGo(/soot|egt/.test(k)?'tab-dpf':'pg-engine');};});
+document.querySelectorAll('#tab-dash .dt').forEach((el,i)=>{el.onclick=()=>{const k=DRV.slots[i];navGo(/soot|egt/.test(k)?'tab-dpf':'pg-engine');};});
 $('dNote').onclick=e=>{const n=e.target.closest('.dn');if(!n)return;const t=n.textContent;navGo(/hibakód/.test(t)?'tab-dtc':/regener|Turbó|Leállíthatod/i.test(t)?'tab-dpf':/Hideg|fordulat/.test(t)?'pg-engine':'tab-dpf');};
 document.querySelector('#tab-dash .dchart').addEventListener('click',e=>{if(e.target.closest('#sndQuick'))return;const o=$('optChart'),ks=[...o.options].map(x=>x.value);o.value=ks[(ks.indexOf(o.value)+1)%ks.length];o.dispatchEvent(new Event('change'));drvChart();});
 // ---------- Vezetés nézet: csak azt, amit az autó nem mutat ----------
@@ -1685,7 +1718,7 @@ function drvTiles(){const live=S.mode==='ble'||S.mode==='demo',v=live?S.v||{}:{}
     el.querySelector('.ds').textContent=DRV.slots[i]==='soot'&&ok?(v.tBefore>450?'regenerál':DPF.fcShort||''):DRV.slots[i]==='egt'&&ok?(x<250?'hideg szűrő':x<450?'normál':'regenerálási hőfok'):'';});}
 function drvUpdate(){const live=S.mode==='ble'||S.mode==='demo',v=S.v||{};
   drvTiles();
-  const rg=regenUpd();const ns=live?drvNotes().filter(n=>!(rg&&/egener/.test(n[1]))).slice(0,rg?1:2):[];const html=(ns.length?ns:rg?[]:[[live?'ok':'ok',live?'Minden rendben':'Nincs kapcsolat – koppints a kapszulára']]).map(n=>`<div class="dn ${n[0]}"><i></i><span>${n[1]}</span>${n[2]?`<em>${n[2]}</em>`:''}</div>`).join('');
+  const rg=regenUpd();const big=rg&&rg.k!=='far';const ns=live?drvNotes().filter(n=>!(rg&&/egener/.test(n[1]))).slice(0,big?1:2):[];const html=(ns.length?ns:big?[]:[[live?'ok':'ok',live?'Minden rendben':'Nincs kapcsolat – koppints a kapszulára']]).map(n=>`<div class="dn ${n[0]}"><i></i><span>${n[1]}</span>${n[2]?`<em>${n[2]}</em>`:''}</div>`).join('');
   if($('dNote').innerHTML!==html)$('dNote').innerHTML=html;
   const nowT=Date.now();if(live&&nowT-(DRV.lt||0)>900){DRV.lt=nowT;DRV.buf.push({t:nowT,b:DRV.opts.boost.v(v),e:v.tBefore,s:DRV.opts.soot.v(v),c:v.coolant,o:v.oilTemp,sp:v.speed});}
   while(DRV.buf.length&&nowT-DRV.buf[0].t>600000)DRV.buf.shift();
@@ -1730,7 +1763,7 @@ function navHideUpd(){const hide=autoOn()&&AUTO.driving&&NAV.tab==='drive'&&Date
 document.addEventListener('pointerdown',()=>{if(!document.body.classList.contains('navhide'))return;AUTO.peek=Date.now()+4000;navHideUpd();clearTimeout(AUTO.pt);AUTO.pt=setTimeout(navHideUpd,4050);},true);
 function alertUpd(){const live=S.mode==='ble'||S.mode==='demo',bar=$('alertBar'),pg=navCur();
   let a=live?carIssues().I.find(x=>/hideg motorral/.test(x.t)):null;const r=live?regenInfo():null;
-  if(!a&&r)a={lv:r.k==='done'?'ok':'warn',t:r.t,s:r.s};
+  if(!a&&r&&r.k!=='far')a={lv:r.k==='done'?'ok':'warn',t:r.t,s:r.s};
   if(!a||pg==='pg-car'||pg==='tab-dash'||(r&&pg==='tab-dpf'&&!/hideg/.test(a.t))){bar.hidden=true;return;}
   bar.hidden=false;bar.className='alertbar'+(a.lv==='bad'?'':a.lv==='ok'?' ok':' warn');if($('alertT').textContent!==a.t)$('alertT').textContent=a.t;if($('alertS').textContent!==a.s)$('alertS').textContent=a.s;}
 // Autó csempék, Eszközök és Előzmények összegzők
@@ -1781,14 +1814,20 @@ function carIssues(){const v=S.v||{},I=[];const has=x=>x!=null&&!isNaN(x);
   if(has(v.volt)&&v.volt<12.2)I.push({lv:'warn',t:'Alacsony akkufeszültség',s:`${fmt(v.volt,1)} V`});
   if(lim&&!(v.rpm>lim))I.push({lv:'warn',t:'Hideg motor',s:`${useOil?'olaj':'hűtővíz'} ${Math.round(T)} °C · maradj ${lim} alatt.`});
   return {I,soot,th,regen,T,n};}
+const AD=[['Motor',[['rpm','Fordulat','',0,'pg-engine'],['speed','Sebesség','km/h',0,'pg-engine'],['load','Terhelés','%',0,'pg-engine'],['coolant','Hűtővíz','°C',0,'pg-engine'],['oilTemp','Olaj','°C',0,'pg-engine'],['volt','Akku','V',1,'pg-engine'],['gear','Fokozat','',0,'pg-engine']]],
+  ['Levegő és turbó',[['_boost','Töltőnyomás','bar',2,'pg-engine'],['boostAbs','Abs. nyomás','bar',2,'pg-engine'],['map','Szívócső','kPa',0,'pg-engine'],['iat','Szívólevegő','°C',0,'pg-engine'],['baro','Légnyomás','kPa',0,'pg-engine']]],
+  ['Részecskeszűrő',[['_pct','Telítettség','%',0,'tab-dpf'],['sootMeas','Korom mért','g',1,'tab-dpf'],['sootCalc','Korom szám.','g',1,'tab-dpf'],['tBefore','DPF előtt','°C',0,'tab-dpf'],['tAfter','DPF után','°C',0,'tab-dpf'],['distRegen','Regen óta','km',0,'tab-dpf'],['timeRegen','Regen óta','perc',0,'tab-dpf'],['ash','Hamu','g',1,'tab-dpf'],['regenInt','Megszakadt','db',0,'tab-dpf'],['regenDur','Regen hossza','s',0,'tab-dpf'],['_kmleft','Köv. regen','km',0,'tab-dpf'],['_last','Utolsó regen','napja',0,'pg-regen']]]];
+(function(){$('aData').innerHTML=AD.map(([g,it],gi)=>it.map(([k,l,u,d,go])=>`<button class="adc g${gi}" data-go="${go}" data-k="${k}"><small>${l}</small><b>–<i>${u}</i></b></button>`).join('')).join('');
+  $('aData').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>navGo(b.dataset.go));
+  $('dqRead').onclick=()=>{$('btnReadDtc').click();setTimeout(dtcQ,800);setTimeout(dtcQ,3000);};})();
+function dtcQ(){const n=S.dtc==null?null:S.dtc.length;$('dqS').textContent=n==null?'Még nincs kiolvasva – nyomd meg az Olvasást':n===0?'Nincs tárolt hibakód':n+' hibakód: '+S.dtc.slice(0,3).join(', ')+(n>3?'…':'');$('dtcQ').className='dtcq'+(n?' bad':n===0?' ok':'');}
 function carTiles(){const live=S.mode==='ble'||S.mode==='demo',v=live?S.v||{}:{},has=x=>x!=null&&!isNaN(x),T=cv('--txt');
   const soot=has(v.sootMeas)?v.sootMeas:v.sootCalc;let th=SOOT_MAX*0.92;try{th=regenThreshold().g;}catch(e){}
-  const pc=has(soot)?100*soot/th:NaN,regen=v.tBefore>450,pcol=regen||pc>=80?(pc>=100?COL.hot:COL.warm):T,b=boostNow(v);
-  const set=(id,x,dec,col,frac,sub)=>{const ok=has(x);$('cv'+id).textContent=ok?fmt(x,dec):'–';const el=$('cg'+id);el.style.setProperty('--c',ok?col:'var(--dim)');gz(el.querySelector('.gw'),ok?frac:NaN,ok?col:'');$('cs'+id).textContent=sub||'';};
-  set('Dpf',pc,0,pcol,pc/100,regen?'regenerál':has(soot)?(DPF.fcShort||fmt(soot,1)+' g korom'):'');
-  set('Boost',has(b)?Math.max(0,b):NaN,2,T,(b||0)/2.4,'');
-  set('Cool',v.coolant,0,has(v.coolant)?tempCol(v.coolant,70,110):'',(v.coolant-40)/80,has(v.coolant)?(v.coolant<70?'hideg':v.coolant<110?'üzemmeleg':'túl meleg'):'');
-  set('Oil',v.oilTemp,0,has(v.oilTemp)?tempCol(v.oilTemp,70,130):'',(v.oilTemp-40)/100,has(v.oilTemp)?(v.oilTemp<70?'hideg':v.oilTemp<130?'üzemmeleg':'túl meleg'):'');
+  const pc=has(soot)?100*soot/th:NaN,regen=v.tBefore>450,b=boostNow(v),pcol=regen||pc>=80?(pc>=100?COL.hot:COL.warm):T;
+  const val=k=>k==='_kmleft'?(DPF.kmLeft!=null?DPF.kmLeft:NaN):k==='_last'?(()=>{const a=regenLogAll();return a.length?(Date.now()-a[a.length-1].t)/864e5:NaN;})():k==='_boost'?(has(b)?Math.max(0,b):NaN):k==='_pct'?pc:k==='boostAbs'?(has(v.boostAbs)?v.boostAbs:NaN):v[k];
+  const col=(k,x)=>k==='coolant'?tempCol(x,70,110):k==='oilTemp'?tempCol(x,70,130):k==='volt'?(x<12?COL.hot:x<12.6?COL.warm:T):k==='_pct'?(regen||x>=80?(x>=100?COL.hot:COL.warm):T):(k==='tBefore'||k==='tAfter')&&x>450?COL.warm:k==='regenInt'&&x>0?COL.warm:T;
+  $('aData').querySelectorAll('.adc').forEach(c=>{const k=c.dataset.k,x=val(k),ok=has(x);const bb=c.querySelector('b');const t=ok?fmt(x,+AD.flatMap(g=>g[1]).find(i=>i[0]===k)[3]):'–';if(bb.firstChild.nodeValue!==t)bb.firstChild.nodeValue=t;bb.style.color=ok?col(k,x):'';c.classList.toggle('na',!ok);});
+  dtcQ();
   gz($('gvCool').closest('.gw'),has(v.coolant)?(v.coolant-40)/80:NaN,has(v.coolant)?tempCol(v.coolant,70,110):'');$('gvCool').textContent=has(v.coolant)?Math.round(v.coolant):'–';
   gz($('gvOil').closest('.gw'),has(v.oilTemp)?(v.oilTemp-40)/100:NaN,has(v.oilTemp)?tempCol(v.oilTemp,70,130):'');$('gvOil').textContent=has(v.oilTemp)?Math.round(v.oilTemp):'–';
   gz($('gvDpf').closest('.gw'),pc/100,has(pc)?pcol:'');$('gvDpf').textContent=has(pc)?Math.round(pc):'–';
@@ -1802,7 +1841,7 @@ function navRefresh(){
   if(!live){h.className='hero';$('heroT').textContent=busy?'Csatlakozás…':'Nincs kapcsolat';$('heroS').textContent=busy?'Kövesd a lépéseket a csatlakozás lapon.':'Csatlakozz az adapterhez, vagy próbáld ki a demót.';
     ['lvDpf','lvEng','lvBoost'].forEach(x=>lv(x,'–'));}
   else{const r=carIssues(),top=r.I[0],rg=regenInfo();
-    if(rg&&(!top||top.lv!=='bad')){h.className='hero '+(rg.k==='done'?'ok':'warn');$('heroT').textContent=rg.t;$('heroS').textContent=rg.s;}
+    if(rg&&rg.k!=='far'&&(!top||top.lv!=='bad')){h.className='hero '+(rg.k==='done'?'ok':'warn');$('heroT').textContent=rg.t;$('heroS').textContent=rg.s;}
     else if(top){h.className='hero '+top.lv;$('heroT').textContent=top.t;$('heroS').textContent=top.s+(r.I.length>1?' Továbbá: '+r.I.slice(1).map(x=>x.t.toLowerCase()).join(', ')+'.':'');}
     else{h.className='hero ok';$('heroT').textContent='Minden rendben';const has=x=>x!=null&&!isNaN(x);
       $('heroS').textContent=[has(r.T)?'bemelegedett motor':null,has(r.soot)?`DPF ${Math.round(100*r.soot/r.th)}%`:null,S.dtc?'nincs hibakód':'kódok még nincsenek kiolvasva'].filter(Boolean).join(' · ');}
@@ -1973,7 +2012,7 @@ function tick(){
   try{dpfUpdate(v,soot,regen);}catch(e){console.error(e);}
   if(regen!==S.regen){if(S.regen&&!regen)try{regenDone();}catch(e){}S.regen=regen;$('regenBanner').classList.toggle('show',regen);
     if($('optSpeech').checked&&'speechSynthesis' in window){try{speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(regen?'Regenerálás indult. Ne állítsd le a motort.':'Regenerálás befejeződött.'),{lang:'hu-HU'}));}catch(e){}}}
-  if(!isNaN(soot)&&soot!=null&&Date.now()-(S.histT||0)>=380){S.histT=Date.now();S.hist.push(soot);if(S.hist.length>150)S.hist.shift();drawLine('sootChart',S.hist,0,SOOT_MAX,cv('--teal'));drawLine('carSootC',S.hist,0,SOOT_MAX,cv('--teal'));try{sootThr();}catch(e){}$('carSootE').hidden=S.hist.length>1;}
+  if(!isNaN(soot)&&soot!=null&&Date.now()-(S.histT||0)>=380){S.histT=Date.now();S.hist.push(soot);if(S.hist.length>150)S.hist.shift();drawLine('sootChart',S.hist,0,SOOT_MAX,cv('--teal'));drawLine('carSootC',S.hist,0,SOOT_MAX,cv('--teal'));try{sootThr();}catch(e){}}
   // sáv
   const strip=$('dashStrip');const n=S.dtc?S.dtc.length:null;
   const parts=[];parts.push(n==null?'Kódok: nincs olvasva':n===0?'Nincs hibakód':`${n} hibakód`);

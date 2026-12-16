@@ -43,3 +43,7 @@ Egyik oldal sem görgethető (Bluefy-ban kb. 390×650 hasznos terület is elég)
 - Autórajz: a felhasználó saját vonalrajza (icons/octavia.png, átlátszó maszk, a téma szövegszínével rajzolva); a Vezetés hátterében halványan, az indulóképen balról jobbra előtűnik. Az állapotzónák (motortér, kipufogó) SVG-rétegként fölötte.
 - Menet közben semmi sincs tiltva. A Vezetés mezői, jegyzetei és grafikonja koppinthatók (mező → részletes oldal, grafikon → következő grafikontípus).
 - Regenerálás: nagy kártya a Vezetés tetején: előrejelzés („Hamarosan regenerál · kb. X perc múlva (Y km)”, az átlagsebességből), folyamat („még kb. X perc · N% kész” csíkkal), vége (zöld). A végén középen nagy „Regenerálás véget ért” ablak (12 mp, koppintásra bezárul). Más oldalakon a figyelmeztető sáv mutatja.
+
+## 2026-12-16 d
+- Autó oldal: adattömör áttekintés. Felül állapot, alatta Hibakódok sor saját Olvasás gombbal (eredmény: darabszám + első kódok), majd minden elérhető érték 4 oszlopos rácsban (24 cella, csoportonként színes felső csík: kék motor, lila levegő/turbó, kékeszöld DPF); minden cella koppintható.
+- Vezetés: a 4 mező valódi gomb (›), a regenerálás mindig látszik felül: messze (kompakt: mikor, hány km, óra:perc), hamarosan/közben/vége (nagy).
