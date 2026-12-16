@@ -81,3 +81,6 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - Figyelmeztető sáv: --s1 alap, bal oldali lágy fényfolt (piros = veszély, narancs = figyelmeztetés, zöld = rendben), 20 px sarok; nappal .3, éjjel .26 erősség.
 - Hibakódok: a lista/üres állapot kitöltő kártyában (24 px); fekvőben a gombok fix magasak.
 - Régi hang: a hangkártyák kitöltik a helyet. Regenerálások: a lista kártyája kitölti a maradékot, nem lóg ki 844×330-ban.
+
+## 2026-12-16 l: Megjelenés (2/4)
+- A Téma választó helyett 4 nagy kártya (2×2, fekvőben 4×1) kis előnézettel: Automatikus (átlósan félig nappali/félig sötét), Sötét, Nappali, Éjszakai. Kiválasztott = kék keret. A #optTheme rejtve marad, a kártyák azt állítják (mp_theme).

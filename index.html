@@ -1032,6 +1032,26 @@ html[data-theme=day] .alertbar{--glo:.3}html[data-theme=night] .alertbar{--glo:.
 #s2 .prof{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;border-radius:24px;padding:16px}
 #pg-regen .regl{display:flex;flex-direction:column;min-height:0;overflow:hidden;flex:1 1 0}#regenLog{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
 @media (orientation:landscape) and (max-height:560px){#tab-dtc .connect .btn{flex:0 0 auto;min-height:52px}}
+/* ---- 2026-12-16 l: Megjelenés – témakártyák ---- */
+#pg-setlook>.group{display:none}
+#pg-setlook.act{display:flex;flex-direction:column}
+.thg{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:10px}
+.thc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:0;border:0;border-radius:24px;background:var(--s1);color:var(--txt);padding:10px 10px 12px;text-align:left;font:inherit;box-shadow:inset 0 0 0 2px transparent;transition:transform .15s var(--ease),box-shadow .2s var(--ease)}
+.thc:active{transform:scale(.97)}
+.thc.act{box-shadow:inset 0 0 0 2.5px var(--tint)}
+.thc b{font-size:16px;margin:6px 4px 0}.thc small{font-size:12px;color:var(--soft);margin:0 4px;line-height:1.3}
+.thp{position:relative;flex:1 1 0;min-height:40px;width:100%;border-radius:16px;background:var(--pbg);overflow:hidden;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;padding:10px}
+.thp i{border-radius:10px;background:var(--pc)}.thp i:first-child{grid-column:1/-1;background:var(--pc);box-shadow:inset 0 0 0 0 transparent;position:relative}
+.thp i:first-child::after{content:'';position:absolute;left:10px;top:50%;width:34%;height:6px;margin-top:-3px;border-radius:3px;background:var(--pt)}
+.thp i:nth-child(2)::after,.thp i:nth-child(3)::after{content:''}
+.thp i:nth-child(3){background:var(--pa)}
+.thp[data-t=dark]{--pbg:#000;--pc:#1C1C1E;--pt:#fff;--pa:#3A2A10}
+.thp[data-t=day]{--pbg:#F2F2F7;--pc:#fff;--pt:#000;--pa:#F5E1C8}
+.thp[data-t=night]{--pbg:#0A0A0B;--pc:#141416;--pt:#A9A9AE;--pa:#241B0E}
+.thp[data-t=auto]{--pbg:#F2F2F7;--pc:#fff;--pt:#000;--pa:#F5E1C8}
+.thp[data-t=auto]::after{content:'';position:absolute;inset:0;z-index:2;background:linear-gradient(#1C1C1E,#1C1C1E) 10px 10px/calc(100% - 20px) calc(50% - 13px) no-repeat,linear-gradient(#3A2A10,#3A2A10) right 10px bottom 10px/calc(50% - 13px) calc(50% - 13px) no-repeat,#000;clip-path:polygon(64% 0,100% 0,100% 100%,40% 100%)}
+html[data-theme=day] .thc{box-shadow:inset 0 0 0 1px var(--line)}html[data-theme=day] .thc.act{box-shadow:inset 0 0 0 2.5px var(--tint)}
+@media (orientation:landscape) and (max-height:560px){.thg{grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(0,1fr)}.thc small{display:none}}
 </style>
 </head>
 <body>
@@ -1256,6 +1276,12 @@ html[data-theme=day] .alertbar{--glo:.3}html[data-theme=night] .alertbar{--glo:.
   </section>
   <section class="page scr" id="pg-setlook" data-title="Megjelenés">
     <div class="group"><label class="li"><i class="ico" data-i="sun" style="--ib:#5E5CE6"></i><span class="lt">Téma</span><select id="optTheme"><option value="auto">Automatikus</option><option value="dark">Sötét</option><option value="day">Nappali (világos)</option><option value="night">Éjszakai (tompított)</option></select></label></div>
+    <div class="thg" id="themeGrid">
+      <button class="thc" data-v="auto"><span class="thp" data-t="auto"><i></i><i></i><i></i></span><b>Automatikus</b><small>napszak szerint vált</small></button>
+      <button class="thc" data-v="dark"><span class="thp" data-t="dark"><i></i><i></i><i></i></span><b>Sötét</b><small>alkonyatkor és alagútban</small></button>
+      <button class="thc" data-v="day"><span class="thp" data-t="day"><i></i><i></i><i></i></span><b>Nappali</b><small>világos, napsütésben is olvasható</small></button>
+      <button class="thc" data-v="night"><span class="thp" data-t="night"><i></i><i></i><i></i></span><b>Éjszakai</b><small>tompított, nem vakít</small></button>
+    </div>
     <p class="gnote" id="themeNow"></p>
   </section>
   <section class="page scr" id="pg-setdrv" data-title="Vezetés nézet">
@@ -2583,6 +2609,11 @@ function area(id,vals){const F=fitC($(id));if(!F)return;const {g,W,H}=F;if(vals.
   g.textAlign='center';vals.forEach((x,k)=>{const [a,b]=P[k],xa=Math.min(W-14,Math.max(14,a));g.fillStyle=x.c||cv('--txt');g.beginPath();g.arc(a,b,3.5,0,7);g.fill();
     g.font='600 '+fs+'px -apple-system,system-ui,sans-serif';g.fillStyle=cv('--txt');g.fillText(x.l,xa,b-8);
     if(x.d){g.font='500 '+(fs-2)+'px -apple-system,system-ui,sans-serif';g.fillStyle=cv('--dim');g.fillText(x.d,xa,H-3);}});}
+
+/* 2026-12-16 l: témakártyák a Megjelenésben (a #optTheme választó marad, rejtve) */
+(function(){const G=$('themeGrid');if(!G)return;const sync=()=>G.querySelectorAll('.thc').forEach(b=>{const on=b.dataset.v===$('optTheme').value;b.classList.toggle('act',on);b.setAttribute('aria-pressed',on);});
+  G.querySelectorAll('.thc').forEach(b=>b.onclick=()=>{$('optTheme').value=b.dataset.v;$('optTheme').dispatchEvent(new Event('change'));sync();});
+  $('optTheme').addEventListener('change',sync);sync();})();
 </script>
 </body>
 </html>
