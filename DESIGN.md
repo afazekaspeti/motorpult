@@ -62,3 +62,6 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - 8 közepes csempe (2 oszlop; fekvőben 4): hűtővíz, olaj, DPF telítettség, töltőnyomás, akku, DPF előtti hőfok, mért korom, km a legutóbbi regenerálás óta. Nagy szám, felül felirat, színes csík nincs.
 - Alatta „Összes érték” lenyíló: mind a 24 érték 4 oszlopban (fekvőben 8); nyitva a 8 csempe helyére kerül. Minden cella koppintható, a részletes oldalra visz.
 - Fekvőben: felül állapot | Hibakódok egymás mellett, alatta a csempék.
+
+## 2026-12-16 h: osztásvonalas órák (3. lépés)
+- Minden 240°-os óra (Vezetés, Motor, DPF) vonásokra bontva: egy közös SVG-maszk (#gzTk, kb. 46 vonás) a régi ívre; a vonások a mért értékig a jelentésszínnel telnek, a többi halvány (sötétben --s3, nappal #D1D1D6). Vonalvastagság 10, egyenes végek.

@@ -964,6 +964,10 @@ html[data-theme=night] nav#tabbar{box-shadow:none}
   #pg-car #aData{grid-column:1/-1;grid-row:2;width:auto}#pg-car #aAllAcc{grid-column:1/-1;grid-row:3;width:auto}
   #pg-car:has(#aAllAcc.open) #aAllAcc{grid-row:2/4}
 }
+/* ---- 2026-12-16 h: osztásvonalas órák ---- */
+.gz.tk .gzt,.gz.tk .gzv{stroke-width:10;stroke-linecap:butt}
+.gz.tk .gzt{stroke:var(--s3)}
+html[data-theme=day] .gz.tk .gzt{stroke:#D1D1D6}
 </style>
 </head>
 <body>
@@ -2485,6 +2489,13 @@ buildAllGauges();
 if(!navigator.bluetooth)$('bleWarn').hidden=false;
 renderMap();renderPerfHist();renderRegenLog();
 navShow('pg-car');setTimeout(()=>{$('splash').classList.add('out');setTimeout(()=>{$('splash').remove();if(S.mode!=='ble'&&S.mode!=='demo')openSheet();},350);},matchMedia('(prefers-reduced-motion:reduce)').matches?100:1500);
+
+/* 2026-12-16 h: osztásvonalas órák – az ívet vonásokra bontó maszk */
+(function(){const NS='http://www.w3.org/2000/svg',A='M21.9 72A44 44 0 1 1 98.1 72';
+  const d=document.createElementNS(NS,'svg');d.setAttribute('width','0');d.setAttribute('height','0');d.setAttribute('aria-hidden','true');d.style.position='absolute';
+  d.innerHTML='<defs><mask id="gzTk" maskUnits="userSpaceOnUse" x="-10" y="-10" width="140" height="110"><path d="'+A+'" pathLength="100" fill="none" stroke="#fff" stroke-width="20" stroke-dasharray="1.1 2.2"/></mask></defs>';
+  document.body.appendChild(d);
+  document.querySelectorAll('svg.gz').forEach(sv=>{if(sv.querySelector('g[mask]'))return;const g=document.createElementNS(NS,'g');g.setAttribute('mask','url(#gzTk)');[...sv.querySelectorAll('.gzt,.gzv')].forEach(p=>g.appendChild(p));sv.insertBefore(g,sv.firstChild);sv.classList.add('tk');});})();
 </script>
 </body>
 </html>
