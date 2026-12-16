@@ -175,3 +175,11 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 ## 2026-12-16 y: Gázpedál közvetlenül a Motorhang oldalon
 - A lejátszó kártya „Gázpedál” gombja (#spPedal) már nem visz külön oldalra: nyomva tartva maga a pedál (PEDAL.down), elengedve visszaesik alapjáratra. Ha a hang nem szól, az első nyomás elindítja. Nyomás közben kék háttér.
 - pedalActive() mostantól a Motorhang oldalon is igaz, ha ott használtad a gombot (PEDAL.snd); az oldal elhagyásakor visszaáll a normál (demó/élő) fordulatra. Élő Bluetooth-kapcsolatnál nem működik (a valódi gázpedál számít).
+
+## 2026-12-17 z: Egy forrás a DPF-állapotnak (az átvilágítás 1. lépése)
+- Az átvilágítás (dizájnkutatás doksi) legnagyobb hibája: ugyanaz a DPF-állapot oldalanként más számmal és mondattal jelent meg (a „Minden rendben” sor a maximumhoz, a többi a tanult küszöbhöz viszonyított; négy helyen külön megírt szövegek), sok szöveg „…”-val levágva.
+- Új közös függvény: dpfState() → {k: on | done | ready | soon | far, pct, n, t (cím), line (sor), line2 (sor a nagy szám mellé), main (DPF oldal fő szövege)}. Ezt használja: regenerálás-kártya (regenInfo), figyelmeztető sáv, Autó állapot és figyelmeztetések, „Minden rendben” sor, Vezetés jegyzet és DPF-csempe, DPF oldal (fcMain, regenProg).
+- Km-szöveg egységesen dpfKm(): 1 km alatt „1 km-en belül”, 10 alatt egy tizedes, felette 10-re kerekítve.
+- Rövid, előre megírt szövegek (nincs „…”): „Hamarosan regenerál”, „Regenerálás bármikor indulhat” / „Bármikor indulhat”, „Regenerál – ne állítsd le”, „Még kb. X perc · Y% kész”, „Hamarosan kész”. A nagy szám elmarad, ha nem hordoz információt (küszöb felett, illetve 99,5% kész fölött), így a cím nem vágódik.
+- Autó piros sáv: „Továbbá: …” felsorolás helyett „· +N további”. Hibakódok sor: „Még nincs kiolvasva”. DPF oldal alsó sora rövidítve („Küszöb 22,1 g · egy hosszabb út segít”, „X g/100 km · küszöb Y g (tanult/becsült)”).
+- Teszt: egy pillanatban minden helyen ugyanaz a % és mondat; 390 és 844 szélességen egyik figyelt szöveg (rBigT/S, heroT/S, alertT/S, dqS, fcMain/Sub) sem lóg túl.
