@@ -65,3 +65,8 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 
 ## 2026-12-16 h: osztásvonalas órák (3. lépés)
 - Minden 240°-os óra (Vezetés, Motor, DPF) vonásokra bontva: egy közös SVG-maszk (#gzTk, kb. 46 vonás) a régi ívre; a vonások a mért értékig a jelentésszínnel telnek, a többi halvány (sötétben --s3, nappal #D1D1D6). Vonalvastagság 10, egyenes végek.
+
+## 2026-12-16 i: fénylő regenerálás-kártya (4. lépés)
+- #rBig kompakt: bal oldalt nagy szám (#rBigN: telítettség % vagy regeneráláskor a kész %), jobbra cím + egy rövid sor (legfeljebb 2 sor). Vége állapotban nincs szám.
+- Háttér --s1, mögötte bal oldalról induló lágy fényfolt: narancs = hamarosan/közben, zöld = vége, nincs fény = messze. Erősség: sötét .55 (közben .75), nappal .32, éjszakai .28 (tompított).
+- A felszabadult helyet a 4 óra kapja (állva a grafikon kisebb, az üres alsor eltűnik), így az órák kb. 50%-kal nagyobbak.

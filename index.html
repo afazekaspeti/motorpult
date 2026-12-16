@@ -968,6 +968,27 @@ html[data-theme=night] nav#tabbar{box-shadow:none}
 .gz.tk .gzt,.gz.tk .gzv{stroke-width:10;stroke-linecap:butt}
 .gz.tk .gzt{stroke:var(--s3)}
 html[data-theme=day] .gz.tk .gzt{stroke:#D1D1D6}
+/* ---- 2026-12-16 i: fénylő regenerálás-kártya ---- */
+#tab-dash .rbig,#tab-dash .rbig.far,#tab-dash .rbig.on,#tab-dash .rbig.done{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;row-gap:2px;align-items:center;padding:12px 38px 12px 18px;background:var(--s1);overflow:hidden;isolation:isolate}
+#tab-dash .rbig::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 140% at 8% 50%,var(--glow,transparent) 0%,transparent 62%);opacity:var(--glo,.55);transition:opacity .4s var(--ease)}
+#tab-dash .rbig.pred,#tab-dash .rbig.on{--glow:var(--amber)}
+#tab-dash .rbig.on{--glo:.75}
+#tab-dash .rbig.done{--glow:var(--ok)}
+#tab-dash .rbig.far{--glow:transparent}
+html[data-theme=night] #tab-dash .rbig{--glo:.28}html[data-theme=night] #tab-dash .rbig.on{--glo:.38}
+html[data-theme=day] #tab-dash .rbig{--glo:.32}html[data-theme=day] #tab-dash .rbig.on{--glo:.42}
+.rbn{grid-column:1;grid-row:1/3;font:700 46px/1 var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--txt)}
+.rbig.pred .rbn,.rbig.on .rbn{color:var(--amber)}
+.rbig.nonum .rbn{display:none}.rbig.nonum .rbt,.rbig.nonum .rbs{grid-column:1/-1}
+#tab-dash .rbig .rbt,#tab-dash .rbig.far .rbt{grid-column:2;font:700 18px/1.2 var(--font);color:var(--txt);letter-spacing:-.01em}
+#tab-dash .rbig .rbs,#tab-dash .rbig.far .rbs{grid-column:2;font:500 14px/1.3 var(--font);color:var(--soft);opacity:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#tab-dash .rbig.far .rbn{font-size:32px}
+#tab-dash .rbig .rbb{grid-column:1/-1;margin-top:8px}
+@media (orientation:landscape) and (max-height:560px){#tab-dash .rbig{padding:8px 38px 8px 16px}.rbn{font-size:34px}#tab-dash .rbig .rbs{-webkit-line-clamp:1}}
+#tab-dash .dt{padding:8px 10px}
+#tab-dash .dt .ds:empty{display:none}
+#tab-dash .dt .dl{font-size:13px}
+@media (orientation:portrait){#tab-dash .dgrid{flex:4.2 1 0!important}}
 </style>
 </head>
 <body>
@@ -994,7 +1015,7 @@ html[data-theme=day] .gz.tk .gzt{stroke:#D1D1D6}
   <!-- VEZETÉS -->
   <section class="page" id="tab-dash" data-title="Vezetés">
     <div class="drvbg" id="drvOl"><div class="carimg "><div class="cm"></div><svg viewBox="0 0 1400 471" aria-hidden="true"><path class="olz olzEng" d="M978 124 C1060 138 1120 150 1168 163 C1230 180 1270 192 1286 202 C1300 212 1309 222 1309 240 L1309 293"/><path class="olz olzEx" d="M10 300 C60 318 120 330 176 336"/></svg></div></div>
-    <button class="rbig" id="rBig" hidden data-go="tab-dpf"><span class="rbt" id="rBigT"></span><span class="rbs" id="rBigS"></span><span class="rbb"><i id="rBigB"></i></span><i class="chev rbc"></i></button>
+    <button class="rbig" id="rBig" hidden data-go="tab-dpf"><span class="rbn" id="rBigN"></span><span class="rbt" id="rBigT"></span><span class="rbs" id="rBigS"></span><span class="rbb"><i id="rBigB"></i></span><i class="chev rbc"></i></button>
     <div class="dnote" id="dNote" aria-live="polite"></div>
     <div class="dgrid"><button class="dt" data-slot="0"><span class="dl">–</span><div class="gw"><svg class="gz " viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b>–</b><small></small></span></div><span class="ds"></span></button><button class="dt" data-slot="1"><span class="dl">–</span><div class="gw"><svg class="gz " viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b>–</b><small></small></span></div><span class="ds"></span></button><button class="dt" data-slot="2"><span class="dl">–</span><div class="gw"><svg class="gz " viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b>–</b><small></small></span></div><span class="ds"></span></button><button class="dt" data-slot="3"><span class="dl">–</span><div class="gw"><svg class="gz " viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b>–</b><small></small></span></div><span class="ds"></span></button></div>
     <div class="dchart"><div class="dch"><span id="dChartT">Kipufogó-hőfok</span><span class="note" id="dChartW">utolsó 3 perc</span><button class="sndq" id="sndQuick" aria-label="Motorhang menet közben" aria-pressed="false"><i></i></button></div><div class="dcw"><canvas id="drvC"></canvas></div></div>
@@ -1749,15 +1770,16 @@ function hhmm(min){const d=new Date(Date.now()+min*60000);return d.toLocaleTimeS
 function durTxt(min){if(min<1)return 'kevesebb mint 1 perc';if(min<60)return Math.round(min)+' perc';const h=Math.floor(min/60),m=Math.round(min%60);return h+' óra'+(m?' '+m+' perc':'');}
 function regenInfo(){const live=S.mode==='ble'||S.mode==='demo',v=S.v||{};if(!live)return null;
   const regen=v.tBefore>450,kmF=x=>S.mode==='demo'?fmt(x,1):String(Math.max(1,Math.round(x)));
-  if(regen){const L=DPF.left,P=DPF.prog;return {k:'on',t:'Regenerál – ne állítsd le a motort',s:(L!=null?'Még kb. '+durTxt(L)+', vége '+hhmm(L)+' körül':'A hátralévő időt pár perc múlva tudom')+(P!=null?' · '+Math.round(P*100)+'% kész':''),p:P};}
-  if(DPF.lastEnd&&Date.now()-DPF.lastEnd.t<60000)return {k:'done',t:'Regenerálás véget ért',s:DPF.lastEnd.ok?'Rendben lefutott, '+durTxt(DPF.lastEnd.min)+' alatt':'Megszakadt '+durTxt(DPF.lastEnd.min)+' után'};
+  if(regen){const L=DPF.left,P=DPF.prog;return {k:'on',n:P!=null?Math.round(P*100)+'%':'',s2:L!=null?'Még kb. '+durTxt(L)+' · vége '+hhmm(L)+' körül · ne állítsd le':'Ne állítsd le a motort, vezess tovább',t:'Regenerál – ne állítsd le a motort',s:(L!=null?'Még kb. '+durTxt(L)+', vége '+hhmm(L)+' körül':'A hátralévő időt pár perc múlva tudom')+(P!=null?' · '+Math.round(P*100)+'% kész':''),p:P};}
+  if(DPF.lastEnd&&Date.now()-DPF.lastEnd.t<60000)return {k:'done',n:'',s2:DPF.lastEnd.ok?'Rendben lefutott, '+durTxt(DPF.lastEnd.min)+' alatt':'Megszakadt '+durTxt(DPF.lastEnd.min)+' után',t:'Regenerálás véget ért',s:DPF.lastEnd.ok?'Rendben lefutott, '+durTxt(DPF.lastEnd.min)+' alatt':'Megszakadt '+durTxt(DPF.lastEnd.min)+' után'};
   const pc=DRV.opts.soot.v(v);if(isNaN(pc))return null;
-  if(pc>=100)return {k:'pred',t:'Regenerálás bármikor indulhat',s:'A DPF elérte a küszöböt ('+Math.round(pc)+'%). Egy hosszabb, egyenletes út segít.'};
+  if(pc>=100)return {k:'pred',n:Math.round(pc)+'%',s2:'Elérte a küszöböt · egy hosszabb út segít',t:'Regenerálás bármikor indulhat',s:'A DPF elérte a küszöböt ('+Math.round(pc)+'%). Egy hosszabb, egyenletes út segít.'};
   const km=DPF.kmLeft,sp=avgSpeed()||(S.mode==='demo'?60:50),min=km!=null?km/sp*60:null;
   const when=min!=null?'kb. '+durTxt(min)+' múlva, '+hhmm(min)+' körül ('+kmF(km)+' km)':Math.round(pc)+'% telítettség · a becsléshez még pár km kell';
-  return pc>=85?{k:'pred',t:'Hamarosan regenerál',s:when.charAt(0).toUpperCase()+when.slice(1)}:{k:'far',t:'Következő regenerálás',s:min!=null?when:Math.round(pc)+'% telítettség · becslés pár km után'};}
+  const w2=min!=null?'Kb. '+durTxt(min)+' múlva · '+hhmm(min)+' körül · '+kmF(km)+' km':'Becslés pár km után';
+  return pc>=85?{k:'pred',n:Math.round(pc)+'%',s2:w2,t:'Hamarosan regenerál',s:when.charAt(0).toUpperCase()+when.slice(1)}:{k:'far',n:Math.round(pc)+'%',s2:w2,t:'Következő regenerálás',s:min!=null?when:Math.round(pc)+'% telítettség · becslés pár km után'};}
 function regenUpd(){const r=regenInfo(),b=$('rBig');if(!r){b.hidden=true;return r;}
-  b.hidden=false;b.className='rbig '+r.k;if($('rBigT').textContent!==r.t)$('rBigT').textContent=r.t;if($('rBigS').textContent!==r.s)$('rBigS').textContent=r.s;
+  b.hidden=false;b.className='rbig '+r.k;if($('rBigT').textContent!==r.t)$('rBigT').textContent=r.t;const s2=r.s2||r.s,n=r.n||'';if($('rBigS').textContent!==s2)$('rBigS').textContent=s2;if($('rBigN').textContent!==n)$('rBigN').textContent=n;b.classList.toggle('nonum',!n);
   $('rBigB').style.width=r.p!=null?Math.round(r.p*100)+'%':'0';b.querySelector('.rbb').hidden=r.k!=='on';return r;}
 function regenDone(){const e=DPF.lastEnd;if(!e)return;$('rDoneS').textContent=e.ok?'A részecskeszűrő kitisztult ('+fmt(e.min,1)+' perc). Most már leállíthatod a motort.':'A regenerálás megszakadt '+fmt(e.min,1)+' perc után. Legközelebb vezess tovább, amíg befejeződik.';
   const d=$('rDone');d.classList.toggle('bad',!e.ok);d.hidden=false;clearTimeout(regenDone.t);regenDone.t=setTimeout(()=>d.hidden=true,12000);}
