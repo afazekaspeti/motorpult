@@ -739,7 +739,6 @@ html[data-theme=night] .banner,html[data-theme=night] .alertbar span{color:#B08E
 }
 /* elavult adat + menet közben tiltott */
 body.stale .dv b,body.stale .chip b,body.stale .tv b,body.stale .ctv b,body.stale .gzv{opacity:.35}
-body.moving #btnClearDtc,body.moving #btnCon,body.moving [data-act],body.moving #btnSaveCar,body.moving #btnReprobe{opacity:.35}
 /* legalább 44 px-es érintési felület */
 .gear{width:40px;height:40px;position:relative}.gear::after,button.pill::after{content:'';position:absolute;inset:-4px}
 button.pill{position:relative;min-height:36px}
@@ -799,6 +798,46 @@ button.pill{position:relative;min-height:36px}
   #pg-pedal .pedal{height:min(200px,50vh)!important;flex:0 0 30%!important}
   .drvbg{top:58%}
 }
+/* ===== 2026-12-16 c: saját autórajz, nagy regenerálás-üzenetek ===== */
+.carimg{position:relative;width:100%;aspect-ratio:1400/471}
+.carimg .cm{position:absolute;inset:0;background:var(--txt);-webkit-mask:url(icons/octavia.png) center/contain no-repeat;mask:url(icons/octavia.png) center/contain no-repeat}
+.carimg svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.carimg .olz{fill:none;stroke:transparent;stroke-width:14;stroke-linecap:round;transition:stroke .4s}
+.drvbg .carimg{max-width:600px;opacity:.2}
+.drvbg.regen .carimg,.drvbg.cold .carimg,.drvbg.hot .carimg{opacity:.34}
+.drvbg.regen .olzEx{stroke:var(--amber)}.drvbg.cold .olzEng{stroke:var(--teal)}.drvbg.hot .olzEng{stroke:var(--red)}
+.splash .carimg{width:min(88vw,600px);clip-path:inset(0 100% 0 0);animation:reveal 1.2s var(--ease) forwards}
+@keyframes reveal{to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){.splash .carimg{clip-path:none}}
+#tab-dash .dt{cursor:pointer;transition:transform .15s var(--ease)}#tab-dash .dt:active{transform:scale(.97)}
+#tab-dash .dchart{cursor:pointer}.dn{cursor:pointer}
+.rbig{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;border:0;border-radius:18px;padding:14px 18px;text-align:left;color:var(--txt);flex:0 0 auto;font:inherit;background:rgba(255,159,10,.2);transition:transform .15s var(--ease)}
+.rbig:active{transform:scale(.98)}
+.rbt{font:700 clamp(22px,6.4vw,30px)/1.15 var(--disp);letter-spacing:-.02em}
+.rbs{font:600 clamp(16px,4.6vw,20px)/1.3 var(--font);color:var(--txt);opacity:.85}
+.rbig.on{background:rgba(255,159,10,.3)}
+.rbig.done{background:rgba(48,209,88,.22)}
+.rbb{display:block;width:100%;height:6px;border-radius:3px;background:rgba(0,0,0,.25);margin-top:6px;overflow:hidden}.rbb i{display:block;height:100%;width:0;background:var(--amber);transition:width .5s var(--ease)}
+.alertbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.alertbar>div{min-width:0}
+.alertbar.ok{background:rgba(48,209,88,.18)}.alertbar.ok .dot{background:var(--ok)}.alertbar.ok span{color:var(--soft)}
+.rdone{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:pgFade .2s ease-out}
+.rdone>div{background:var(--s1);border-radius:24px;padding:28px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.rdone i{width:64px;height:64px;border-radius:50%;background:var(--ok);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12'/%3E%3C/svg%3E");position:relative}
+.rdone i::after{content:'';position:absolute;inset:14px;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.rdone.bad i{background:var(--amber)}
+.rdone b{font:700 28px/1.15 var(--disp);letter-spacing:-.02em}
+.rdone span{font-size:17px;line-height:1.4;color:var(--soft)}
+.rdone small{font-size:13px;color:var(--dim);margin-top:6px}
+@media (orientation:landscape) and (max-height:560px){#tab-dash .rbig{grid-column:1/-1;padding:8px 14px}.rbt{font-size:20px}.rbs{font-size:15px}
+  #tab-dash.act{grid-template-rows:auto auto minmax(0,1.4fr) minmax(0,1fr)!important}#tab-dash .dnote{grid-row:2}#tab-dash .dgrid{grid-row:3!important}#tab-dash .dchart{grid-row:4!important}}
+.recc>p{font-size:12px!important;line-height:1.3!important}
+.recc .btn{min-height:42px;padding:8px 12px}
+.recc .rec{margin-top:0!important}
+@media (max-height:700px){.recc>p{display:none}}
+@media (max-height:360px){.alertbar span{display:none}.alertbar{padding:5px 12px;margin-bottom:4px!important}
+  #tab-log.act{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:10px 14px}
+  #l2{flex-direction:row!important;align-items:flex-start}#l2>.card{flex:1}#l2 .connect{flex:0 0 200px}
+  #s2>.card{padding:10px 14px}.prof{padding:8px 12px}#tab-perf .perf .big{font-size:56px}.recc .btn{min-height:36px;padding:6px 10px}.recc{gap:4px;padding:8px 12px}#recName{padding:7px!important}}
 /* fülsáv ikonok */
 nav button[data-tab="car"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5.2%2011l1.5-4a2%202%200%200%201%201.9-1.4h6.8a2%202%200%200%201%201.9%201.4l1.5%204'/%3E%3Cpath%20d='M3.5%2012.5a1.5%201.5%200%200%201%201.5-1.5h14a1.5%201.5%200%200%201%201.5%201.5v4a1%201%200%200%201-1%201h-15a1%201%200%200%201-1-1z'/%3E%3Cpath%20d='M6%2017.5v1.8M18%2017.5v1.8'/%3E%3Cpath%20d='M7%2014.3h1.2M15.8%2014.3H17'/%3E%3C/svg%3E")}
 nav button[data-tab="drive"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4.2%2017.5a9%209%200%201%201%2015.6%200'/%3E%3Cpath%20d='M12%2013.2l4.2-4.4'/%3E%3Ccircle%20cx='12'%20cy='13.5'%20r='1.6'%20fill='black'/%3E%3Cpath%20d='M12%205.2v1.4M6.2%207.6l1%201M17.8%207.6l-1%201M3.8%2013.5h1.4M18.8%2013.5h1.4'/%3E%3C/svg%3E")}
@@ -847,7 +886,8 @@ nav button[data-tab="hist"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http:
 
   <!-- VEZETÉS -->
   <section class="page" id="tab-dash" data-title="Vezetés">
-    <div class="drvbg" id="drvOl"><svg class="ol" viewBox="50 170 760 260" fill="none" aria-hidden="true"><path class="olb" d="M80 374 L73 300 Q72 268 88 258 L114 231 C165 211 232 196 320 193 C392 191 440 200 478 220 L548 256 C622 262 692 272 738 286 C772 296 788 318 790 342 L790 368 Q788 385 768 385 L661 385 A58 58 0 1 0 559 385 L262 385 A58 58 0 1 0 160 385 L96 385 Q82 384 80 374 Z"/><path class="old" d="M140 252 C200 226 270 208 335 205 C400 203 446 214 486 236 L514 252 Z"/><path class="old" d="M370 205 L378 252"/><path class="old" d="M128 258 L548 258"/><path class="old" d="M88 290 C300 282 600 280 770 302"/><path class="old" d="M380 258 L384 382"/><path class="old" d="M524 260 L520 300"/><path class="old" d="M498 246 L516 240 L522 252"/><path class="old" d="M74 272 L132 270"/><path class="old" d="M706 286 C736 290 764 300 782 316"/><path class="old" d="M300 300 L326 300"/><path class="old" d="M486 300 L512 300"/><circle class="olw" cx="211" cy="358" r="50"/><circle class="old" cx="211" cy="358" r="33"/><circle class="old" cx="211" cy="358" r="6"/><path class="old" d="M211 352V327" transform="rotate(0 211 358)"/><path class="old" d="M211 352V327" transform="rotate(72 211 358)"/><path class="old" d="M211 352V327" transform="rotate(144 211 358)"/><path class="old" d="M211 352V327" transform="rotate(216 211 358)"/><path class="old" d="M211 352V327" transform="rotate(288 211 358)"/><circle class="olw" cx="610" cy="358" r="50"/><circle class="old" cx="610" cy="358" r="33"/><circle class="old" cx="610" cy="358" r="6"/><path class="old" d="M610 352V327" transform="rotate(0 610 358)"/><path class="old" d="M610 352V327" transform="rotate(72 610 358)"/><path class="old" d="M610 352V327" transform="rotate(144 610 358)"/><path class="old" d="M610 352V327" transform="rotate(216 610 358)"/><path class="old" d="M610 352V327" transform="rotate(288 610 358)"/><path class="olz olzEng" d="M548 256 C622 262 692 272 738 286 C772 296 788 318 790 342 L790 368"/><path class="olz olzEx" d="M84 392 L300 392"/></svg></div>
+    <div class="drvbg" id="drvOl"><div class="carimg "><div class="cm"></div><svg viewBox="0 0 1400 471" aria-hidden="true"><path class="olz olzEng" d="M978 124 C1060 138 1120 150 1168 163 C1230 180 1270 192 1286 202 C1300 212 1309 222 1309 240 L1309 293"/><path class="olz olzEx" d="M10 300 C60 318 120 330 176 336"/></svg></div></div>
+    <button class="rbig" id="rBig" hidden data-go="tab-dpf"><span class="rbt" id="rBigT"></span><span class="rbs" id="rBigS"></span><span class="rbb"><i id="rBigB"></i></span></button>
     <div class="dnote" id="dNote" aria-live="polite"></div>
     <div class="dgrid"><div class="dt" data-slot="0"><span class="dl">–</span><div class="gw"><svg class="gz " viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b>–</b><small></small></span></div><span class="ds"></span></div><div class="dt" data-slot="1"><span class="dl">–</span><div class="gw"><svg class="gz " viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b>–</b><small></small></span></div><span class="ds"></span></div><div class="dt" data-slot="2"><span class="dl">–</span><div class="gw"><svg class="gz " viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b>–</b><small></small></span></div><span class="ds"></span></div><div class="dt" data-slot="3"><span class="dl">–</span><div class="gw"><svg class="gz " viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b>–</b><small></small></span></div><span class="ds"></span></div></div>
     <div class="dchart"><div class="dch"><span id="dChartT">Kipufogó-hőfok</span><span class="note" id="dChartW">utolsó 3 perc</span><button class="sndq" id="sndQuick" aria-label="Motorhang menet közben" aria-pressed="false"><i></i></button></div><div class="dcw"><canvas id="drvC"></canvas></div></div>
@@ -1092,7 +1132,8 @@ nav button[data-tab="hist"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http:
   </section>
 </main>
 
-<div class="splash" id="splash"><svg class="ol splol" viewBox="50 170 760 260" fill="none" aria-hidden="true"><path class="olb" d="M80 374 L73 300 Q72 268 88 258 L114 231 C165 211 232 196 320 193 C392 191 440 200 478 220 L548 256 C622 262 692 272 738 286 C772 296 788 318 790 342 L790 368 Q788 385 768 385 L661 385 A58 58 0 1 0 559 385 L262 385 A58 58 0 1 0 160 385 L96 385 Q82 384 80 374 Z"/><path class="old" d="M140 252 C200 226 270 208 335 205 C400 203 446 214 486 236 L514 252 Z"/><path class="old" d="M370 205 L378 252"/><path class="old" d="M128 258 L548 258"/><path class="old" d="M88 290 C300 282 600 280 770 302"/><path class="old" d="M380 258 L384 382"/><path class="old" d="M524 260 L520 300"/><path class="old" d="M498 246 L516 240 L522 252"/><path class="old" d="M74 272 L132 270"/><path class="old" d="M706 286 C736 290 764 300 782 316"/><path class="old" d="M300 300 L326 300"/><path class="old" d="M486 300 L512 300"/><circle class="olw" cx="211" cy="358" r="50"/><circle class="old" cx="211" cy="358" r="33"/><circle class="old" cx="211" cy="358" r="6"/><path class="old" d="M211 352V327" transform="rotate(0 211 358)"/><path class="old" d="M211 352V327" transform="rotate(72 211 358)"/><path class="old" d="M211 352V327" transform="rotate(144 211 358)"/><path class="old" d="M211 352V327" transform="rotate(216 211 358)"/><path class="old" d="M211 352V327" transform="rotate(288 211 358)"/><circle class="olw" cx="610" cy="358" r="50"/><circle class="old" cx="610" cy="358" r="33"/><circle class="old" cx="610" cy="358" r="6"/><path class="old" d="M610 352V327" transform="rotate(0 610 358)"/><path class="old" d="M610 352V327" transform="rotate(72 610 358)"/><path class="old" d="M610 352V327" transform="rotate(144 610 358)"/><path class="old" d="M610 352V327" transform="rotate(216 610 358)"/><path class="old" d="M610 352V327" transform="rotate(288 610 358)"/><path class="olz olzEng" d="M548 256 C622 262 692 272 738 286 C772 296 788 318 790 342 L790 368"/><path class="olz olzEx" d="M84 392 L300 392"/></svg><b>Motorpult</b></div>
+<div class="splash" id="splash"><div class="carimg splc"><div class="cm"></div><svg viewBox="0 0 1400 471" aria-hidden="true"><path class="olz olzEng" d="M978 124 C1060 138 1120 150 1168 163 C1230 180 1270 192 1286 202 C1300 212 1309 222 1309 240 L1309 293"/><path class="olz olzEx" d="M10 300 C60 318 120 330 176 336"/></svg></div><b>Motorpult</b></div>
+<div class="rdone" id="rDone" hidden role="alert"><div><i></i><b>Regenerálás véget ért</b><span id="rDoneS"></span><small>Koppints a bezáráshoz</small></div></div>
 <div class="sheet" id="connSheet" hidden><div class="sheet-bd" id="sheetBd"></div><div class="sheet-pn" role="dialog" aria-modal="true" aria-labelledby="connH"><div class="grab"></div><button class="sheet-x" id="sheetClose">Bezárás</button>
       <div class="conn" id="connCard">
         <h3 id="connH">Csatlakozás az autóhoz</h3>
@@ -1591,9 +1632,28 @@ themeApply();setInterval(themeApply,60000);
 setInterval(()=>{const live=S.mode==='ble'||S.mode==='demo',st=live&&S.lastData&&Date.now()-S.lastData>4000;
   document.body.classList.toggle('stale',!!st);
   if(st){const h='<div class="dn warn"><i></i><span>Nincs friss adat az autótól</span><em>'+Math.round((Date.now()-S.lastData)/1000)+' mp</em></div>';if($('dNote').innerHTML!==h)$('dNote').innerHTML=h;}
-  document.body.classList.toggle('moving',!!(live&&AUTO.driving));},1000);
-document.addEventListener('click',e=>{const b=e.target.closest('#btnClearDtc,#btnCon,[data-act],#btnSaveCar,#btnReprobe');
-  if(b&&document.body.classList.contains('moving')){e.preventDefault();e.stopImmediatePropagation();say('Ez csak álló autóban használható.');}},true);
+},1000);
+
+// ---------- Regenerálás: előrejelzés, folyamat, vége ----------
+function avgSpeed(){const now=Date.now(),a=DRV.buf.filter(p=>now-p.t<600000&&p.sp!=null&&!isNaN(p.sp)).map(p=>p.sp);if(a.length<10)return null;const m=a.reduce((x,y)=>x+y,0)/a.length;return m>=12?m:null;}
+function regenInfo(){const live=S.mode==='ble'||S.mode==='demo',v=S.v||{};if(!live)return null;
+  const regen=v.tBefore>450,f0=x=>S.mode==='demo'?fmt(x,1):String(Math.max(1,Math.round(x)));
+  if(regen){const L=DPF.left,P=DPF.prog;return {k:'on',t:'Regenerál – ne állítsd le a motort',s:(L!=null?'Még kb. '+f0(L)+' perc':'Az időbecslés pár perc múlva jön')+(P!=null?' · '+Math.round(P*100)+'% kész':''),p:P};}
+  if(DPF.lastEnd&&Date.now()-DPF.lastEnd.t<60000)return {k:'done',t:'Regenerálás véget ért',s:DPF.lastEnd.ok?'Rendben lefutott, '+fmt(DPF.lastEnd.min,1)+' perc alatt':'Megszakadt '+fmt(DPF.lastEnd.min,1)+' perc után'};
+  const pc=DRV.opts.soot.v(v);if(!(pc>=85))return null;
+  if(pc>=100)return {k:'pred',t:'Regenerálás bármikor indulhat',s:'A DPF elérte a küszöböt. Egy hosszabb, egyenletes út segít.'};
+  const km=DPF.kmLeft,sp=avgSpeed()||(S.mode==='demo'?60:50),min=km!=null?km/sp*60:null;
+  return {k:'pred',t:'Hamarosan regenerál',s:min!=null?'Kb. '+f0(min)+' perc múlva ('+(S.mode==='demo'?fmt(km,1):Math.max(1,Math.round(km)))+' km)':Math.round(pc)+'% telítettség – a becsléshez még pár km kell'};}
+function regenUpd(){const r=regenInfo(),b=$('rBig');if(!r){b.hidden=true;return r;}
+  b.hidden=false;b.className='rbig '+r.k;if($('rBigT').textContent!==r.t)$('rBigT').textContent=r.t;if($('rBigS').textContent!==r.s)$('rBigS').textContent=r.s;
+  $('rBigB').style.width=r.p!=null?Math.round(r.p*100)+'%':'0';b.querySelector('.rbb').hidden=r.k!=='on';return r;}
+function regenDone(){const e=DPF.lastEnd;if(!e)return;$('rDoneS').textContent=e.ok?'A részecskeszűrő kitisztult ('+fmt(e.min,1)+' perc). Most már leállíthatod a motort.':'A regenerálás megszakadt '+fmt(e.min,1)+' perc után. Legközelebb vezess tovább, amíg befejeződik.';
+  const d=$('rDone');d.classList.toggle('bad',!e.ok);d.hidden=false;clearTimeout(regenDone.t);regenDone.t=setTimeout(()=>d.hidden=true,12000);}
+$('rDone').onclick=()=>$('rDone').hidden=true;
+// Vezetés: koppintható mezők és grafikon
+document.querySelectorAll('#tab-dash .dt').forEach((el,i)=>{el.setAttribute('role','button');el.tabIndex=0;el.onclick=()=>{const k=DRV.slots[i];navGo(/soot|egt/.test(k)?'tab-dpf':'pg-engine');};});
+$('dNote').onclick=e=>{const n=e.target.closest('.dn');if(!n)return;const t=n.textContent;navGo(/hibakód/.test(t)?'tab-dtc':/regener|Turbó|Leállíthatod/i.test(t)?'tab-dpf':/Hideg|fordulat/.test(t)?'pg-engine':'tab-dpf');};
+document.querySelector('#tab-dash .dchart').addEventListener('click',e=>{if(e.target.closest('#sndQuick'))return;const o=$('optChart'),ks=[...o.options].map(x=>x.value);o.value=ks[(ks.indexOf(o.value)+1)%ks.length];o.dispatchEvent(new Event('change'));drvChart();});
 // ---------- Vezetés nézet: csak azt, amit az autó nem mutat ----------
 const DRV={opts:{
   boost:{l:'Töltőnyomás',u:'bar',d:2,v:v=>{const b=boostNow(v);return isNaN(b)?NaN:Math.max(0,b);},max:2.4,c:()=>cv('--txt')},
@@ -1625,9 +1685,9 @@ function drvTiles(){const live=S.mode==='ble'||S.mode==='demo',v=live?S.v||{}:{}
     el.querySelector('.ds').textContent=DRV.slots[i]==='soot'&&ok?(v.tBefore>450?'regenerál':DPF.fcShort||''):DRV.slots[i]==='egt'&&ok?(x<250?'hideg szűrő':x<450?'normál':'regenerálási hőfok'):'';});}
 function drvUpdate(){const live=S.mode==='ble'||S.mode==='demo',v=S.v||{};
   drvTiles();
-  const ns=live?drvNotes().slice(0,2):[];const html=(ns.length?ns:[[live?'ok':'ok',live?'Minden rendben':'Nincs kapcsolat – koppints a kapszulára']]).map(n=>`<div class="dn ${n[0]}"><i></i><span>${n[1]}</span>${n[2]?`<em>${n[2]}</em>`:''}</div>`).join('');
+  const rg=regenUpd();const ns=live?drvNotes().filter(n=>!(rg&&/egener/.test(n[1]))).slice(0,rg?1:2):[];const html=(ns.length?ns:rg?[]:[[live?'ok':'ok',live?'Minden rendben':'Nincs kapcsolat – koppints a kapszulára']]).map(n=>`<div class="dn ${n[0]}"><i></i><span>${n[1]}</span>${n[2]?`<em>${n[2]}</em>`:''}</div>`).join('');
   if($('dNote').innerHTML!==html)$('dNote').innerHTML=html;
-  const nowT=Date.now();if(live&&nowT-(DRV.lt||0)>900){DRV.lt=nowT;DRV.buf.push({t:nowT,b:DRV.opts.boost.v(v),e:v.tBefore,s:DRV.opts.soot.v(v),c:v.coolant,o:v.oilTemp});}
+  const nowT=Date.now();if(live&&nowT-(DRV.lt||0)>900){DRV.lt=nowT;DRV.buf.push({t:nowT,b:DRV.opts.boost.v(v),e:v.tBefore,s:DRV.opts.soot.v(v),c:v.coolant,o:v.oilTemp,sp:v.speed});}
   while(DRV.buf.length&&nowT-DRV.buf[0].t>600000)DRV.buf.shift();
   if(document.body.dataset.page!=='tab-dash')return;drvChart();}
 const CH={egt:{t:'Kipufogó-hőfok',w:180,min:0,max:800,unit:'°C',ticks:[200,450,700],k:['e'],line:450,ll:'regenerálás'},
@@ -1637,7 +1697,7 @@ const CH={egt:{t:'Kipufogó-hőfok',w:180,min:0,max:800,unit:'°C',ticks:[200,45
 function drvChart(){const o=CH[$('optChart').value]||CH.egt,F=fitC($('drvC'));$('dChartT').textContent=o.t;$('dChartW').textContent=o.w>=600?'utolsó 10 perc':o.w>=180?'utolsó 3 perc':'utolsó 60 mp';if(!F)return;
   const {g,W:w,H:h}=F,now=Date.now(),L=50,Y=x=>h-6-(h-12)*(Math.max(o.min,Math.min(o.max,x))-o.min)/(o.max-o.min);
   g.font='500 12px -apple-system,system-ui,sans-serif';g.textAlign='right';g.lineWidth=1;
-  for(const y of o.ticks){g.strokeStyle=cv('--s3');g.beginPath();g.moveTo(L,Y(y));g.lineTo(w,Y(y));g.stroke();g.fillStyle=cv('--dim');g.fillText(y+' '+o.unit,L-6,Y(y)+4);}
+  for(const y of (h<110?[o.ticks[0],o.ticks[o.ticks.length-1]]:o.ticks)){g.strokeStyle=cv('--s3');g.beginPath();g.moveTo(L,Y(y));g.lineTo(w,Y(y));g.stroke();g.fillStyle=cv('--dim');g.fillText(y+' '+o.unit,L-6,Y(y)+4);}
   if(o.line!=null){g.setLineDash([5,4]);g.strokeStyle=cv('--amber');g.beginPath();g.moveTo(L,Y(o.line));g.lineTo(w,Y(o.line));g.stroke();g.setLineDash([]);g.fillStyle=cv('--amber');g.textAlign='left';g.fillText(o.ll,L+4,Y(o.line)-4);}
   o.k.forEach((k,ki)=>{const pts=DRV.buf.filter(p=>now-p.t<=o.w*1000&&p[k]!=null&&!isNaN(p[k]));if(pts.length<2)return;
     const X=t=>L+(w-L)*(1-(now-t)/(o.w*1000));g.beginPath();pts.forEach((p,i)=>i?g.lineTo(X(p.t),Y(p[k])):g.moveTo(X(p.t),Y(p[k])));
@@ -1668,10 +1728,11 @@ function autoTick(){
 }
 function navHideUpd(){const hide=autoOn()&&AUTO.driving&&NAV.tab==='drive'&&Date.now()>AUTO.peek&&$('connSheet').hidden;document.body.classList.toggle('navhide',hide);}
 document.addEventListener('pointerdown',()=>{if(!document.body.classList.contains('navhide'))return;AUTO.peek=Date.now()+4000;navHideUpd();clearTimeout(AUTO.pt);AUTO.pt=setTimeout(navHideUpd,4050);},true);
-function alertUpd(){const live=S.mode==='ble'||S.mode==='demo',bar=$('alertBar');
-  const a=live?carIssues().I.find(x=>/hideg motorral|Regenerál/.test(x.t)):null;
-  const pg=navCur();if(!a||pg==='pg-car'||pg==='tab-dash'||(/Regenerál/.test(a.t)&&pg==='tab-dpf')){bar.hidden=true;return;}
-  bar.hidden=false;bar.className='alertbar'+(a.lv==='bad'?'':' warn');if($('alertT').textContent!==a.t)$('alertT').textContent=a.t;if($('alertS').textContent!==a.s)$('alertS').textContent=a.s;}
+function alertUpd(){const live=S.mode==='ble'||S.mode==='demo',bar=$('alertBar'),pg=navCur();
+  let a=live?carIssues().I.find(x=>/hideg motorral/.test(x.t)):null;const r=live?regenInfo():null;
+  if(!a&&r)a={lv:r.k==='done'?'ok':'warn',t:r.t,s:r.s};
+  if(!a||pg==='pg-car'||pg==='tab-dash'||(r&&pg==='tab-dpf'&&!/hideg/.test(a.t))){bar.hidden=true;return;}
+  bar.hidden=false;bar.className='alertbar'+(a.lv==='bad'?'':a.lv==='ok'?' ok':' warn');if($('alertT').textContent!==a.t)$('alertT').textContent=a.t;if($('alertS').textContent!==a.s)$('alertS').textContent=a.s;}
 // Autó csempék, Eszközök és Előzmények összegzők
 function ctSet(id,v,dec,col,frac,sub){const b=$('cv'+id);if(!b)return;const ok=v!=null&&!isNaN(v);b.textContent=ok?fmt(v,dec):'–';$('ct'+id).style.setProperty('--c',ok?col:'var(--dim)');$('cb'+id).style.width=ok?Math.max(0,Math.min(100,frac*100))+'%':'0';if(sub!=null)$('cs'+id).textContent=sub;}
 function bars(id,vals,o){const F=fitC($(id));if(!F)return;const {g,W,H}=F;if(!vals.length)return;
@@ -1740,8 +1801,9 @@ function navRefresh(){
   $('heroBtns').hidden=live||busy;
   if(!live){h.className='hero';$('heroT').textContent=busy?'Csatlakozás…':'Nincs kapcsolat';$('heroS').textContent=busy?'Kövesd a lépéseket a csatlakozás lapon.':'Csatlakozz az adapterhez, vagy próbáld ki a demót.';
     ['lvDpf','lvEng','lvBoost'].forEach(x=>lv(x,'–'));}
-  else{const r=carIssues(),top=r.I[0];
-    if(top){h.className='hero '+top.lv;$('heroT').textContent=top.t;$('heroS').textContent=top.s+(r.I.length>1?' Továbbá: '+r.I.slice(1).map(x=>x.t.toLowerCase()).join(', ')+'.':'');}
+  else{const r=carIssues(),top=r.I[0],rg=regenInfo();
+    if(rg&&(!top||top.lv!=='bad')){h.className='hero '+(rg.k==='done'?'ok':'warn');$('heroT').textContent=rg.t;$('heroS').textContent=rg.s;}
+    else if(top){h.className='hero '+top.lv;$('heroT').textContent=top.t;$('heroS').textContent=top.s+(r.I.length>1?' Továbbá: '+r.I.slice(1).map(x=>x.t.toLowerCase()).join(', ')+'.':'');}
     else{h.className='hero ok';$('heroT').textContent='Minden rendben';const has=x=>x!=null&&!isNaN(x);
       $('heroS').textContent=[has(r.T)?'bemelegedett motor':null,has(r.soot)?`DPF ${Math.round(100*r.soot/r.th)}%`:null,S.dtc?'nincs hibakód':'kódok még nincsenek kiolvasva'].filter(Boolean).join(' · ');}
     const has=x=>x!=null&&!isNaN(x);
@@ -1909,7 +1971,7 @@ function tick(){
   $('dAsh').textContent=fmt(v.ash,1)+' g';$('dInt').textContent=fmt(v.regenInt);
   const regen=v.tBefore>450;
   try{dpfUpdate(v,soot,regen);}catch(e){console.error(e);}
-  if(regen!==S.regen){S.regen=regen;$('regenBanner').classList.toggle('show',regen);
+  if(regen!==S.regen){if(S.regen&&!regen)try{regenDone();}catch(e){}S.regen=regen;$('regenBanner').classList.toggle('show',regen);
     if($('optSpeech').checked&&'speechSynthesis' in window){try{speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(regen?'Regenerálás indult. Ne állítsd le a motort.':'Regenerálás befejeződött.'),{lang:'hu-HU'}));}catch(e){}}}
   if(!isNaN(soot)&&soot!=null&&Date.now()-(S.histT||0)>=380){S.histT=Date.now();S.hist.push(soot);if(S.hist.length>150)S.hist.shift();drawLine('sootChart',S.hist,0,SOOT_MAX,cv('--teal'));drawLine('carSootC',S.hist,0,SOOT_MAX,cv('--teal'));try{sootThr();}catch(e){}$('carSootE').hidden=S.hist.length>1;}
   // sáv
@@ -1992,17 +2054,17 @@ function dpfUpdate(v,soot,regen){
   if(DPF.samples.length>5){const P=DPF.samples,n=P.length,dk=P[n-1][0]-P[0][0];if(dk>(S.mode==='demo'?0.05:1)){let mx=0,my=0;for(const q of P){mx+=q[0];my+=q[1];}mx/=n;my/=n;let sxy=0,sxx=0;for(const q of P){sxy+=(q[0]-mx)*(q[1]-my);sxx+=(q[0]-mx)**2;}const sl=sxx>0?sxy/sxx:0;if(sl>0)rate=sl;}}
   const saved=dLoad('mp_sootrate',null);if(rate&&S.mode!=='demo')dSave('mp_sootrate',rate);
   if(!rate&&saved&&S.mode!=='demo')rate=saved;
-  const th=regenThreshold();
+  const th=regenThreshold();DPF.rate=rate;DPF.kmLeft=rate&&soot<th.g?(th.g-soot)/rate:null;
   // regenerálás eleje / vége
   if(regen&&!DPF.cur){DPF.cur={t:Date.now(),startSoot:soot,km:v.distRegen??null,peakT:v.tBefore||0,lastSoot:soot,lastT:now,gpm:null};}
   if(regen&&DPF.cur){const c=DPF.cur;if((now-c.lastT)>5000){const g=(c.lastSoot-soot)/((now-c.lastT)/60000);if(g>0)c.gpm=c.gpm?c.gpm*.7+g*.3:g;c.lastSoot=soot;c.lastT=now;}
     const end=2,prog=Math.max(0,Math.min(1,(c.startSoot-soot)/Math.max(0.5,c.startSoot-end)));
-    const left=c.gpm?Math.max(0,(soot-end)/c.gpm):null;
+    const left=c.gpm?Math.max(0,(soot-end)/c.gpm):null;DPF.left=left;DPF.prog=prog;
     $('regenProg').textContent=`${Math.round(prog*100)}% kész`+(left!=null?` · még kb. ${Math.max(1,Math.round(left))} perc`:' · időbecslés hamarosan');
     $('regenBar').style.width=prog*100+'%';}
   if(!regen&&DPF.cur){const c=DPF.cur,dur=(Date.now()-c.t)/60000,done=soot<=Math.max(4,c.startSoot*0.35);
     if(dur>0.3){const log=regenLogAll();log.push({t:c.t,km:c.km,startSoot:+c.startSoot.toFixed(1),endSoot:+soot.toFixed(1),min:+dur.toFixed(1),ok:done});dSave(S.mode==='demo'?'mp_regens_demo':'mp_regens',log.slice(-30));renderRegenLog();}
-    DPF.cur=null;}
+    DPF.lastEnd={t:Date.now(),min:dur,ok:done};DPF.cur=null;DPF.left=null;}
   // előrejelzés
   let main='–',sub='';
   if(regen){main='Most regenerál';sub='Ne állítsd le a motort, amíg be nem fejeződik.';}

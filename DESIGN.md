@@ -38,3 +38,8 @@ Egyik oldal sem görgethető (Bluefy-ban kb. 390×650 hasznos terület is elég)
 - Vezetés: vékonyabb ív (6), nagyobb szám; halvány, saját rajzolású liftback-körvonal a háttérben (logó nélkül), regeneráláskor a kipufogó narancs, hideg motornál a motortér kék, túl magas fordulatnál piros; alsó grafikon választható (kipufogó-hőfok alap, koromszint, bemelegedés, töltőnyomás); hangszóró gomb a menet közbeni motorhanghoz.
 - Motorhang: hangválasztó kártyák (3 oszlop), a gázpedál külön „Teszt gázpedál” oldalon.
 - Indulókép: a körvonal kirajzolódik (1,5 mp), utána jön a csatlakozás lap.
+
+## 2026-12-16 c
+- Autórajz: a felhasználó saját vonalrajza (icons/octavia.png, átlátszó maszk, a téma szövegszínével rajzolva); a Vezetés hátterében halványan, az indulóképen balról jobbra előtűnik. Az állapotzónák (motortér, kipufogó) SVG-rétegként fölötte.
+- Menet közben semmi sincs tiltva. A Vezetés mezői, jegyzetei és grafikonja koppinthatók (mező → részletes oldal, grafikon → következő grafikontípus).
+- Regenerálás: nagy kártya a Vezetés tetején: előrejelzés („Hamarosan regenerál · kb. X perc múlva (Y km)”, az átlagsebességből), folyamat („még kb. X perc · N% kész” csíkkal), vége (zöld). A végén középen nagy „Regenerálás véget ért” ablak (12 mp, koppintásra bezárul). Más oldalakon a figyelmeztető sáv mutatja.
