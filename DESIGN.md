@@ -50,3 +50,10 @@ Egyik oldal sem görgethető (Bluefy-ban kb. 390×650 hasznos terület is elég)
 
 ## 2026-12-16 e: Gyorsulásmérés
 Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 402 m (idő + sebesség), 100–200; menetből (és a futásból) 60–100, 80–120. A szakasz akkor zárul, ha a sebesség 4 km/h-val a csúcs alá esik, 60 mp után vagy 205 km/h-nál. A távolság az OBD-sebesség integrálja, GPS-ből tanult sebességkorrekcióval (mp_spdcal). Eredmény: 8 cellás rács (legjobb zölden), sebesség–idő grafikon a legjobb 0–100-zal összevetve, körülmények (olaj, szívólevegő, mintavétel Hz és várható pontosság, GPS). Mentés: mp_runs (utolsó 40), a 0–100 a régi mp_perf-be is.
+
+## 2026-12-16 f: új stílus a referenciaképek alapján (1. lépés: keret)
+- Irány: sötét, szinte színtelen alap, nagy lekerekített kártyák, nagy számok, lebegő kapszula fülsáv; a színrend változatlan.
+- Fülsáv: lebegő kapszula alul (fekvőben bal oldalt függőlegesen), csak ikonok (a felirat a felolvasónak megmarad), aktív fül = kék ikon szürke kapszulában.
+- Gombok kapszula alakúak; elsődleges = szövegszínű (sötétben fehér, nappal fekete).
+- Kártyák 24 px, csempék 20 px sarokkal.
+- Következik: Autó oldal (8 közepes csempe + „Összes érték” lenyíló), osztásvonalas órák, fénylő állapotkártya (éjjel tompítva), Előzmények 30 napos pöttyös rács, nappali változat ugyanebben a stílusban.
