@@ -118,3 +118,16 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - Launch control: álló autó (<3 km/h, vagy üresben a tesztpedálnál), terhelés >60%, fordulat >2200 → 80–180 ms-onként durranás, minden durranásnál rövid hangerő-letörés (határolón pattogó hang).
 - A váltás- és visszaváltás-figyelés a hang indítása után 2 mp-ig nem jelez (indulási ugrás ellen). Sebesség: tesztpedálnál a pedál-szimulációból, egyébként S.v.speed.
 - Következik: Csendes / Sport / Race profilok, utána traktorhang.
+
+## 2026-12-16 r: Csendes / Sport / Race hangprofilok (3. lépés)
+- Motorhang oldal tetején 3 kapszulagomb egy sorban (#smpProf: Csendes | Sport | Race), kiválasztott = kék keret + kék felirat. 38 px magas (fekvőben 34), az érintési felület ::after-rel 44+ px.
+- Egy koppintás mindent beállít (a pörgés és a hangválasztás NEM része, az külön marad):
+  - Csendes: alapjárat 20%, dinamikus 30%, gázelvétel 20%, turbó/pattogás/durrogás/launch ki, turbó hangereje 50%.
+  - Sport: 40/55/60%, turbó és durrogás be, pattogás és launch ki, turbó 70%.
+  - Race: 60/85/90%, minden be, turbó 90%.
+- Ha kézzel átállítasz valamit: egyik gomb sem kék, mellettük „Egyéni” felirat; a három profil sosem íródik felül. Az aktív profil az értékekből derül ki (nincs külön tárolva).
+- Vezetés nézet: a grafikon fejlécében a hangszóró gomb mellett kis gomb (#sndProf) a profil nevével; koppintásra körbe léptet (Csendes → Sport → Race; Egyéniből Csendesre).
+- A turbó, pattogás és turbó hangereje mostantól mentve (mp_smpset.turbo / pops / tv). Új telepítésnél a Sport az alap.
+- Mellékjavítás: fekvő 330 px magasan a regenerálás-kártya miatt a Vezetés nézet 8 px-et lógott (régi hiba). 360 px alatti fekvő magasságon a kártya második sora rejtve, kisebb szám és belső térköz.
+- Álló nézetben az új sor miatt a hangkártyák kb. 9 px-szel alacsonyabbak (390×600: 32 px, 390×650: 42 px).
+- Következik: traktorhang.
