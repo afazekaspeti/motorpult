@@ -171,3 +171,7 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - Alatta a Csendes/Sport/Race választó (#smpProf áthelyezve), majd listasorok a Beállítások stílusában: Hang kiválasztása › (pg-sndpick: 3 oszlopos nagy hangkártyák, fekvőben 5; választás után magától visszalép; alul „Hangok forrása és licencek” › pg-sndlic), Hangerő és pörgés › (pg-sndvol, 4 csúszka, felirat balra, érték jobbra), Turbó és pattogás › (pg-sndturbo: 4 kapcsoló iOS-stílusú sorokban + turbó hangereje).
 - Nincs több lenyíló rész és zsúfolt hangrács. A régi elemek (sndPick, lenyílók, simCard, alsó gombsor) rejtett tárolóban (#sndHold), az ID-k és kezelők változatlanok (JS-sel áthelyezve).
 - Kivéve (a felhasználó kérésére): „Régi hang” és „Új felvétel” mindenhonnan (Motorhang, Eszközök kártya), a Beállítások → Hangbeállítás sor (csak a régi hanghoz tartozott), és a „Szimuláció (régi)” hang a listából. Az oldalak (pg-sndold, pg-sndrec, pg-setsnd) megmaradtak, csak nem érhetők el.
+
+## 2026-12-16 y: Gázpedál közvetlenül a Motorhang oldalon
+- A lejátszó kártya „Gázpedál” gombja (#spPedal) már nem visz külön oldalra: nyomva tartva maga a pedál (PEDAL.down), elengedve visszaesik alapjáratra. Ha a hang nem szól, az első nyomás elindítja. Nyomás közben kék háttér.
+- pedalActive() mostantól a Motorhang oldalon is igaz, ha ott használtad a gombot (PEDAL.snd); az oldal elhagyásakor visszaáll a normál (demó/élő) fordulatra. Élő Bluetooth-kapcsolatnál nem működik (a valódi gázpedál számít).

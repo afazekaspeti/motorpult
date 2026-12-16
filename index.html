@@ -1272,6 +1272,8 @@ body[data-page=tab-dash] .top .sndq{width:44px;padding:0;color:var(--soft)}body[
 @media (orientation:portrait) and (min-height:760px){.sprpm b{font-size:84px}.sphead b{font-size:30px}}
 #pg-sndvol .spset{flex:1 1 0;min-height:0}#pg-sndvol .smpset{flex:1 1 0;justify-content:space-evenly}
 #pg-sndturbo #spTvSlot{flex:1 1 0;min-height:0;justify-content:center}#pg-sndlic .spset{flex:1 1 0;min-height:0;overflow:hidden}
+.sppedal{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sppedal.down{background:var(--tint)!important;color:#fff!important;transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -1398,7 +1400,7 @@ body[data-page=tab-dash] .top .sndq{width:44px;padding:0;color:var(--soft)}body[
   <section class="page" id="tab-snd" data-title="Motorhang">
     <div class="card spplay" id="spPlay"><div class="sphead"><small>Most szól</small><b id="spName">Turbódízel</b></div>
       <div class="sprpm"><b id="spRpm">–</b><small>ford./perc</small></div><div class="spbar"><i id="spBar"></i></div>
-      <div class="spctl" id="spCtl"><button class="btn" data-go="pg-pedal" id="spPedal">Gázpedál</button></div>
+      <div class="spctl" id="spCtl"><button class="btn sppedal" id="spPedal" aria-label="Gázpedál – nyomva tartva pörög">Gázpedál</button></div>
       <div class="spvol" id="spVol"><i class="spvi" aria-hidden="true"></i></div></div>
     <div id="spProfSlot"></div>
     <div class="group splist">
@@ -2036,7 +2038,7 @@ function smpBoostPedal(rpm,thr){return thr*Math.max(0,Math.min(1.8,(rpm-1100)/14
 
 // ---------- Gázpedál (Hang fül, demó / kapcsolat nélkül) ----------
 const PEDAL={down:false,rpm:800,thr:0,timer:null};const PVEH=Object.create(VEH);PVEH.reset();
-function pedalActive(){return S.mode!=='ble'&&$('pg-pedal').classList.contains('act');}
+function pedalActive(){return S.mode!=='ble'&&($('pg-pedal').classList.contains('act')||(PEDAL.snd&&$('tab-snd').classList.contains('act')));}
 function pedalStep(){
   if(!pedalActive()){clearInterval(PEDAL.timer);PEDAL.timer=null;return;}
   const dt=0.05,P=PEDAL;
@@ -3088,6 +3090,17 @@ document.querySelectorAll('#tab-dash .dt .gz').forEach(g=>g.setAttribute('viewBo
   pk.addEventListener('change',()=>setTimeout(nm,0));nm();
   setInterval(()=>{if(navCur()!=='tab-snd')return;const on=SMP.on,r=on?SMP.rpm:NaN;$('spRpm').textContent=on?Math.round(r/10)*10:'–';
     $('spBar').style.width=on?Math.max(0,Math.min(100,(r-700)/(4600-700)*100))+'%':'0';$('spPlay').classList.toggle('on',on);},100);})();
+
+/* 2026-12-16 y: a Motorhang oldalon a „Gázpedál” gomb maga a gázpedál (nyomva tartva pörög) */
+(function(){const b=$('spPedal');
+  const on=e=>{e.preventDefault();if(S.mode==='ble'){say('Élő kapcsolatnál a valódi gázpedál számít.');return;}
+    PEDAL.snd=true;if(!SMP.on)$('btnSmp').click();PEDAL.down=true;b.classList.add('down');pedalKick();try{b.setPointerCapture(e.pointerId)}catch(_){}};
+  const off=()=>{if(!PEDAL.down)return;PEDAL.down=false;b.classList.remove('down');pedalKick();};
+  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){on(e);}});b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')off();});
+  /* az oldal elhagyásakor vissza a normál (demó/élő) fordulatra */
+  setInterval(()=>{if(PEDAL.snd&&!$('tab-snd').classList.contains('act')){PEDAL.snd=false;if(PEDAL.down){PEDAL.down=false;b.classList.remove('down');}}},300);})();
 </script>
 </body>
 </html>
