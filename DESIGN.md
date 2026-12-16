@@ -211,3 +211,9 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 ## 2026-12-17 ee: Ikonok (3/6)
 - A lista- és kártyaikonok színes alapja (lila, kék, türkiz, narancs) semleges lett: --s3 alap, szövegszínű rajz (minden témában). Ok: „egy szín = egy jelentés” – a narancs csak figyelmeztetés lehet, a többi szín nem hordozott jelentést. A .cbi ikonok (autókártya) változatlanok.
 - Új ikonok: gf (G-erő: célkereszt-kör pöttyel), log (Próbaút-napló: jegyzettábla), vol (Hangerő és pörgés: csúszkák). Eddig a G-erő a Gyorsulásmérés stopperét, a napló a Vezetés ikonját, a hangerő a Megjelenés napját használta.
+
+## 2026-12-17 ff: DPF oldal – állapotkártya (4/6)
+- A felső kártya (#fcCard) az Autó oldal állapotkártyájának stílusát kapta: 24 px sarok, bal alsó fényfolt a közös dpfState szerint (narancs: hamarosan / küszöb felett / regenerál; zöld: kész; egyébként nincs fény), fő szöveg 30 px (700 px alatt 26, fekvő alacsonyon 22), alcím 15 px.
+- A „Következő regenerálás” felirat a kártya tetején rejtve (ellentmondott a „Most regenerál” szövegnek, és felcím volt). Regenerálás közben és után az alcím a dpfState sora („Még kb. X perc · Y% kész”, „Hamarosan kész”, „Lefutott …”).
+- A külön narancs regenerálás-sáv (#regenBanner) rejtve – ugyanezt a kártya mutatja; az elemei (regenProg, regenBar) megmaradtak.
+- Álló nézetben a kártya kitölti a helyet (nincs üres rész a csempék alatt). Fekvő, alacsony képernyőn kompaktabb csempék (eddig a DPF előtt/után csempe alja levágódott).

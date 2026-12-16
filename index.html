@@ -1360,6 +1360,20 @@ html .ico{--ib:var(--s3)!important}
 html .ico::after,html[data-theme=day] .ico::after{background:var(--txt)}
 html[data-theme=night] .ico{filter:none}
 html .cbi .ico{--ib:transparent!important}
+/* 2026-12-17 ff: DPF oldal – állapotkártya az Autó oldal stílusában (fényfolt a dpfState szerint) */
+html #tab-dpf #regenBanner{display:none!important}
+html #tab-dpf #fcCard{border-radius:24px;padding:16px 18px;gap:14px;--lc:transparent;
+  background:radial-gradient(130% 140% at 0% 100%,color-mix(in srgb,var(--lc) 40%,transparent),transparent 62%),var(--s1)!important}
+#fcCard[data-k=soon],#fcCard[data-k=ready],#fcCard[data-k=on]{--lc:var(--amber)!important}#fcCard[data-k=done]{--lc:var(--ok)!important}
+html[data-theme=day] #tab-dpf #fcCard{background:radial-gradient(130% 140% at 0% 100%,color-mix(in srgb,var(--lc) 22%,transparent),transparent 62%),var(--s1)!important}
+html[data-theme=night] #tab-dpf #fcCard{background:radial-gradient(130% 140% at 0% 100%,color-mix(in srgb,var(--lc) 22%,transparent),transparent 62%),var(--s1)!important}
+html #tab-dpf #fcMain{font:800 30px/1.1 var(--font)!important;letter-spacing:-.02em;white-space:normal}
+html #tab-dpf #fcSub{font-size:15px;line-height:1.35;color:var(--soft)}
+@media (orientation:portrait) and (max-height:700px){html #tab-dpf #fcMain{font-size:26px!important}}
+@media (orientation:landscape) and (max-height:420px){html #tab-dpf #fcMain{font-size:22px!important}html #tab-dpf #fcCard{padding:10px 14px}}
+html #tab-dpf #fcCard .fct>.note:first-child{display:none}
+@media (orientation:portrait){html #tab-dpf .acc.open>.accb,html #tab-dpf #p1{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}html #tab-dpf #fcCard{flex:1 1 auto}}
+@media (orientation:landscape) and (max-height:420px){html #tab-dpf .tiles{gap:6px!important}html #tab-dpf .tiles .tile{padding:6px 12px!important;min-height:0!important;gap:2px}html #tab-dpf .tiles .tile .tv b{font-size:22px!important}html #tab-dpf .tiles .tile .tl{font-size:12px}}
 </style>
 </head>
 <body>
@@ -2691,7 +2705,7 @@ function dpfUpdate(v,soot,regen){
   else if(rate){const km=(th.g-soot)/rate;main=S.mode==='demo'?`kb. ${km.toFixed(1).replace('.',',')} km múlva`:`kb. ${Math.max(1,Math.round(km/10)*10)} km múlva`;
     sub=`${(rate*100).toFixed(1).replace('.',',')} g/100 km · küszöb ${th.g.toFixed(1).replace('.',',')} g${th.learned?' (tanult)':' (becsült)'}`;}
   else{main=`${Math.round(100*soot/th.g)}% telítettség`;sub='Becslés pár km után';}
-  if(dP)main=dP.main;$('fcMain').textContent=main;$('fcSub').textContent=sub;
+  if(dP){main=dP.main;if(dP.k==='on'||dP.k==='done')sub=dP.line;$('fcCard').dataset.k=dP.k;}else $('fcCard').dataset.k='';$('fcMain').textContent=main;$('fcSub').textContent=sub;
   DPF.fcShort=regen?'':(dpfKm(DPF.kmLeft)||'');
 }
 function renderRegenLog(){const a=regenLogAll().slice().reverse();const el=$('regenLog');
