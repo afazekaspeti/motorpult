@@ -1343,6 +1343,9 @@ html[data-theme=night] #pg-car #carHero{background:radial-gradient(130% 120% at 
   html #pg-car:has(#aAllAcc.open) #aAllAcc{grid-column:1!important;grid-row:1!important}
   html #pg-car:has(#aAllAcc.open) #dtcQ{display:none}}
 html #pg-car:has(#aAllAcc.open) #aData,html #pg-car:has(#aAllAcc.open) #carHero{display:none!important}
+/* 2026-12-17 cc: kontraszt – másodlagos szöveg és kék legalább 4,5:1 a kártyákon */
+html:not([data-theme=day]):not([data-theme=night]){--soft:#AEAEB2;--dim:#A1A1A6;--tint:#409CFF}
+html[data-theme=night]{--soft:#8A8A90;--dim:#737378;--tint:#4A88DD}
 </style>
 </head>
 <body>

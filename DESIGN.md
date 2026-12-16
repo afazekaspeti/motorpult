@@ -198,3 +198,8 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
   - Utána a Hibakódok sor az Olvasás gombbal, végül az „Összes érték” lenyíló; nyitva elrejti az állapotkártyát és a csempéket.
   - Fekvőben: állapotkártya balra teljes magasságban, jobbra 2×2 csempe + Hibakódok + Összes érték; nyitott listánál a lista a teljes szélességet kapja.
 - A próbaoldal (#pg-carlab) egyelőre megmaradt a Fejlesztői eszközök alatt, összehasonlításhoz.
+
+## 2026-12-17 cc: Kontraszt (átvilágítás 4. lépés, 1/6)
+- Sötét téma: --soft #98989F → #AEAEB2, --dim #8E8E93 → #A1A1A6, --tint #0A84FF → #409CFF (kék szöveg a --s2 kártyán 3,8 → 5,0:1; másodlagos szöveg --s2-n 4,3 → 6,4:1).
+- Éjszakai téma: --soft → #8A8A90, --dim → #737378, --tint → #4A88DD (eddig 2,6–3,8:1 volt, most ~4,5–5:1 a kártyákon; a téma továbbra is tompa).
+- Nappali téma változatlan (már megfelelt). A detektor kontrasztjelzéseiből egy maradt: aktív fülsáv-gomb (kék ikon --s3-on, 4,0:1 – ikonnál elég, a feliratoknál rendezzük).
