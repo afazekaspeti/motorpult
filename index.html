@@ -1052,6 +1052,37 @@ html[data-theme=day] .alertbar{--glo:.3}html[data-theme=night] .alertbar{--glo:.
 .thp[data-t=auto]::after{content:'';position:absolute;inset:0;z-index:2;background:linear-gradient(#1C1C1E,#1C1C1E) 10px 10px/calc(100% - 20px) calc(50% - 13px) no-repeat,linear-gradient(#3A2A10,#3A2A10) right 10px bottom 10px/calc(50% - 13px) calc(50% - 13px) no-repeat,#000;clip-path:polygon(64% 0,100% 0,100% 100%,40% 100%)}
 html[data-theme=day] .thc{box-shadow:inset 0 0 0 1px var(--line)}html[data-theme=day] .thc.act{box-shadow:inset 0 0 0 2.5px var(--tint)}
 @media (orientation:landscape) and (max-height:560px){.thg{grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(0,1fr)}.thc small{display:none}}
+/* ---- 2026-12-16 m: Beállítások autókártya, Kapcsolat állapotkártya ---- */
+#tab-log.act,#pg-setconn.act{display:flex;flex-direction:column}
+.setcar{flex:1 1 0;min-height:110px;display:flex;flex-direction:column;gap:10px;border:0;border-radius:24px;background:var(--s1);color:var(--txt);padding:16px 18px;text-align:left;font:inherit;margin-bottom:14px;transition:transform .15s var(--ease)}
+.setcar:active{transform:scale(.98)}
+.scimg{position:relative;flex:1 1 0;min-height:40px;display:block}
+.scimg .cm{position:absolute;inset:0;background:var(--txt);opacity:.9;-webkit-mask:url(icons/octavia.png) center/contain no-repeat;mask:url(icons/octavia.png) center/contain no-repeat}
+.scrow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.sct{display:flex;flex-direction:column}.sct b{font-size:20px;letter-spacing:-.01em}.sct small{font-size:13px;color:var(--soft)}
+.scs{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--soft);white-space:nowrap}
+.scs i,.connbig .cbi{flex:0 0 auto}
+.scs i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.scs.st-on i{background:var(--ok)}.scs.st-demo i,.scs.st-busy i{background:var(--amber)}
+.connbig{flex:1 1 0;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:24px;background:var(--s1);position:relative;overflow:hidden;isolation:isolate;--glow:transparent}
+.connbig::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 70% at 50% 40%,var(--glow) 0%,transparent 70%);opacity:.45}
+.connbig.st-on{--glow:var(--ok)}.connbig.st-demo,.connbig.st-busy{--glow:var(--amber)}
+html[data-theme=night] .connbig::before{opacity:.25}html[data-theme=day] .connbig::before{opacity:.3}
+.cbi{width:76px;height:76px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center}
+.cbi .ico{width:40px;height:40px;background:none}
+.cbi .ico::before{background:var(--txt)!important}
+.connbig b{font-size:22px;margin-top:6px}.connbig small{font-size:13px;color:var(--soft)}
+#pg-setconn #btnDisc{min-height:50px}
+@media (orientation:landscape) and (max-height:560px){
+  #tab-log.act{display:grid!important;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;align-content:start;gap:0 14px}
+  #tab-log .setcar{grid-column:1;grid-row:1/4;height:calc(100% - 4px);margin:0}
+  #pg-setconn #l2{display:grid!important;align-items:stretch!important;grid-template-columns:1fr 1.2fr;grid-template-rows:minmax(0,1fr) auto;gap:10px 14px}
+  #pg-setconn .connbig{grid-column:1;grid-row:1/3;min-height:0}#pg-setconn #l2>.card{grid-column:2;grid-row:1;margin:0}#pg-setconn #l2>.connect{grid-column:2;grid-row:2}
+  .cbi{width:56px;height:56px}
+}
+.cbi .ico::after{background:var(--txt)!important}
+#pg-setconn #l2{flex:1 1 0;min-height:0}
+@media (orientation:landscape) and (max-height:420px){#tab-log .group{margin-bottom:6px}#tab-log .li{min-height:44px;padding-top:2px;padding-bottom:2px}#tab-log .ico{width:26px;height:26px}}
 </style>
 </head>
 <body>
@@ -1262,6 +1293,7 @@ html[data-theme=day] .thc{box-shadow:inset 0 0 0 1px var(--line)}html[data-theme
 
   <!-- BEÁLLÍTÁSOK -->
   <section class="page scr" id="tab-log" data-title="Beállítások">
+    <button class="setcar" data-go="pg-setconn"><span class="scimg"><i class="cm"></i></span><span class="scrow"><span class="sct"><b>Škoda Octavia</b><small>2.0 TDI · DSG7 · 2025</small></span><span class="scs st-none" id="setCarS"><i></i><span>Nincs kapcsolat</span></span></span></button>
     <div class="group">
       <button class="li" data-go="pg-setconn"><i class="ico" data-i="bt" style="--ib:#0A84FF"></i><span class="lt">Kapcsolat</span><i class="chev"></i></button>
       <button class="li" data-go="pg-setsnd"><i class="ico" data-i="snd" style="--ib:#BF5AF2"></i><span class="lt">Hangbeállítás</span><i class="chev"></i></button>
@@ -1293,6 +1325,7 @@ html[data-theme=day] .thc{box-shadow:inset 0 0 0 1px var(--line)}html[data-theme
   </section>
   <section class="page scr" id="pg-setconn" data-title="Kapcsolat">
     <div class="pane act" id="l2">
+      <div class="connbig st-none" id="connBig"><span class="cbi"><i class="ico" data-i="bt" style="--ib:transparent"></i></span><b id="connBigT">Nincs kapcsolat</b><small>Vgate iCar Pro · Bluetooth LE</small></div>
       <div class="card">
         <label class="chk"><input type="checkbox" id="optExt"> Kiterjesztett munkamenet (1003) – csak ha az alap nem ad DPF-adatot</label>
         <label class="chk"><input type="checkbox" id="optSpeech" checked> Hangos bemondás regeneráláskor</label>
@@ -2614,6 +2647,10 @@ function area(id,vals){const F=fitC($(id));if(!F)return;const {g,W,H}=F;if(vals.
 (function(){const G=$('themeGrid');if(!G)return;const sync=()=>G.querySelectorAll('.thc').forEach(b=>{const on=b.dataset.v===$('optTheme').value;b.classList.toggle('act',on);b.setAttribute('aria-pressed',on);});
   G.querySelectorAll('.thc').forEach(b=>b.onclick=()=>{$('optTheme').value=b.dataset.v;$('optTheme').dispatchEvent(new Event('change'));sync();});
   $('optTheme').addEventListener('change',sync);sync();})();
+
+/* 2026-12-16 m: kapcsolat állapota a Beállítások autókártyáján és a Kapcsolat oldalon */
+(function(){const _ss=setStatus;const up=(cls,txt)=>{const k='st-'+(cls||'none');const a=$('setCarS');if(a){a.className='scs '+k;a.querySelector('span').textContent=txt;}const b=$('connBig');if(b){b.className='connbig '+k;$('connBigT').textContent=txt;}};
+  setStatus=function(cls,txt){_ss(cls,txt);try{up(cls,txt);}catch(e){}};try{up(($('status').className.split(' ')[1])||'',$('statusTxt').textContent);}catch(e){}})();
 </script>
 </body>
 </html>

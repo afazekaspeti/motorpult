@@ -84,3 +84,8 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 
 ## 2026-12-16 l: Megjelenés (2/4)
 - A Téma választó helyett 4 nagy kártya (2×2, fekvőben 4×1) kis előnézettel: Automatikus (átlósan félig nappali/félig sötét), Sötét, Nappali, Éjszakai. Kiválasztott = kék keret. A #optTheme rejtve marad, a kártyák azt állítják (mp_theme).
+
+## 2026-12-16 m: Beállítások és Kapcsolat (3/4)
+- Beállítások teteje: nagy autókártya (a saját Octavia-vonalrajz, „Škoda Octavia · 2.0 TDI · DSG7 · 2025”, kapcsolat-állapot pöttyel), koppintásra a Kapcsolat oldalra visz. Fekvőben bal oldalt, a lista jobbra.
+- Kapcsolat: nagy állapotkártya (Bluetooth-ikon körben, állapot, „Vgate iCar Pro · Bluetooth LE”), mögötte fény: zöld = csatlakozva, narancs = demó/csatlakozás folyamatban, nincs = nincs kapcsolat.
+- Az állapot a meglévő setStatus() hívásokból frissül (burkoló függvény, a Bluetooth-kód érintetlen).
