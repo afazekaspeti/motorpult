@@ -29,3 +29,6 @@ Nem ismétli az autó műszerfalát (fordulat, sebesség): csak azt mutatja, ami
 
 ## Témák (2026-12-16)
 Beállítások → Megjelenés → Téma: Automatikus (alap), Sötét, Nappali, Éjszakai. Automatikusan napkelte+30 perc és napnyugta−20 perc között nappali (világos, nagy kontrasztú: fehér kártyák, fekete szöveg, sötétebb állapotszínek: piros #D70015, narancs #B35C00, zöld #248A3D, kék #0040DD), szürkületben sötét, éjjel éjszakai (tompított: szöveg #A9A9AE, halványabb színek). Napszámítás Magyarországra (é. sz. 47,5°). Minden szín CSS-változóból jön, a grafikonok is (cv()).
+
+## Egy képernyő, görgetés nélkül (2026-12-16, a felhasználó kérése)
+Egyik oldal sem görgethető (Bluefy-ban kb. 390×650 hasznos terület is elég). Ami nem fér el, lenyíló részbe kerül (egyszerre egy nyitva: DPF Állapot / Mért értékek, Fejlesztői Értékek / Konzol, Motorhang turbó-beállításai, Hangbeállítás licencei). A grafikonok a maradék helyet töltik ki. Vizuális elemek: saját rajzolású autó a főoldalon színes zónákkal (motortér, turbó, akku, DPF) és értékcímkékkel; 240°-os mutatós órák (Vezetés 4 mezője, Motor hűtővíz/olaj, DPF telítettség). A Beállítások rövid lista, alpanelekkel (Kapcsolat, Hang, Megjelenés, Vezetés nézet, Fejlesztői). Ellenőrzés: minden oldalt 390×650, 390×844, 844×390 és 844×330 méretben, túllógás-teszttel.
