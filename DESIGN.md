@@ -140,3 +140,8 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - Demó: ha nincs valódi érzékelőadat, a demó sebességéből + szimulált kanyarokból mozog.
 - Ellenőrizni a telefonon: ad-e a Bluefy mozgásadatot (ha nem, az oldal kiírja: „Nem jön adat az érzékelőből”).
 - Következik: G-pont csempe a Vezetés nézetben.
+
+## 2026-12-16 t: Vezetés – alsó grafikon kivéve (a felhasználó kérésére)
+- A vonaldiagram (kipufogó-hőfok stb.) rejtve; az elemek (#drvC, #dChartT, #dChartW, #optChart) megmaradtak, csak nem látszanak. A fejlécre koppintás már nem vált grafikont.
+- Helyette alul vékony sáv: „Motorhang” felirat + profilgomb (#sndProf) + hangszóró gomb (#sndQuick), 44 px magas.
+- A felszabadult helyet a 4 óra kapja (álló nézetben magasabb csempék, fekvőben a sor kitölti a helyet).
