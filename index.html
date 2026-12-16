@@ -1103,6 +1103,32 @@ nav#tabbar button{box-sizing:border-box;width:64px;min-width:64px;max-width:64px
   nav#tabbar{width:68px!important;max-width:none;height:auto;justify-content:center}
   nav#tabbar button{width:56px;min-width:56px;max-width:56px}
 }
+/* ---- 2026-12-16 p: Motorhang – hangerő és pörgés ---- */
+.smpset{display:flex;flex-direction:column;gap:4px}
+.smpset label{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px;font-size:13px;margin:0}
+.smpset label .slider{grid-column:1/-1;margin:2px 0 4px}
+.smpset b{color:var(--txt);font-weight:600;white-space:nowrap}
+#tab-snd:has(.smpcard .acc.open) #sndGrid{display:none}
+#tab-snd .smpcard:has(.acc.open){flex:1 1 0;min-height:0}
+@media (orientation:landscape) and (max-height:560px){
+  .smpset{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;row-gap:0}
+  #tab-snd:has(.smpcard .acc.open) .connect.tri{display:none}
+  #tab-snd:has(.smpcard .acc.open) .smpcard{flex:1 1 0}
+  #tab-snd .smpcard:has(.acc.open) .acc:not(.open){display:none}
+}
+@media (orientation:landscape) and (max-height:420px){
+  #tab-snd .smpcard{display:grid!important;grid-template-columns:1fr 1fr;column-gap:8px;row-gap:6px;align-content:start}
+  #tab-snd .smpcard>*{grid-column:1/-1}#tab-snd .smpcard>.acc{grid-column:auto;margin:0}#tab-snd .smpcard>.acc.open{grid-column:1/-1}
+  #tab-snd .smpcard>.acc .acch{min-height:40px;font-size:14px}
+}
+#tab-snd .smpcard:has(.acc.open) .acc:not(.open){display:none}
+@media (orientation:landscape) and (max-height:420px){
+  #tab-snd .smpcard{grid-template-columns:2fr 1fr 1fr!important;flex:0 0 auto}
+  #tab-snd .smpcard>.smprow{grid-column:1}
+  #tab-snd .smpcard .smprow .btn{min-height:40px}
+  #tab-snd #sndGrid{grid-template-columns:repeat(8,1fr)!important;grid-auto-rows:minmax(0,1fr)}
+  #tab-snd #sndGrid .sc{min-height:0;font-size:12px;padding:2px 6px}
+}
 </style>
 </head>
 <body>
@@ -1245,7 +1271,13 @@ nav#tabbar button{box-sizing:border-box;width:64px;min-width:64px;max-width:64px
           <option value="mapo2">Mapo – motor 2 (felvétel)</option>
           <option value="sim">Szimuláció (régi)</option></select></label>
         <div class="smprow"><button class="btn pri" id="btnSmp">Hang indítása</button><label class="note smpvol">Hangerő<input type="range" id="smpVol" min="0" max="100" value="80"></label></div>
-        <div class="acc" data-acc="smp"><button class="acch">Turbó, pattogás, turbó hangereje<i class="chev"></i></button><div class="accb"><div class="smprow"><label class="chk" style="margin:0"><input type="checkbox" id="smpTurbo" checked> Turbó</label><label class="chk" style="margin:0"><input type="checkbox" id="smpPops" checked> Pattogás</label><label class="note smpvol">Turbó hangereje<input type="range" id="smpTv" min="0" max="100" value="70"></label></div></div></div>
+        <div class="acc" data-acc="smp"><button class="acch">Hangerő és pörgés<i class="chev"></i></button><div class="accb"><div class="smpset">
+<label class="note">Alapjárati hangerő <b id="svIdleT"></b><input type="range" class="slider" id="svIdle" min="0" max="100" value="40"></label>
+<label class="note">Dinamikus hangerő (gázon, fordulattal) <b id="svDynT"></b><input type="range" class="slider" id="svDyn" min="0" max="100" value="55"></label>
+<label class="note">Gázelvételi hangerő <b id="svOverT"></b><input type="range" class="slider" id="svOver" min="0" max="100" value="60"></label>
+<label class="note">Pörgés – ennél a hangnál <b id="svPitchT"></b><input type="range" class="slider" id="svPitch" min="50" max="140" value="100"></label>
+</div></div></div>
+      <div class="acc" data-acc="smp"><button class="acch">Turbó, pattogás, turbó hangereje<i class="chev"></i></button><div class="accb"><div class="smprow"><label class="chk" style="margin:0"><input type="checkbox" id="smpTurbo" checked> Turbó</label><label class="chk" style="margin:0"><input type="checkbox" id="smpPops" checked> Pattogás</label><label class="note smpvol">Turbó hangereje<input type="range" id="smpTv" min="0" max="100" value="70"></label></div></div></div>
       </div>
       <div class="card" id="simCard" hidden style="padding:0;overflow:hidden;flex:0 0 auto">
         <iframe id="engFrame" title="Motorhang-szimulátor" src="engine/bridge.html" style="width:100%;height:330px;border:0;display:block;background:var(--bg)" allow="autoplay"></iframe>
@@ -1678,7 +1710,7 @@ document.addEventListener('pointerdown',()=>{iosUnlock();try{if(SND.ctx&&SND.ctx
 // ---------- Felvétel alapú motorhang (szemcsés szintézis valódi felvételekből) ----------
 // Egy valódi felpörgetés-felvételt fordulat szerint darabolunk; mindig a kért fordulathoz tartozó
 // rövid szemcsék szólnak, átfedéssel. Nincs nagy hangmagasság-tolás, alig terheli a telefont.
-const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm:800,load:0,boost:0,sr:800,sl:0,sb:0,next:0,timer:null,
+const SMP={set:(()=>{let o={};try{o=JSON.parse(localStorage.getItem('mp_smpset')||'{}');}catch(e){}return Object.assign({idle:40,dyn:55,over:60,pitch:{}},o);})(),pk(){return (this.set.pitch[this.pack]||100)/100;},ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm:800,load:0,boost:0,sr:800,sl:0,sb:0,next:0,timer:null,
   hiss:null,hissG:null,lastHi:0,lastBO:0,vol:0.8,turbo:true,pops:true,turboVol:0.7,popUntil:0,nextPop:0,prevLoad:0,
   async ensure(){
     if(!this.ctx){const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C();
@@ -1747,7 +1779,7 @@ const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm
     if(m.type==='loops'&&this.layers){
       // Több fordulatú hurkok: a két szomszédos hurkot keverjük egyenletes teljesítménnyel, finom hangmagasság-igazítással
       this.sr+=(this.rpm-this.sr)*0.3;this.sl+=(this.load-this.sl)*0.55;this.sb+=(this.boost-this.sb)*0.3;
-      const Ls=this.layers,fmin=Ls[0].f,fmax=Ls[Ls.length-1].f,ex=Math.log(fmax/fmin)/Math.log(4500/800),f=fmin*Math.pow(Math.max(400,this.sr)/800,ex);
+      const Ls=this.layers,fmin=Ls[0].f,fmax=Ls[Ls.length-1].f,ex=this.pk()*Math.log(fmax/fmin)/Math.log(4500/800),f=fmin*Math.pow(Math.max(400,this.sr)/800,ex);
       let i=0;while(i<Ls.length-2&&Ls[i+1].f<f)i++;const a=Ls[i],b=Ls[i+1],u=Math.max(0,Math.min(1,Math.log(f/a.f)/Math.log(b.f/a.f)));
       const ln=Math.max(0,Math.min(1,this.sl/100)),lvl=0.55+0.45*ln,now=c.currentTime;
       const on=Math.min(1,Math.pow(ln*1.6,0.7));
@@ -1760,7 +1792,7 @@ const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm
     if(this.next<c.currentTime)this.next=c.currentTime+0.02;
     while(this.next<c.currentTime+0.12){
       this.sr+=(this.rpm-this.sr)*0.25;this.sl+=(this.load-this.sl)*0.25;this.sb+=(this.boost-this.sb)*0.25;
-      const ex=Math.log(m._fmax/m._fmin)/Math.log(4500/800),f=m._fmin*Math.pow(Math.max(400,this.sr)/800,ex),Pt=m._k/f;
+      const ex=this.pk()*Math.log(m._fmax/m._fmin)/Math.log(4500/800),f=m._fmin*Math.pow(Math.max(400,this.sr)/800,ex),Pt=m._k/f;
       const ln=Math.max(0,Math.min(1,this.sl/100)),offW=m._epo?Math.max(0,1-ln*2.2):0;
       [this.io,this.dOn]=this.step(m._ep,this.io,this.dOn,f);const e=m._ep[this.io];
       this.grain(e,Pt,(0.45+0.55*ln)*(1-offW*0.85)*e.g,this.next);
@@ -1768,8 +1800,11 @@ const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm
       this.next+=Pt;}}
     const now=c.currentTime,ln=Math.max(0,Math.min(1,this.sl/100));
     // fordulatfüggő hangerő: kb. +4,5 dB fordulat-duplázásonként (dízelnél a zaj főleg a fordulattal nő), alul kevesebb, felül több mély
-    {const r=Math.max(700,this.sr),x=Math.max(0,Math.min(1,Math.log2(r/800)/Math.log2(4500/800))),db=4.5*Math.log2(r/800)-11;
-     this.rpmG.gain.setTargetAtTime(Math.max(0.3,Math.pow(10,db/20)),now,0.06);
+    // a hanggenerátorok (Maxhaust, Thor) mintájára: alapjárati, dinamikus és gázelvételi hangerő külön állítható
+    {const r=Math.max(700,this.sr),x=Math.max(0,Math.min(1,Math.log2(r/800)/Math.log2(4500/800))),S0=this.set;
+     const base=0.06+0.94*Math.pow(S0.idle/100,1.5),rise=Math.pow(10,(S0.dyn/100)*20*(0.65*x+0.35*ln)/20);
+     const off=this.load<15&&r>1100?Math.min(1,(r-1100)/600):0,ov=1+off*((0.15+0.85*(S0.over/100))*1.25-1);
+     this.rpmG.gain.setTargetAtTime(Math.min(2,base*rise*ov),now,0.06);
      this.eqLo.gain.setTargetAtTime(-5+9*x,now,0.08);this.eqHi.gain.setTargetAtTime(-3+5*x*(0.5+0.5*ln),now,0.08);}
     // DSG-váltás: ha a fordulat gyorsan esik, miközben a gáz lent marad, rövid hangerő-lyuk (nyomatékszünet)
     {const H=this.rh||(this.rh=[]);if(!H.length||H[H.length-1][1]!==this.rpm)H.push([now,this.rpm]);while(H.length&&now-H[0][0]>0.45)H.shift();
@@ -2685,6 +2720,13 @@ function area(id,vals){const F=fitC($(id));if(!F)return;const {g,W,H}=F;if(vals.
 /* 2026-12-16 m: kapcsolat állapota a Beállítások autókártyáján és a Kapcsolat oldalon */
 (function(){const _ss=setStatus;const up=(cls,txt)=>{const k='st-'+(cls||'none');const a=$('setCarS');if(a){a.className='scs '+k;a.querySelector('span').textContent=txt;}const b=$('connBig');if(b){b.className='connbig '+k;$('connBigT').textContent=txt;}};
   setStatus=function(cls,txt){_ss(cls,txt);try{up(cls,txt);}catch(e){}};try{up(($('status').className.split(' ')[1])||'',$('statusTxt').textContent);}catch(e){}})();
+
+/* 2026-12-16 p: Motorhang – hangerő-csúszkák és hangonkénti pörgés */
+(function(){const sv=()=>{try{localStorage.setItem('mp_smpset',JSON.stringify(SMP.set));}catch(e){}};
+  const pct=v=>Math.round(v)+'%',T={svIdle:'idle',svDyn:'dyn',svOver:'over'};
+  Object.entries(T).forEach(([id,k])=>{const el=$(id);el.value=SMP.set[k];$(id+'T').textContent=pct(el.value);el.oninput=()=>{SMP.set[k]=+el.value;$(id+'T').textContent=pct(el.value);sv();};});
+  const pp=()=>{const v=(SMP.set.pitch[$('sndPick').value]||100);$('svPitch').value=v;$('svPitchT').textContent=v<90?'nyugodtabb ('+v+'%)':v>110?'sikítóbb ('+v+'%)':'alap ('+v+'%)';};
+  $('svPitch').oninput=e=>{SMP.set.pitch[$('sndPick').value]=+e.target.value;pp();sv();};$('sndPick').addEventListener('change',pp);pp();})();
 </script>
 </body>
 </html>

@@ -102,3 +102,10 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - Új lánc minden hangra: aluláteresztő → mélyszűrő (140 Hz, alapjáraton −5 dB, csúcson +4 dB) → magasszűrő (4 kHz, −3…+2 dB, gázzal több) → fordulatfüggő hangerő (+4,5 dB fordulat-duplázásonként, 800 ford.: −11 dB, 4500: kb. 0 dB, alsó határ 0,3) → váltási hangerő-lyuk → határoló (−10 dB, 4:1).
 - DSG-váltás: ha 0,45 mp-en belül >280 ford./perc esés van, miközben a terhelés >25% (nem gázelvétel), 40 ms alatt 0,4-re halkít, 0,15 mp-ig tartja, 0,33 mp-re visszaáll. Demóban és a tesztpedálnál is működik; az OBD lassabb mintavétele miatt a valódi autóban kb. 0,1–0,2 mp késéssel jöhet.
 - Háttér: dízelnél a zaj főleg a fordulattal nő (SAE 590127: intenzitás ~ fordulat³), gyorsuláskor +3 dB körül; a profi rendszerek (Wwise/FMOD, REV, BMW ASD) fordulat és terhelés szerint kevernek, EQ-znak.
+
+## 2026-12-16 p: Motorhang – hanggenerátor-szerű beállítások (1. lépés)
+- Irány (a felhasználótól): vicc-funkció, mint az utólagos kipufogó-hanggenerátorok (Thor, Maxhaust, Kufatec, Milltek, Leo) – nem élethűség. Hangkönyvtár sportautókkal és vicces hangokkal (első: traktor).
+- Motorhang → „Hangerő és pörgés” lenyíló (Maxhaust mintájára): Alapjárati hangerő (alap 40%), Dinamikus hangerő gázon és fordulattal (alap 55% ≈ +11 dB a csúcsig; 65% fordulat, 35% gáz), Gázelvételi hangerő (alap 60%; 1100 ford. fölött, terhelés <15%), Pörgés hangonként (50–140%, a 800–4500-as fordulat ennyire húzza a hang saját tartományát). Mentés: mp_smpset.
+- A korábbi fix +4,5 dB/duplázás görbét ez váltja fel. A hangerő felső határa 2×, utána a határoló fog.
+- Elrendezés: nyitott beállításnál a hangkártyák és a másik lenyíló rejtve; fekvőben 2×2 csúszka; 420 px alatti magasságon egy sorban a Hang indítása, a hangerő és a két lenyíló, a hangkártyák 8 oszlopban.
+- Következik: durrogás váltáskor + launch control, majd Csendes/Sport/Race profilok, utána traktorhang.
