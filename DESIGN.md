@@ -207,3 +207,7 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 ## 2026-12-17 dd: Üres állapotok (2/6)
 - Ha egy kártyán nincs még adat (Gyorsulásmérés, Regenerálások, Gyorsulás eredmények), a „– – 0” számsor rejtve; a kártya közepén 16 px-es mondat mondja meg, mi a teendő. Az Eszközök kártyán 700 px alatti magasságon is látszik (ott eddig rejtve volt a grafikon-rész).
 - Szövegek rövidítve: „Még nincs mérés. Koppints ide, élesítsd állva, aztán indulj.”, „Még nincs regenerálás. Menet közben magától rögzül.”, „Még nincs mérés. Az Eszközök → Gyorsulásmérés oldalon mérhetsz.”
+
+## 2026-12-17 ee: Ikonok (3/6)
+- A lista- és kártyaikonok színes alapja (lila, kék, türkiz, narancs) semleges lett: --s3 alap, szövegszínű rajz (minden témában). Ok: „egy szín = egy jelentés” – a narancs csak figyelmeztetés lehet, a többi szín nem hordozott jelentést. A .cbi ikonok (autókártya) változatlanok.
+- Új ikonok: gf (G-erő: célkereszt-kör pöttyel), log (Próbaút-napló: jegyzettábla), vol (Hangerő és pörgés: csúszkák). Eddig a G-erő a Gyorsulásmérés stopperét, a napló a Vezetés ikonját, a hangerő a Megjelenés napját használta.

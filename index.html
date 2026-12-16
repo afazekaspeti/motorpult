@@ -1352,6 +1352,14 @@ html[data-theme=night]{--soft:#8A8A90;--dim:#737378;--tint:#4A88DD}
 .bigc:has(.cempty:not([hidden])) canvas{visibility:hidden}
 html .bigc .cempty:not([hidden]){font-size:16px!important;line-height:1.4!important;color:var(--soft);font-weight:500;padding:0 18px!important}
 @media (orientation:landscape) and (max-height:420px){html .bigc .cempty:not([hidden]){font-size:14px!important}}
+/* 2026-12-17 ee: ikonok – semleges alap (egy szín = egy jelentés), saját ikon a G-erőnek, naplónak, hangerőnek */
+.ico[data-i="gf"],.eic[data-i="gf"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='8.5'/%3E%3Ccircle%20cx='12'%20cy='12'%20r='4'%20stroke-dasharray='2%202'/%3E%3Cpath%20d='M12%203.5v3M12%2017.5v3M3.5%2012h3M17.5%2012h3'/%3E%3Ccircle%20cx='15'%20cy='9'%20r='1.8'%20fill='black'%20stroke='none'/%3E%3C/svg%3E")}
+.ico[data-i="log"],.eic[data-i="log"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='5'%20y='4'%20width='14'%20height='17'%20rx='2.5'/%3E%3Cpath%20d='M9%204V3h6v1'/%3E%3Cpath%20d='M8.5%2010h7M8.5%2013.5h7M8.5%2017h4'/%3E%3C/svg%3E")}
+.ico[data-i="vol"],.eic[data-i="vol"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5%207h8M17%207h2M5%2012h3M12%2012h7M5%2017h10M19%2017h0'/%3E%3Ccircle%20cx='15'%20cy='7'%20r='2'/%3E%3Ccircle%20cx='10'%20cy='12'%20r='2'/%3E%3Ccircle%20cx='17'%20cy='17'%20r='2'/%3E%3C/svg%3E")}
+html .ico{--ib:var(--s3)!important}
+html .ico::after,html[data-theme=day] .ico::after{background:var(--txt)}
+html[data-theme=night] .ico{filter:none}
+html .cbi .ico{--ib:transparent!important}
 </style>
 </head>
 <body>
@@ -1458,7 +1466,7 @@ html .bigc .cempty:not([hidden]){font-size:16px!important;line-height:1.4!import
     <button class="bigc flexc" data-go="tab-perf"><span class="bh"><i class="ico" data-i="perf" style="--ib:#5E5CE6"></i><b>Gyorsulásmérés</b><i class="chev"></i></span>
       <span class="bstats"><span><small>Legjobb</small><b id="tpBest">–</b></span><span><small>Utolsó</small><b id="tpLast">–</b></span><span><small>Mérések</small><b id="tpN">0</b></span></span>
       <span class="cwrap"><canvas id="tpChart"></canvas><span class="cempty" id="tpE">Még nincs mérés. Koppints ide, élesítsd állva, aztán indulj.</span></span></button>
-    <button class="bigc gentry" data-go="pg-g"><span class="bh"><i class="ico" data-i="perf" style="--ib:#30B0C7"></i><b>G-erő</b><span class="note" id="gEntryS">Kanyar, fékezés, gyorsítás</span><i class="chev"></i></span></button>
+    <button class="bigc gentry" data-go="pg-g"><span class="bh"><i class="ico" data-i="gf"></i><b>G-erő</b><span class="note" id="gEntryS">Kanyar, fékezés, gyorsítás</span><i class="chev"></i></span></button>
     <div class="bigc"><button class="bh" data-go="tab-snd"><i class="ico" data-i="snd" style="--ib:#BF5AF2"></i><b>Motorhang</b><i class="chev"></i></button>
       <span class="note" id="tsName">–</span>
       <button class="btn pri bigbtn" id="tsPlay">Hang indítása és gázpedál</button>
@@ -1483,7 +1491,7 @@ html .bigc .cempty:not([hidden]){font-size:16px!important;line-height:1.4!import
     <div id="spProfSlot"></div>
     <div class="group splist">
       <button class="li" data-go="pg-sndpick"><i class="ico" data-i="snd" style="--ib:#BF5AF2"></i><span class="lt">Hang kiválasztása</span><span class="lv" id="spPickLv"></span><i class="chev"></i></button>
-      <button class="li" data-go="pg-sndvol"><i class="ico" data-i="sun" style="--ib:#0A84FF"></i><span class="lt">Hangerő és pörgés</span><i class="chev"></i></button>
+      <button class="li" data-go="pg-sndvol"><i class="ico" data-i="vol"></i><span class="lt">Hangerő és pörgés</span><i class="chev"></i></button>
       <button class="li" data-go="pg-sndturbo"><i class="ico" data-i="turbo" style="--ib:#FF9F0A"></i><span class="lt">Turbó és pattogás</span><i class="chev"></i></button>
     </div>
     <div hidden id="sndHold">
@@ -1606,7 +1614,7 @@ html .bigc .cempty:not([hidden]){font-size:16px!important;line-height:1.4!import
       <button class="li" data-go="pg-setdrv"><i class="ico" data-i="drive" style="--ib:#30B0C7"></i><span class="lt">Vezetés nézet</span><i class="chev"></i></button>
     </div>
     <div class="group">
-      <button class="li" data-go="pg-trip"><i class="ico" data-i="drive" style="--ib:#FF9F0A"></i><span class="lt">Próbaút-napló</span><span class="lv" id="lvTrip"></span><i class="chev"></i></button>
+      <button class="li" data-go="pg-trip"><i class="ico" data-i="log"></i><span class="lt">Próbaút-napló</span><span class="lv" id="lvTrip"></span><i class="chev"></i></button>
       <button class="li" data-go="pg-dev"><i class="ico" data-i="dev" style="--ib:#636366"></i><span class="lt">Fejlesztői eszközök</span><i class="chev"></i></button>
     </div>
   </section>
