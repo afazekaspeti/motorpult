@@ -770,6 +770,34 @@ button.pill{position:relative;min-height:36px}
 .sndq::after{content:'';position:absolute;inset:-6px}
 .sndq i{width:20px;height:20px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4z'/%3E%3Cpath d='M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E")}
 .sndq.on{background:var(--tint);color:#fff}
+/* 2026-12-16 s: G-erő */
+.gentry{flex-direction:row!important;align-items:center;justify-content:space-between;padding:10px 16px!important;min-height:56px}.gentry .bh{flex:1 1 auto}.gentry .note{margin:0 0 0 auto;text-align:right;font-size:13px}
+@media (max-height:700px){.gentry .note{display:none}}
+@media (orientation:portrait) and (max-height:700px){#pg-tools .bigc.flexc .cwrap{display:none}}
+#pg-g{display:flex;flex-direction:column}
+.gcard{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:10px;border-radius:24px}
+.gwrap{position:relative;flex:0 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
+.gsvg{width:calc(100% - 104px);max-width:420px;height:auto;max-height:100%;aspect-ratio:1;display:block;min-height:0}
+.gr1,.gr2{fill:none;stroke:var(--s3);stroke-width:2}.gr2{stroke-dasharray:4 5}
+.gx{stroke:var(--s3);stroke-width:1.5}
+.gtl{fill:var(--soft);font:600 10px var(--font);text-anchor:middle;letter-spacing:.06em}
+.gtrail{fill:none;stroke:var(--teal);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.45}
+.gdot{fill:var(--tint);transition:fill .2s}.gdot.hi{fill:var(--amber)}
+.gpk{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:1;pointer-events:none}
+.gpk b{font:700 22px var(--font);color:var(--txt);font-variant-numeric:tabular-nums}.gpk small{font-size:12px;color:var(--soft);margin-bottom:2px}
+.gpkT{top:0;right:4px}.gpkB{bottom:0;right:4px}.gpkL{left:4px;top:50%;transform:translateY(-50%)}.gpkR{right:4px;top:50%;transform:translateY(-50%)}
+.gpkT::before,.gpkB::before{font-size:12px;color:var(--soft);margin-bottom:2px}.gpkT::before{content:'gyors.'}.gpkB::before{content:'fék'}
+.ginfo{display:flex;flex-direction:column;gap:8px;flex:1 0 auto;justify-content:center}
+.gnow{display:flex;align-items:baseline;gap:6px;justify-content:center}.gnow b{font:800 52px/1 var(--font);font-variant-numeric:tabular-nums;letter-spacing:-.02em}.gnow small{font-size:18px;color:var(--soft);font-weight:600}
+.gnow.hi b{color:var(--amber)}
+#gSt{margin:0;text-align:center;min-height:2.6em}
+.gbtns{display:flex;gap:8px}.gbtns .btn{flex:1 1 0;min-width:0;min-height:46px;font-size:15px;padding:8px 10px}
+.gbtns .btn{white-space:nowrap;padding:8px 6px}.gbtns #gPerm{flex:1.35 1 0}
+@media (max-height:700px) and (orientation:portrait){.gnow b{font-size:42px}.gpk b{font-size:19px}}
+@media (orientation:portrait) and (min-height:760px){.gwrap{display:grid;grid-template-columns:repeat(4,1fr);row-gap:10px;justify-items:center}.gsvg{grid-column:1/-1;width:min(100%,360px)}.gpk{position:static;transform:none!important}}
+@media (orientation:landscape){.gcard{flex-direction:row;align-items:stretch}.gwrap{flex:1.3 1 0}.gsvg{width:auto;height:100%;max-width:calc(100% - 104px)}.ginfo{flex:1 1 0;justify-content:center}}
+@media (orientation:landscape) and (max-height:420px){.gnow b{font-size:38px}#gSt{min-height:0}.gbtns .btn{min-height:44px}.gpk b{font-size:17px}}
+@media (orientation:landscape){#pg-tools.act{grid-template-columns:1fr 1fr!important}#pg-tools .gentry{grid-column:1;grid-row:2}#pg-tools.act{grid-template-rows:minmax(0,1fr) auto!important}#pg-tools .bigc.flexc{grid-row:1;grid-column:1}#pg-tools .gentry~.bigc{grid-column:2;grid-row:1/3}}
 /* 2026-12-16 r: hangprofilok */
 .sndp{margin-left:10px;height:32px;min-width:64px;padding:0 12px;border:0;border-radius:10px;background:var(--s2);color:var(--txt);font:600 14px var(--font);flex:0 0 auto;position:relative}
 .sndp::after{content:'';position:absolute;inset:-6px -3px}
@@ -1256,6 +1284,7 @@ nav#tabbar button{box-sizing:border-box;width:64px;min-width:64px;max-width:64px
     <button class="bigc flexc" data-go="tab-perf"><span class="bh"><i class="ico" data-i="perf" style="--ib:#5E5CE6"></i><b>Gyorsulásmérés</b><i class="chev"></i></span>
       <span class="bstats"><span><small>Legjobb</small><b id="tpBest">–</b></span><span><small>Utolsó</small><b id="tpLast">–</b></span><span><small>Mérések</small><b id="tpN">0</b></span></span>
       <span class="cwrap"><canvas id="tpChart"></canvas><span class="cempty" id="tpE">Még nincs mérés. Koppints ide, élesítsd a mérést álló helyzetben, aztán indulj.</span></span></button>
+    <button class="bigc gentry" data-go="pg-g"><span class="bh"><i class="ico" data-i="perf" style="--ib:#30B0C7"></i><b>G-erő</b><span class="note" id="gEntryS">Kanyar, fékezés, gyorsítás</span><i class="chev"></i></span></button>
     <div class="bigc"><button class="bh" data-go="tab-snd"><i class="ico" data-i="snd" style="--ib:#BF5AF2"></i><b>Motorhang</b><i class="chev"></i></button>
       <span class="note" id="tsName">–</span>
       <button class="btn pri bigbtn" id="tsPlay">Hang indítása és gázpedál</button>
@@ -1311,6 +1340,16 @@ nav#tabbar button{box-sizing:border-box;width:64px;min-width:64px;max-width:64px
       </div>
     </div>
     <div class="connect pair tri"><button class="btn" data-go="pg-pedal">Teszt gázpedál</button><button class="btn" data-go="pg-sndold">Régi hang</button><button class="btn" data-go="pg-sndrec">Új felvétel</button></div>
+  </section>
+  <section class="page" id="pg-g" data-title="G-erő">
+    <div class="card gcard"><div class="gwrap"><svg class="gsvg" id="gSvg" viewBox="-120 -120 240 240" aria-label="G-erő kör" role="img">
+      <circle class="gr1" r="100"/><circle class="gr2" r="50"/><path class="gx" d="M-100 0H100M0-100V100"/>
+      <text class="gtl" y="-106">GYORSÍTÁS</text><text class="gtl" y="114">FÉKEZÉS</text>
+      <polyline class="gtrail" id="gTrail" points=""/><circle class="gdot" id="gDot" r="9"/></svg>
+      <span class="gpk gpkT"><b id="gPkA">0,00</b></span><span class="gpk gpkB"><b id="gPkB">0,00</b></span>
+      <span class="gpk gpkL"><small>bal</small><b id="gPkL">0,00</b></span><span class="gpk gpkR"><small>jobb</small><b id="gPkR">0,00</b></span></div>
+      <div class="ginfo"><div class="gnow"><b id="gNow">0,00</b><small>G</small></div><p class="note" id="gSt">Koppints az engedélyezésre.</p>
+      <div class="gbtns"><button class="btn pri" id="gPerm">Engedélyezés</button><button class="btn" id="gReset">Nullázás</button><button class="btn" id="gCal">Kalibrálás</button></div></div></div>
   </section>
   <section class="page" id="pg-pedal" data-title="Teszt gázpedál"><div class="pedhost" id="pedHost"></div><p class="note">Csak kipróbáláshoz, álló autóban vagy demóban. A hangot a Motorhang oldalon indítod.</p></section>
   <section class="page scr" id="pg-sndold" data-title="Régi hang">
@@ -2787,6 +2826,65 @@ function area(id,vals){const F=fitC($(id));if(!F)return;const {g,W,H}=F;if(vals.
   document.querySelectorAll('#smpProf .pfb').forEach(b=>b.onclick=()=>apply(b.dataset.p));
   $('sndProf').onclick=e=>{e.stopPropagation();const c=cur();apply(ORD[(ORD.indexOf(c)+1)%3]);};
   if(fresh)apply('sport');else sync();})();
+
+/* 2026-12-16 s: G-erő mérő (telefon gyorsulásmérője; az előre irányt az OBD-sebességből tanulja) */
+const GF=(function(){const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sc=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
+  len=a=>Math.hypot(a[0],a[1],a[2]),nrm=a=>{const l=len(a);return l>1e-6?sc(a,1/l):null;},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  pl=(v,u)=>sub(v,sc(u,dot(v,u)));
+  const G={perm:false,lastEv:0,gEst:null,fsum:[0,0,0],fN:0,f:null,lon:0,lat:0,lt:0,pk:{a:0,b:0,l:0,r:0},trail:[],sp:null,spT:0,dv:0,dvT:0,sim:false};
+  const upAxis=()=>{let a=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0);a=((a%360)+360)%360;
+    return a===90?[1,0,0]:a===270?[-1,0,0]:a===180?[0,-1,0]:[0,1,0];};
+  const live=()=>(typeof S!=='undefined')&&(S.mode==='ble'||S.mode==='demo')&&S.v&&typeof S.v.speed==='number';
+  /* OBD-sebességből gyorsulás (m/s²) */
+  setInterval(()=>{if(!live()){G.sp=null;return;}const v=S.v.speed,t=performance.now();
+    if(G.sp===null){G.sp=v;G.spT=t;return;}if(v!==G.sp){const dt=(t-G.spT)/1000;if(dt>0.08&&dt<2){G.dv=((v-G.sp)/3.6)/dt;G.dvT=t;}G.sp=v;G.spT=t;}},60);
+  const feed=(lon,lat,dt)=>{const k=1-Math.exp(-dt/0.12);G.lon+=(lon-G.lon)*k;G.lat+=(lat-G.lat)*k;
+    if(G.lon>G.pk.a)G.pk.a=G.lon;if(-G.lon>G.pk.b)G.pk.b=-G.lon;if(-G.lat>G.pk.l)G.pk.l=-G.lat;if(G.lat>G.pk.r)G.pk.r=G.lat;};
+  function onMotion(e){const ag=e.accelerationIncludingGravity;if(!ag||ag.x==null)return;const t=performance.now(),dt=G.lastEv?Math.min(.2,(t-G.lastEv)/1000):.016;G.lastEv=t;
+    const A=[ag.x,ag.y,ag.z],ac=e.acceleration;let L,grav;
+    const still=live()?S.v.speed<1:Math.abs(len(A)-9.81)<0.4;
+    if(!G.gEst)G.gEst=A.slice();
+    if(ac&&ac.x!=null){L=[ac.x,ac.y,ac.z];grav=sub(A,L);}
+    else{if(still){const k=1-Math.exp(-dt/0.5);G.gEst=G.gEst.map((x,i)=>x+(A[i]-x)*k);}grav=G.gEst;L=sub(A,grav);}
+    /* előjel: a gravitáció-reakció a képernyő „fel” irányába mutat (iOS/Android eltérés ellen) */
+    let s=upAxis();const gn=nrm(grav);if(!gn)return;let d=dot(gn,s);if(Math.abs(d)<0.3){s=[0,0,1];d=dot(gn,s);}const inv=d<0?-1:1;
+    const u=sc(gn,inv),La=sc(L,inv),Lh=pl(La,u);
+    /* előre irány: alapból a telefon háta (-z), gyorsításnál/fékezésnél az OBD-ből tanulva */
+    if(S.mode==='ble'&&live()&&t-G.dvT<900&&Math.abs(G.dv)>1.0&&len(Lh)>0.6){const w=Math.sign(G.dv);G.fsum=G.fsum.map((x,i)=>x+Lh[i]*w*dt);G.fN+=dt;if(G.fN>0.6)G.f=nrm(G.fsum);}
+    let f=G.f?nrm(pl(G.f,u)):nrm(pl([0,0,-1],u));if(!f)f=nrm(pl(s,u))||[0,1,0];
+    const r=crs(f,u);feed(dot(Lh,f)/9.81,dot(Lh,r)/9.81,dt);}
+  async function enable(){try{if(typeof DeviceMotionEvent==='undefined'){st();return;}
+      if(typeof DeviceMotionEvent.requestPermission==='function'){const p=await DeviceMotionEvent.requestPermission();if(p!=='granted'){G.denied=true;st();return;}}
+      if(!G.perm){window.addEventListener('devicemotion',onMotion);G.perm=true;}try{localStorage.setItem('mp_gperm','1');}catch(e){}st();}catch(e){G.denied=true;st();}}
+  /* demó: ha nincs valódi érzékelőadat, a demó sebességéből + szimulált kanyarokból */
+  setInterval(()=>{const pg=$('pg-g');if(!pg||!pg.classList.contains('act'))return;
+    G.sim=(typeof S!=='undefined'&&S.mode==='demo')&&performance.now()-G.lastEv>1500;if(!G.sim)return;
+    const t=performance.now()/1000,v=S.v.speed||0,dv=performance.now()-G.dvT<1500?G.dv:0,m=Math.min(1,v/50);
+    feed(Math.max(-1,Math.min(1,dv/9.81))+0.03*Math.sin(t*5),m*(0.42*Math.sin(t*0.45)+0.15*Math.sin(t*1.7)),0.05);},50);
+  const f2=x=>x.toFixed(2).replace('.',',');
+  function st(){const el=$('gSt');if(!el)return;let m;
+    if(typeof DeviceMotionEvent==='undefined')m='Ez a böngésző nem ad mozgásadatot.';
+    else if(G.sim)m='Demó: szimulált G-erő.'+(G.perm?'':' Valódi méréshez engedélyezd az érzékelőt.');
+    else if(G.denied)m='Nincs engedély a mozgásérzékelőhöz. Bluefy-ban: Beállítások → mozgás és tájolás.';
+    else if(!G.perm)m='Koppints az engedélyezésre.';
+    else if(!G.lastEv||performance.now()-G.lastEv>2000)m='Nem jön adat az érzékelőből.';
+    else if(!live())m='Kapcsolat nélkül: feltételezem, hogy a telefon háta előre néz.';
+    else if(!G.f)m='Gyorsíts egyszer határozottan: megtanulom, merre van az előre.';
+    else m='Kalibrálva. A pötty a gyorsulás irányába mozdul.';
+    el.textContent=m;$('gPerm').hidden=G.perm&&!G.denied;}
+  function draw(){const pg=$('pg-g');if(pg&&pg.classList.contains('act')){
+      const x=Math.max(-105,Math.min(105,G.lat*100)),y=Math.max(-105,Math.min(105,-G.lon*100)),mag=Math.hypot(G.lon,G.lat),hi=mag>0.8;
+      $('gDot').setAttribute('cx',x.toFixed(1));$('gDot').setAttribute('cy',y.toFixed(1));$('gDot').classList.toggle('hi',hi);
+      const t=performance.now();if(t-G.lt>50){G.lt=t;G.trail.push(x.toFixed(1)+','+y.toFixed(1));if(G.trail.length>60)G.trail.shift();$('gTrail').setAttribute('points',G.trail.join(' '));}
+      $('gNow').textContent=f2(mag);$('gNow').parentElement.classList.toggle('hi',hi);
+      $('gPkA').textContent=f2(G.pk.a);$('gPkB').textContent=f2(G.pk.b);$('gPkL').textContent=f2(G.pk.l);$('gPkR').textContent=f2(G.pk.r);
+      if(!G.stT||t-G.stT>500){G.stT=t;st();}}
+    requestAnimationFrame(draw);}
+  $('gPerm').onclick=enable;$('gReset').onclick=()=>{G.pk={a:0,b:0,l:0,r:0};G.trail=[];};
+  $('gCal').onclick=()=>{G.f=null;G.fsum=[0,0,0];G.fN=0;G.gEst=null;st();};
+  /* ha korábban már engedélyezted és nem kell újra kérni (pl. Android), magától indul */
+  try{if(localStorage.getItem('mp_gperm')&&typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission!=='function')enable();}catch(e){}
+  requestAnimationFrame(draw);st();G.onMotion=onMotion;return G;})();
 </script>
 </body>
 </html>

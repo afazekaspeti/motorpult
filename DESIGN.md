@@ -131,3 +131,12 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - Mellékjavítás: fekvő 330 px magasan a regenerálás-kártya miatt a Vezetés nézet 8 px-et lógott (régi hiba). 360 px alatti fekvő magasságon a kártya második sora rejtve, kisebb szám és belső térköz.
 - Álló nézetben az új sor miatt a hangkártyák kb. 9 px-szel alacsonyabbak (390×600: 32 px, 390×650: 42 px).
 - Következik: traktorhang.
+
+## 2026-12-16 s: G-erő mérő (1. lépés – Eszközök oldal)
+- Döntések (a felhasználótól): Eszközökben új oldal + később a Vezetés nézetben kis G-pont csempe (2. lépés); kör pöttyel; automatikus irány-kalibrálás; csúcsok csak élőben (nincs mentés).
+- Eszközök: kompakt „G-erő” sor (#pg-tools .gentry) a Gyorsulásmérés alatt. Álló nézetben 700 px alatti magasságon a Gyorsulásmérés kártya grafikonja/üres szövege rejtve (különben egymásra csúsztak); fekvőben a G-erő sor a Gyorsulásmérés alatt, a Motorhang jobbra teljes magasságban.
+- #pg-g: SVG-kör (1 G külső, 0,5 G szaggatott), a pötty a gyorsulás irányába mozdul (gyorsítás fel, fékezés le, jobbos kanyar jobbra), ~3 mp-es világoskék (--teal) nyomvonal, kék pötty (--tint), 0,8 G fölött narancs (--amber). Négy csúcsérték (gyors., fék, bal, jobb), nagy aktuális érték. Gombok: Engedélyezés, Nullázás, Kalibrálás. Magas álló képernyőn (≥760 px) a csúcsok egy sorban a kör alatt.
+- Mérés: DeviceMotionEvent (iOS-en engedélykérés gombnyomásra, mp_gperm). A gravitációt a vízszintes síkhoz használja; az előjelet a képernyő „fel” iránya dönti el (iOS/Android eltérés ellen). Előre irány: alapból a telefon háta, élő OBD-kapcsolatnál a sebesség változásából tanulja (gyorsításnál/fékezésnél, >1 m/s²). Demóban nem tanul. Simítás 0,12 mp.
+- Demó: ha nincs valódi érzékelőadat, a demó sebességéből + szimulált kanyarokból mozog.
+- Ellenőrizni a telefonon: ad-e a Bluefy mozgásadatot (ha nem, az oldal kiírja: „Nem jön adat az érzékelőből”).
+- Következik: G-pont csempe a Vezetés nézetben.
