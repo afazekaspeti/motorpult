@@ -96,3 +96,9 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - Motorhang: a kiválasztott hang kék keret + kék felirat (nem teli kék háttér), 16 px sarok.
 - Teszt: a túllógás-ellenőrzés mostantól a lebegő fülsáv tetejéig méri a helyet (álló nézetben).
 - 2026-12-16 javítás: iOS-en (Bluefy/WebKit) a lebegő fülsáv elcsúszott, mert a kapszula szélessége a gombok tartalmából számolódott. Most fix méretek: kapszula 280 px (4×64 px gomb), fekvőben 68 px széles oszlop 56 px-es gombokkal.
+
+## 2026-12-16 o: Motorhang – fordulatfüggő hangerő/EQ és DSG-váltás (a felhasználó engedélyével az SMP-hez nyúltunk)
+- Cél (a felhasználótól): válogatható hangkönyvtár (sportautók, később vicces hangok, pl. traktor) a saját dízel fordulatára; a hang az autó hangszóróin szól (CarPlay/Bluetooth).
+- Új lánc minden hangra: aluláteresztő → mélyszűrő (140 Hz, alapjáraton −5 dB, csúcson +4 dB) → magasszűrő (4 kHz, −3…+2 dB, gázzal több) → fordulatfüggő hangerő (+4,5 dB fordulat-duplázásonként, 800 ford.: −11 dB, 4500: kb. 0 dB, alsó határ 0,3) → váltási hangerő-lyuk → határoló (−10 dB, 4:1).
+- DSG-váltás: ha 0,45 mp-en belül >280 ford./perc esés van, miközben a terhelés >25% (nem gázelvétel), 40 ms alatt 0,4-re halkít, 0,15 mp-ig tartja, 0,33 mp-re visszaáll. Demóban és a tesztpedálnál is működik; az OBD lassabb mintavétele miatt a valódi autóban kb. 0,1–0,2 mp késéssel jöhet.
+- Háttér: dízelnél a zaj főleg a fordulattal nő (SAE 590127: intenzitás ~ fordulat³), gyorsuláskor +3 dB körül; a profi rendszerek (Wwise/FMOD, REV, BMW ASD) fordulat és terhelés szerint kevernek, EQ-znak.

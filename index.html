@@ -1683,9 +1683,14 @@ const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm
   async ensure(){
     if(!this.ctx){const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C();
       this.lp=this.ctx.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=6000;this.lp.Q.value=0.5;
-      const comp=this.ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=3;
+      const comp=this.ctx.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=4;comp.knee.value=6;comp.attack.value=0.005;comp.release.value=0.15;
+      // 2026-12-16: fordulatfüggő hangszín és hangerő (mint a játékok és a gyári aktív hangrendszerek), DSG-váltáskor rövid hangerő-lyuk
+      this.eqLo=this.ctx.createBiquadFilter();this.eqLo.type='lowshelf';this.eqLo.frequency.value=140;this.eqLo.gain.value=-5;
+      this.eqHi=this.ctx.createBiquadFilter();this.eqHi.type='highshelf';this.eqHi.frequency.value=4000;this.eqHi.gain.value=-3;
+      this.rpmG=this.ctx.createGain();this.rpmG.gain.value=0.3;this.shiftG=this.ctx.createGain();this.shiftG.gain.value=1;
+      this.lp.connect(this.eqLo);this.eqLo.connect(this.eqHi);this.eqHi.connect(this.rpmG);this.rpmG.connect(this.shiftG);
       this.out=this.ctx.createGain();this.out.gain.value=this.vol;
-      this.lp.connect(comp);comp.connect(this.out);this.out.connect(this.ctx.destination);
+      this.shiftG.connect(comp);comp.connect(this.out);this.out.connect(this.ctx.destination);
       this.hissG=this.ctx.createGain();this.hissG.gain.value=0;this.hissG.connect(this.out);}
     if(this.ctx.state!=='running')this.ctx.resume();
     // a hanglistát mindig frissen kérjük (ne a böngésző régi, gyorsítótárazott példányát), és ha a választott hang nincs benne, újratöltjük
@@ -1762,6 +1767,15 @@ const SMP={ctx:null,out:null,lp:null,meta:null,buf:{},pack:'diesel',on:false,rpm
       if(offW>0.02){[this.ioff,this.dOff]=this.step(m._epo,this.ioff,this.dOff,f);const o=m._epo[this.ioff];this.grain(o,Pt,0.9*offW*o.g,this.next);}
       this.next+=Pt;}}
     const now=c.currentTime,ln=Math.max(0,Math.min(1,this.sl/100));
+    // fordulatfüggő hangerő: kb. +4,5 dB fordulat-duplázásonként (dízelnél a zaj főleg a fordulattal nő), alul kevesebb, felül több mély
+    {const r=Math.max(700,this.sr),x=Math.max(0,Math.min(1,Math.log2(r/800)/Math.log2(4500/800))),db=4.5*Math.log2(r/800)-11;
+     this.rpmG.gain.setTargetAtTime(Math.max(0.3,Math.pow(10,db/20)),now,0.06);
+     this.eqLo.gain.setTargetAtTime(-5+9*x,now,0.08);this.eqHi.gain.setTargetAtTime(-3+5*x*(0.5+0.5*ln),now,0.08);}
+    // DSG-váltás: ha a fordulat gyorsan esik, miközben a gáz lent marad, rövid hangerő-lyuk (nyomatékszünet)
+    {const H=this.rh||(this.rh=[]);if(!H.length||H[H.length-1][1]!==this.rpm)H.push([now,this.rpm]);while(H.length&&now-H[0][0]>0.45)H.shift();
+     const mx=H.reduce((a,h)=>Math.max(a,h[1]),0);
+     if(mx-this.rpm>280&&this.rpm>900&&this.load>25&&now-(this.lastShift||-9)>0.9){this.lastShift=now;this.shifts=(this.shifts||0)+1;const g=this.shiftG.gain;
+       g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(0.4,now+0.04);g.setValueAtTime(0.4,now+0.15);g.linearRampToValueAtTime(1,now+0.33);}}
     this.lp.frequency.setTargetAtTime(this.pack==='sport'&&!m._off?1800+ln*9000:2500+ln*7000,now,0.05);
     const bn=Math.max(0,Math.min(1,(this.sb-0.15)/1.4));
     const tv=this.turbo?this.turboVol:0;
