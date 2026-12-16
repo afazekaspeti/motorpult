@@ -32,3 +32,9 @@ Beállítások → Megjelenés → Téma: Automatikus (alap), Sötét, Nappali, 
 
 ## Egy képernyő, görgetés nélkül (2026-12-16, a felhasználó kérése)
 Egyik oldal sem görgethető (Bluefy-ban kb. 390×650 hasznos terület is elég). Ami nem fér el, lenyíló részbe kerül (egyszerre egy nyitva: DPF Állapot / Mért értékek, Fejlesztői Értékek / Konzol, Motorhang turbó-beállításai, Hangbeállítás licencei). A grafikonok a maradék helyet töltik ki. Vizuális elemek: saját rajzolású autó a főoldalon színes zónákkal (motortér, turbó, akku, DPF) és értékcímkékkel; 240°-os mutatós órák (Vezetés 4 mezője, Motor hűtővíz/olaj, DPF telítettség). A Beállítások rövid lista, alpanelekkel (Kapcsolat, Hang, Megjelenés, Vezetés nézet, Fejlesztői). Ellenőrzés: minden oldalt 390×650, 390×844, 844×390 és 844×330 méretben, túllógás-teszttel.
+
+## 2026-12-16 b (interjú alapján)
+- Autó oldal: autórajz helyett 4 mutatós óra (DPF, töltőnyomás, hűtővíz, olaj).
+- Vezetés: vékonyabb ív (6), nagyobb szám; halvány, saját rajzolású liftback-körvonal a háttérben (logó nélkül), regeneráláskor a kipufogó narancs, hideg motornál a motortér kék, túl magas fordulatnál piros; alsó grafikon választható (kipufogó-hőfok alap, koromszint, bemelegedés, töltőnyomás); hangszóró gomb a menet közbeni motorhanghoz.
+- Motorhang: hangválasztó kártyák (3 oszlop), a gázpedál külön „Teszt gázpedál” oldalon.
+- Indulókép: a körvonal kirajzolódik (1,5 mp), utána jön a csatlakozás lap.
