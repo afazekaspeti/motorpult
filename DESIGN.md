@@ -183,3 +183,10 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - Rövid, előre megírt szövegek (nincs „…”): „Hamarosan regenerál”, „Regenerálás bármikor indulhat” / „Bármikor indulhat”, „Regenerál – ne állítsd le”, „Még kb. X perc · Y% kész”, „Hamarosan kész”. A nagy szám elmarad, ha nem hordoz információt (küszöb felett, illetve 99,5% kész fölött), így a cím nem vágódik.
 - Autó piros sáv: „Továbbá: …” felsorolás helyett „· +N további”. Hibakódok sor: „Még nincs kiolvasva”. DPF oldal alsó sora rövidítve („Küszöb 22,1 g · egy hosszabb út segít”, „X g/100 km · küszöb Y g (tanult/becsült)”).
 - Teszt: egy pillanatban minden helyen ugyanaz a % és mondat; 390 és 844 szélességen egyik figyelt szöveg (rBigT/S, heroT/S, alertT/S, dqS, fcMain/Sub) sem lóg túl.
+
+## 2026-12-17 aa: Autó oldal – 3 próbaváltozat (az átvilágítás 3. lépése)
+- Új próbaoldal: Beállítások → Fejlesztői eszközök → „Autó oldal – 3 változat (próba)” (#pg-carlab). A mostani Autó oldal érintetlen. Felül váltó (Állapot | Tárcsák | Autórajz), a választás mentve (mp_carlab).
+- A – Állapot: nagy állapotkártya egy mondattal és színes fényfolttal (zöld rendben, narancs figyelmeztetés, piros veszély, világoskék hideg), alatta 4 csempe (hűtővíz, olaj, DPF, akku) és a Hibakódok sor. Fekvőben a kártya balra, a csempék jobbra.
+- B – Tárcsák: három osztásvonalas óra (Motor hőfok, DPF %, hibakódok száma), alattuk egy állapotsor és 3 kis érték (hűtővíz, akku, töltőnyomás).
+- C – Autórajz: állapotsor, középen az Octavia-rajz (a motor- és a kipufogórész kiszíneződik: hideg motor világoskék, melegedő narancs; DPF hamarosan/közben narancs), alatta 4 érték pöttyel (Motor, DPF, Akku, Hibakód).
+- Mindhárom ugyanazt az élő adatot használja: carIssues() és a közös dpfState(). A próbaoldalon nincs figyelmeztető sáv (mint az Autó oldalon). Javítva: a DPF-sorban nem ismétlődik a %.
