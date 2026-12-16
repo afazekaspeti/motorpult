@@ -869,6 +869,27 @@ button.dt{border:0;color:var(--txt);font:inherit;text-align:center;position:rela
 }
 /* fekvőben a böngésző (Bluefy) már kihagyja a kivágás helyét: nincs dupla margó; főképernyős appként marad a biztonsági sáv */
 @media (orientation:landscape) and (max-height:560px) and (display-mode:standalone){body{padding-left:env(safe-area-inset-left)!important;padding-right:env(safe-area-inset-right)!important}}
+/* gyorsulásmérés */
+#tab-perf #f1{gap:8px}
+#tab-perf .perf{padding:10px 14px;flex:0 0 auto}
+#tab-perf .perf .big small{color:var(--soft)!important;font-size:22px!important}
+.ptop{display:flex;align-items:baseline;justify-content:space-between}
+#tab-perf .perf .big{font-size:52px!important;text-align:left}
+.pspd{font-family:var(--num);font-variant-numeric:tabular-nums}.pspd b{font-size:34px;font-weight:600}.pspd small{font-size:13px;color:var(--soft);margin-left:3px}
+#tab-perf .perf .st{text-align:left;margin-top:2px;font-size:14px}
+.pres{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:0 0 auto}
+.pr{background:var(--s1);border-radius:12px;padding:7px 9px;display:flex;flex-direction:column;min-width:0}
+.pr small{font-size:12px;color:var(--soft);font-weight:600}.pr b{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:18px;font-weight:600;white-space:nowrap}
+.pr i{font-style:normal;font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr.best b{color:var(--ok)}
+.pch{flex:1 1 0;min-height:110px;display:flex;flex-direction:column;padding:10px 12px}
+.pch .dcw{flex:1 1 0;min-height:60px;position:relative}#perfChart{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-height:none!important}
+.pcond{font-size:11.5px;color:var(--soft);line-height:1.35;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#tab-perf .connect{margin:0}
+@media (orientation:landscape) and (max-height:560px){#tab-perf #f1{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto 1fr;gap:6px 12px}
+  #tab-perf .perf{grid-column:1;grid-row:1}#tab-perf .pres{grid-column:1;grid-row:2}#tab-perf .connect{grid-column:1;grid-row:3;align-self:end;flex-direction:row!important;width:auto!important}
+  #tab-perf .pch{grid-column:2;grid-row:1/4;min-height:0}#tab-perf .perf .big{font-size:36px!important}}
+@media (orientation:landscape) and (max-height:360px){#tab-perf .pcond{display:none}#tab-perf .pch{padding:6px 10px}#tab-perf .perf .st{display:none}.pspd b{font-size:24px}.pr{padding:4px 8px}.pr b{font-size:15px}}
 /* fülsáv ikonok */
 nav button[data-tab="car"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5.2%2011l1.5-4a2%202%200%200%201%201.9-1.4h6.8a2%202%200%200%201%201.9%201.4l1.5%204'/%3E%3Cpath%20d='M3.5%2012.5a1.5%201.5%200%200%201%201.5-1.5h14a1.5%201.5%200%200%201%201.5%201.5v4a1%201%200%200%201-1%201h-15a1%201%200%200%201-1-1z'/%3E%3Cpath%20d='M6%2017.5v1.8M18%2017.5v1.8'/%3E%3Cpath%20d='M7%2014.3h1.2M15.8%2014.3H17'/%3E%3C/svg%3E")}
 nav button[data-tab="drive"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4.2%2017.5a9%209%200%201%201%2015.6%200'/%3E%3Cpath%20d='M12%2013.2l4.2-4.4'/%3E%3Ccircle%20cx='12'%20cy='13.5'%20r='1.6'%20fill='black'/%3E%3Cpath%20d='M12%205.2v1.4M6.2%207.6l1%201M17.8%207.6l-1%201M3.8%2013.5h1.4M18.8%2013.5h1.4'/%3E%3C/svg%3E")}
@@ -996,7 +1017,7 @@ nav button[data-tab="hist"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http:
 
   <!-- ESZKÖZÖK -->
   <section class="page scr" id="pg-tools" data-title="Eszközök">
-    <button class="bigc flexc" data-go="tab-perf"><span class="bh"><i class="ico" data-i="perf" style="--ib:#5E5CE6"></i><b>0–100 mérés</b><i class="chev"></i></span>
+    <button class="bigc flexc" data-go="tab-perf"><span class="bh"><i class="ico" data-i="perf" style="--ib:#5E5CE6"></i><b>Gyorsulásmérés</b><i class="chev"></i></span>
       <span class="bstats"><span><small>Legjobb</small><b id="tpBest">–</b></span><span><small>Utolsó</small><b id="tpLast">–</b></span><span><small>Mérések</small><b id="tpN">0</b></span></span>
       <span class="cwrap"><canvas id="tpChart"></canvas><span class="cempty" id="tpE">Még nincs mérés. Koppints ide, élesítsd a mérést álló helyzetben, aztán indulj.</span></span></button>
     <div class="bigc"><button class="bh" data-go="tab-snd"><i class="ico" data-i="snd" style="--ib:#BF5AF2"></i><b>Motorhang</b><i class="chev"></i></button>
@@ -1004,13 +1025,14 @@ nav button[data-tab="hist"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http:
       <button class="btn pri bigbtn" id="tsPlay">Hang indítása és gázpedál</button>
       <span class="connect pair"><button class="btn" data-go="pg-sndold">Régi hang</button><button class="btn" data-go="pg-sndrec">Új felvétel</button></span></div>
   </section>
-  <section class="page" id="tab-perf" data-title="0–100 mérés">
+  <section class="page" id="tab-perf" data-title="Gyorsulásmérés">
     <div class="pane act" id="f1">
-      <div class="card perf grow">
-        <div class="big" id="pTime">–<small>s</small></div>
-        <div class="st" id="pState">Állj meg, élesítsd a mérést, aztán indulj.</div>
-        <canvas id="perfChart" width="600" height="320" style="margin-top:12px"></canvas>
+      <div class="card perf">
+        <div class="ptop"><div class="big" id="pTime">–<small>s</small></div><div class="pspd"><b id="pSpd">–</b><small>km/h</small></div></div>
+        <div class="st" id="pState">Élesítsd a mérést, aztán indulj el állóból – vagy gyorsíts menetből.</div>
       </div>
+      <div class="pres" id="pRes"><div class="pr" data-k="s0_50"><small>0–50</small><b>–</b><i></i></div><div class="pr" data-k="s0_100"><small>0–100</small><b>–</b><i></i></div><div class="pr" data-k="s0_150"><small>0–150</small><b>–</b><i></i></div><div class="pr" data-k="s100_200"><small>100–200</small><b>–</b><i></i></div><div class="pr" data-k="s60_100"><small>60–100</small><b>–</b><i></i></div><div class="pr" data-k="s80_120"><small>80–120</small><b>–</b><i></i></div><div class="pr" data-k="d201"><small>201 m</small><b>–</b><i></i></div><div class="pr" data-k="d402"><small>402 m</small><b>–</b><i></i></div></div>
+      <div class="card pch"><div class="dch"><span>Sebesség–idő</span><span class="note" id="pLeg">fehér: utolsó · szürke: legjobb 0–100</span></div><div class="dcw"><canvas id="perfChart"></canvas></div><div class="pcond" id="pCond"></div></div>
       <div class="connect"><button class="btn pri" id="btnArm">Mérés élesítése</button><button class="btn" id="btnDisarm">Mégse</button></div>
     </div>
   </section>
@@ -1082,7 +1104,7 @@ nav button[data-tab="hist"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http:
       <span class="bstats"><span><small>Összesen</small><b id="hrN">0</b></span><span><small>Átlag táv</small><b id="hrKm">–</b></span><span><small>Átlag idő</small><b id="hrMin">–</b></span></span>
       <span class="cwrap"><canvas id="hrChart"></canvas><span class="cempty" id="hrE">Még nincs regenerálás. Ha menet közben regenerál a DPF, itt látod, hány km-enként és meddig tartott.</span></span>
       <span class="note">km két regenerálás között · szürke = megszakadt</span></button>
-    <button class="bigc flexc" data-go="pg-perfhist"><span class="bh"><i class="ico" data-i="perf" style="--ib:#5E5CE6"></i><b>0–100 eredmények</b><i class="chev"></i></span>
+    <button class="bigc flexc" data-go="pg-perfhist"><span class="bh"><i class="ico" data-i="perf" style="--ib:#5E5CE6"></i><b>Gyorsulás eredmények</b><i class="chev"></i></span>
       <span class="bstats"><span><small>Legjobb</small><b id="hpBest">–</b></span><span><small>Átlag</small><b id="hpAvg">–</b></span><span><small>Mérések</small><b id="hpN">0</b></span></span>
       <span class="cwrap"><canvas id="hpChart"></canvas><span class="cempty" id="hpE">Még nincs mérés. Az Eszközök → 0–100 mérés oldalon tudsz mérni.</span></span></button>
   </section>
@@ -1092,10 +1114,10 @@ nav button[data-tab="hist"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http:
       <div class="card regl"><h3>Utolsó regenerálások</h3><div id="regenLog"><div class="empty"><i class="eic" data-i="dpf"></i><b>Még nincs regenerálás</b><span>Ha menet közben regenerál a DPF, itt látod majd, mikor és mennyi ideig tartott.</span></div></div></div>
     </div>
   </section>
-  <section class="page scr" id="pg-perfhist" data-title="0–100 eredmények">
+  <section class="page scr" id="pg-perfhist" data-title="Gyorsulás eredmények">
     <div class="pane act" id="f2">
       <div class="card hist grow"><div class="scroll" id="perfHist"><div class="empty"><i class="eic" data-i="perf"></i><b>Még nincs mérés</b><span>Az Eszközök → 0–100 mérés oldalon élesítsd, aztán indulj el.</span></div></div></div>
-      <p class="note">Pontosság kb. ±0,2 s. Csak zárt pályán vagy szabályos körülmények között mérj.</p>
+      <p class="note">A pontosság a mintavételtől függ (a mérésnél kiírja). Csak zárt pályán vagy szabályos körülmények között mérj.</p>
     </div>
   </section>
 
@@ -1627,6 +1649,7 @@ function navShow(id,from,anim){
   document.body.dataset.page=id;document.body.dataset.tab=NAV.tab;
   if(id==='pg-pedal')setTimeout(()=>pedalStart(),0);
   if(id==='pg-engine')setTimeout(()=>{try{drawSpark();}catch(e){}},30);
+  if(id==='tab-perf')setTimeout(()=>{try{if(!S.perf||!S.perf.seg){const a=runsLoad();perfShow(a[a.length-1]);}}catch(e){}},260);
   SUMK='';try{navRefresh();}catch(e){}
 }
 function navGo(id){const s=NAV.st[NAV.tab],from=navCur();if(from===id)return;const i=s.indexOf(id);if(i>=0){s.length=i+1;navShow(id,from,'pop');return;}s.push(id);navShow(id,from,'push');}
@@ -2162,31 +2185,66 @@ $('btnClearDtc').onclick=async()=>{
 // ---------- 0–100 ----------
 function perfLoad(){try{return JSON.parse(localStorage.getItem('mp_perf')||'[]');}catch(e){return [];}}
 function perfSave(a){try{localStorage.setItem('mp_perf',JSON.stringify(a));}catch(e){}}
-function renderPerfHist(){const a=perfLoad();$('perfHist').innerHTML=a.length?a.slice(-6).reverse().map(x=>`<div class="row"><span>${x.d}</span><span>${fmt(x.t,2)} s</span></div>`).join(''):'<div class="empty"><i class="eic" data-i="perf"></i><b>Még nincs mérés</b><span>Az Eszközök → 0–100 mérés oldalon élesítsd, aztán indulj el.</span></div>';}
+function renderPerfHist(){const a=runsLoad(),o=perfLoad(),f=x=>x==null?null:typeof x==='object'?x.t:x;
+  const rows=a.length?a.slice(-6).reverse().map(x=>{const r=x.r,parts=[['0–100',r.s0_100],['402 m',r.d402],['60–100',r.s60_100],['80–120',r.s80_120],['0–150',r.s0_150]].filter(p=>p[1]!=null).slice(0,3).map(p=>p[0]+' '+fmt(f(p[1]),2));
+    return `<div class="row"><span>${x.d}</span><span>${parts.join(' · ')||'–'} s</span></div>`;}).join(''):o.length?o.slice(-6).reverse().map(x=>`<div class="row"><span>${x.d}</span><span>0–100 ${fmt(x.t,2)} s</span></div>`).join(''):'';
+  $('perfHist').innerHTML=rows||'<div class="empty"><i class="eic" data-i="perf"></i><b>Még nincs mérés</b><span>Az Eszközök → Gyorsulásmérés oldalon élesítsd, aztán indulj el.</span></div>';}
+// ---------- Gyorsulásmérés: egy élesítés, minden részidő; OBD + GPS-kalibráció ----------
+const PSPL=[['s0_50',0,50],['s0_100',0,100],['s0_150',0,150],['s100_200',100,200],['s60_100',60,100],['s80_120',80,120]],PDIS=[['d201',201.17],['d402',402.34]];
+function runsLoad(){try{return JSON.parse(localStorage.getItem('mp_runs')||'[]');}catch(e){return [];}}
+function runsSave(a){try{localStorage.setItem('mp_runs',JSON.stringify(a.slice(-40)));}catch(e){}}
+const GPS={w:null,last:null,cal:(()=>{try{return +localStorage.getItem('mp_spdcal')||1;}catch(e){return 1;}})(),n:0,ok:false};
+function gpsStart(){if(GPS.w!=null||!navigator.geolocation)return;try{GPS.w=navigator.geolocation.watchPosition(p=>{GPS.ok=true;GPS.last={t:performance.now(),v:p.coords.speed,acc:p.coords.accuracy};
+  const ov=S.v&&S.v.speed;if(p.coords.speed!=null&&p.coords.accuracy<15&&ov>40&&S.mode==='ble'){const r=p.coords.speed*3.6/ov;if(r>0.85&&r<1.15){GPS.cal=GPS.cal*0.95+r*0.05;GPS.n++;if(GPS.n%10===0)try{localStorage.setItem('mp_spdcal',GPS.cal.toFixed(4));}catch(e){}}}},()=>{GPS.ok=false;},{enableHighAccuracy:true,maximumAge:0});}catch(e){}}
+function gpsStop(){if(GPS.w!=null){try{navigator.geolocation.clearWatch(GPS.w);}catch(e){}GPS.w=null;}}
+function perfReset(P){P.seg=null;P.n=0;}
 function perfSample(sp){
-  const P=S.perf,now=performance.now();
-  if(isNaN(sp))return;
-  if(P.phase==='wait'){if(sp===0){P.lastZero=now;$('pState').textContent='Kész. Indulhatsz!';}
-    else if(P.lastZero){P.phase='run';P.start=P.lastZero+(now-P.lastZero)*0.5;P.pts=[[0,0]];$('pState').textContent='Mérés folyamatban…';}
-    else $('pState').textContent='Állj meg teljesen az élesítéshez.';}
-  if(P.phase==='run'){
-    const t=(now-P.start)/1000;const prev=P.pts[P.pts.length-1];P.pts.push([t,sp]);
-    $('pTime').innerHTML=fmt(t,1)+'<small>s</small>';
-    drawPerf(P.pts);
-    if(sp>=100){const t100=prev[0]+(t-prev[0])*(100-prev[1])/Math.max(1,sp-prev[1]);
-      $('pTime').innerHTML=fmt(t100,2)+'<small>s</small>';$('pState').textContent='0–100 km/h kész ✓';
-      const a=perfLoad();a.push({d:new Date().toLocaleString('hu-HU'),t:t100});perfSave(a);renderPerfHist();disarm();}
-    if(t>30){$('pState').textContent='Túl hosszú, a mérés megszakítva.';disarm();}
-  }
-}
-function drawPerf(pts){const c=$('perfChart'),g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
-  const tm=Math.max(10,pts[pts.length-1][0]);g.strokeStyle='#1B1E23';for(let i=1;i<4;i++){g.beginPath();g.moveTo(0,H*i/4);g.lineTo(W,H*i/4);g.stroke();}
-  g.beginPath();pts.forEach(([t,v],i)=>{const X=t/tm*W,Y=H-v/110*H;i?g.lineTo(X,Y):g.moveTo(X,Y);});g.strokeStyle='#F2F2F0';g.lineWidth=4;g.stroke();}
-function disarm(){S.perf.armed=false;DEMO.speedFn=null;$('btnArm').disabled=false;}
+  const P=S.perf,now=performance.now();if(isNaN(sp)||sp==null)return;
+  $('pSpd').textContent=Math.round(sp);P.n=(P.n||0)+1;
+  if(!P.seg){
+    if(sp===0){P.lastZero=now;$('pState').textContent='Kész. Indulhatsz! (Menetből is mér 60–100, 80–120)';P.prevV=0;return;}
+    if(P.lastZero&&now-P.lastZero<1500){P.seg={standing:true,t0:P.lastZero+(now-P.lastZero)*0.5,pts:[[0,0]],max:0,dist:0,hz0:now,ns:0};}
+    else if(P.prevV!=null&&sp>P.prevV){P.seg={standing:false,t0:now,pts:[[0,sp]],max:sp,dist:0,hz0:now,ns:0};}
+    P.prevV=sp;if(!P.seg){if(!P.lastZero)$('pState').textContent='Állj meg teljesen, vagy gyorsíts menetből.';return;}
+    $('pState').textContent=P.seg.standing?'Mérés folyamatban…':'Menetből mér…';return;}
+  const G=P.seg,t=(now-G.t0)/1000,prev=G.pts[G.pts.length-1];
+  G.dist+=((prev[1]+sp)/2/3.6*GPS.cal)*(t-prev[0]);G.pts.push([t,sp]);G.ns++;G.max=Math.max(G.max,sp);
+  $('pTime').innerHTML=fmt(t,1)+'<small>s</small>';
+  if(sp<G.max-4||t>60||sp>=205){perfFinish(G);return;}
+  if(document.body.dataset.page==='tab-perf')drawPerf(G.pts);}
+function crossT(pts,v){for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(a[1]<v&&b[1]>=v)return a[0]+(b[0]-a[0])*(v-a[1])/Math.max(0.5,b[1]-a[1]);if(i===1&&a[1]>=v)return null;}return null;}
+function distT(pts,m){let d=0;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dd=((a[1]+b[1])/2/3.6*GPS.cal)*(b[0]-a[0]);if(d+dd>=m){const f=(m-d)/dd;return {t:a[0]+(b[0]-a[0])*f,v:a[1]+(b[1]-a[1])*f};}d+=dd;}return null;}
+function perfFinish(G){const P=S.perf,r={};
+  for(const [k,a,b] of PSPL){if(a===0&&!G.standing)continue;const ta=a===0?0:crossT(G.pts,a),tb=crossT(G.pts,b);if(ta!=null&&tb!=null&&tb>ta)r[k]=+(tb-ta).toFixed(2);}
+  if(G.standing)for(const [k,m] of PDIS){const x=distT(G.pts,m);if(x)r[k]={t:+x.t.toFixed(2),v:Math.round(x.v)};}
+  P.seg=null;P.lastZero=null;
+  if(!Object.keys(r).length){$('pState').textContent='Nem lett teljes szakasz – próbáld újra, padlógázzal.';return;}
+  const v=S.v||{},hz=G.ns/Math.max(0.5,G.pts[G.pts.length-1][0]);
+  const run={t:Date.now(),d:new Date().toLocaleString('hu-HU'),standing:G.standing,r,pts:G.pts.filter((p,i)=>i%Math.ceil(G.pts.length/160)===0).map(p=>[+p[0].toFixed(2),Math.round(p[1])]),
+    cond:{oil:v.oilTemp,cool:v.coolant,iat:v.iat,hz:+hz.toFixed(1),cal:GPS.n>20?+GPS.cal.toFixed(3):null,gps:GPS.ok,demo:S.mode==='demo'}};
+  const a=runsLoad();a.push(run);runsSave(a);
+  if(r.s0_100){const b=perfLoad();b.push({d:run.d,t:r.s0_100});perfSave(b);}
+  $('pState').textContent='Kész ✓ '+Object.keys(r).length+' részidő mentve.';
+  $('pTime').innerHTML=(r.s0_100?fmt(r.s0_100,2):r.s60_100?fmt(r.s60_100,2):'–')+'<small>s</small>';
+  perfShow(run);renderPerfHist();disarm();try{SUMK='';summaries();}catch(e){}}
+function perfBest(k){let b=null;for(const x of runsLoad()){const v=x.r[k];const t=v==null?null:typeof v==='object'?v.t:v;if(t!=null&&(b==null||t<b))b=t;}return b;}
+function perfShow(run){const R=run?run.r:{};
+  document.querySelectorAll('#pRes .pr').forEach(c=>{const k=c.dataset.k,v=R[k],b=perfBest(k);const t=v==null?null:typeof v==='object'?v.t:v;
+    c.querySelector('b').textContent=t!=null?fmt(t,2)+' s':'–';c.querySelector('i').textContent=(v&&typeof v==='object'?v.v+' km/h · ':'')+(b!=null?'legjobb '+fmt(b,2):'');c.classList.toggle('best',t!=null&&b!=null&&t<=b);});
+  const c=run&&run.cond;$('pCond').textContent=c?[c.demo?'demó':null,c.oil!=null?'olaj '+Math.round(c.oil)+' °C':null,c.iat!=null?'szívólevegő '+Math.round(c.iat)+' °C':null,'mintavétel '+fmt(c.hz,0)+' Hz (kb. ±'+fmt(Math.min(0.5,1/Math.max(1,c.hz)),2)+' s)',c.cal?'GPS-kalibrált sebesség ('+fmt((c.cal-1)*100,1)+'%)':c.gps?'GPS: kalibrálás folyik':'GPS nélkül',run.d].filter(Boolean).join(' · '):'Még nincs mérés. Élesítsd, és indulj el.';
+  if(run)drawPerf(run.pts);}
+function drawPerf(pts){const F=fitC($('perfChart'));if(!F)return;const {g,W,H}=F;
+  const best=(()=>{let bt=null,br=null;for(const x of runsLoad())if(x.r.s0_100&&(bt==null||x.r.s0_100<bt)){bt=x.r.s0_100;br=x;}return br;})();
+  const tm=Math.max(10,pts.length?pts[pts.length-1][0]:10),vm=Math.max(110,...pts.map(p=>p[1]))*1.05,L=34;
+  g.font='500 11px -apple-system,system-ui,sans-serif';g.textAlign='right';
+  for(const v of (H<130?[100,200]:[50,100,150,200])){if(v>vm)break;const y=H-4-(H-8)*v/vm;g.strokeStyle=cv('--s3');g.lineWidth=1;g.beginPath();g.moveTo(L,y);g.lineTo(W,y);g.stroke();g.fillStyle=cv('--dim');g.fillText(v,L-5,y+4);}
+  const line=(P,col,w)=>{if(P.length<2)return;g.beginPath();P.forEach(([t,v],i)=>{const X=L+(W-L)*t/tm,Y=H-4-(H-8)*v/vm;i?g.lineTo(X,Y):g.moveTo(X,Y);});g.strokeStyle=col;g.lineWidth=w;g.lineJoin='round';g.stroke();};
+  if(best&&best.pts!==pts)line(best.pts,cv('--s3'),3);line(pts,cv('--txt'),2.5);}
+function disarm(){S.perf.armed=false;S.perf.seg=null;DEMO.speedFn=null;$('btnArm').disabled=false;gpsStop();}
 $('btnArm').onclick=()=>{
   if(S.mode==='off')return say('Előbb csatlakozz az adapterhez, vagy indítsd a demót.');
-  S.perf={armed:true,phase:'wait',lastZero:null,pts:[]};$('btnArm').disabled=true;$('pTime').innerHTML='0,0<small>s</small>';$('pState').textContent='Állj meg teljesen…';
-  if(S.mode==='demo'){const t0=performance.now()+1500;DEMO.speedFn=()=>{const t=(performance.now()-t0)/1000;return t<0?0:Math.round(Math.min(130,100*(1-Math.exp(-t/7.2))*1.45));};}
+  S.perf={armed:true,lastZero:null,seg:null,prevV:null,n:0};$('btnArm').disabled=true;$('pTime').innerHTML='0,0<small>s</small>';$('pState').textContent='Állj meg teljesen, vagy gyorsíts menetből…';gpsStart();
+  if(S.mode==='demo'){const t0=performance.now()+1500;DEMO.speedFn=()=>{const t=(performance.now()-t0)/1000;return t<0?0:Math.round(Math.min(208,215*(1-Math.exp(-t/14))));};}
 };
 $('btnDisarm').onclick=()=>{disarm();$('pState').textContent='Mérés leállítva.';};
 

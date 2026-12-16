@@ -47,3 +47,6 @@ Egyik oldal sem görgethető (Bluefy-ban kb. 390×650 hasznos terület is elég)
 ## 2026-12-16 d
 - Autó oldal: adattömör áttekintés. Felül állapot, alatta Hibakódok sor saját Olvasás gombbal (eredmény: darabszám + első kódok), majd minden elérhető érték 4 oszlopos rácsban (24 cella, csoportonként színes felső csík: kék motor, lila levegő/turbó, kékeszöld DPF); minden cella koppintható.
 - Vezetés: a 4 mező valódi gomb (›), a regenerálás mindig látszik felül: messze (kompakt: mikor, hány km, óra:perc), hamarosan/közben/vége (nagy).
+
+## 2026-12-16 e: Gyorsulásmérés
+Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 402 m (idő + sebesség), 100–200; menetből (és a futásból) 60–100, 80–120. A szakasz akkor zárul, ha a sebesség 4 km/h-val a csúcs alá esik, 60 mp után vagy 205 km/h-nál. A távolság az OBD-sebesség integrálja, GPS-ből tanult sebességkorrekcióval (mp_spdcal). Eredmény: 8 cellás rács (legjobb zölden), sebesség–idő grafikon a legjobb 0–100-zal összevetve, körülmények (olaj, szívólevegő, mintavétel Hz és várható pontosság, GPS). Mentés: mp_runs (utolsó 40), a 0–100 a régi mp_perf-be is.
