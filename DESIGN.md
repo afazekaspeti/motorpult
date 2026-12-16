@@ -23,3 +23,6 @@ Irány (2026-12, a felhasználó választása): **Apple-szerű, letisztult**, na
 
 ## Hátravan (következő lépések)
 DPF és 0–100 tartalmi kitöltése, valódi autós teszt az automatikus váltáshoz.
+
+## Vezetés nézet (2026-12-16, a felhasználó kérése)
+Nem ismétli az autó műszerfalát (fordulat, sebesség): csak azt mutatja, amit a Škoda nem. Felül fix értesítési hely legfeljebb 2 rövid üzenettel (túl magas fordulat hidegen, regenerálás, hibakód, turbóhűtés, hideg motor, hamarosan regenerál). Alatta 4 nagy mező (alap: töltőnyomás, DPF telítettség, kipufogó DPF előtt, olaj; a Beállításokban választható), legalul a töltőnyomás grafikonja az utolsó 60 mp-ről. Induláskor nem vált rá magától (a kapcsoló alapból ki).
