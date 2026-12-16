@@ -1346,6 +1346,12 @@ html #pg-car:has(#aAllAcc.open) #aData,html #pg-car:has(#aAllAcc.open) #carHero{
 /* 2026-12-17 cc: kontraszt – másodlagos szöveg és kék legalább 4,5:1 a kártyákon */
 html:not([data-theme=day]):not([data-theme=night]){--soft:#AEAEB2;--dim:#A1A1A6;--tint:#409CFF}
 html[data-theme=night]{--soft:#8A8A90;--dim:#737378;--tint:#4A88DD}
+/* 2026-12-17 dd: üres állapot – a „– – 0” számsor helyett egy mondat a kártya közepén */
+.bigc:has(.cempty:not([hidden])) .bstats{display:none!important}
+.bigc:has(.cempty:not([hidden])) .cwrap{display:block!important;flex:1 1 0;min-height:56px}
+.bigc:has(.cempty:not([hidden])) canvas{visibility:hidden}
+html .bigc .cempty:not([hidden]){font-size:16px!important;line-height:1.4!important;color:var(--soft);font-weight:500;padding:0 18px!important}
+@media (orientation:landscape) and (max-height:420px){html .bigc .cempty:not([hidden]){font-size:14px!important}}
 </style>
 </head>
 <body>
@@ -1451,7 +1457,7 @@ html[data-theme=night]{--soft:#8A8A90;--dim:#737378;--tint:#4A88DD}
   <section class="page scr" id="pg-tools" data-title="Eszközök">
     <button class="bigc flexc" data-go="tab-perf"><span class="bh"><i class="ico" data-i="perf" style="--ib:#5E5CE6"></i><b>Gyorsulásmérés</b><i class="chev"></i></span>
       <span class="bstats"><span><small>Legjobb</small><b id="tpBest">–</b></span><span><small>Utolsó</small><b id="tpLast">–</b></span><span><small>Mérések</small><b id="tpN">0</b></span></span>
-      <span class="cwrap"><canvas id="tpChart"></canvas><span class="cempty" id="tpE">Még nincs mérés. Koppints ide, élesítsd a mérést álló helyzetben, aztán indulj.</span></span></button>
+      <span class="cwrap"><canvas id="tpChart"></canvas><span class="cempty" id="tpE">Még nincs mérés. Koppints ide, élesítsd állva, aztán indulj.</span></span></button>
     <button class="bigc gentry" data-go="pg-g"><span class="bh"><i class="ico" data-i="perf" style="--ib:#30B0C7"></i><b>G-erő</b><span class="note" id="gEntryS">Kanyar, fékezés, gyorsítás</span><i class="chev"></i></span></button>
     <div class="bigc"><button class="bh" data-go="tab-snd"><i class="ico" data-i="snd" style="--ib:#BF5AF2"></i><b>Motorhang</b><i class="chev"></i></button>
       <span class="note" id="tsName">–</span>
@@ -1569,11 +1575,11 @@ html[data-theme=night]{--soft:#8A8A90;--dim:#737378;--tint:#4A88DD}
     <div class="card hdays" id="hDays"><div class="hdh"><b>Elmúlt 30 nap</b><span id="hDaysS"></span></div><div class="hdg" id="hDaysG"></div></div>
     <button class="bigc flexc" data-go="pg-regen"><span class="bh"><i class="ico" data-i="dpf" style="--ib:#30B0C7"></i><b>Regenerálások</b><i class="chev"></i></span>
       <span class="bstats"><span><small>Összesen</small><b id="hrN">0</b></span><span><small>Átlag táv</small><b id="hrKm">–</b></span><span><small>Átlag idő</small><b id="hrMin">–</b></span></span>
-      <span class="cwrap"><canvas id="hrChart"></canvas><span class="cempty" id="hrE">Még nincs regenerálás – menet közben magától rögzül.</span></span>
+      <span class="cwrap"><canvas id="hrChart"></canvas><span class="cempty" id="hrE">Még nincs regenerálás. Menet közben magától rögzül.</span></span>
       <span class="note">km két regenerálás között · halvány pont = megszakadt</span></button>
     <button class="bigc flexc" data-go="pg-perfhist"><span class="bh"><i class="ico" data-i="perf" style="--ib:#5E5CE6"></i><b>Gyorsulás eredmények</b><i class="chev"></i></span>
       <span class="bstats"><span><small>Legjobb</small><b id="hpBest">–</b></span><span><small>Átlag</small><b id="hpAvg">–</b></span><span><small>Mérések</small><b id="hpN">0</b></span></span>
-      <span class="cwrap"><canvas id="hpChart"></canvas><span class="cempty" id="hpE">Még nincs mérés – az Eszközök → Gyorsulásmérés oldalon mérhetsz.</span></span></button>
+      <span class="cwrap"><canvas id="hpChart"></canvas><span class="cempty" id="hpE">Még nincs mérés. Az Eszközök → Gyorsulásmérés oldalon mérhetsz.</span></span></button>
   </section>
   <section class="page scr" id="pg-regen" data-title="Regenerálások">
     <div class="pane act" id="p3">
