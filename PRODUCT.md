@@ -21,7 +21,7 @@ Opened in the Bluefy browser on iPhone (Safari has no Web Bluetooth) from GitHub
 ## Capabilities and Constraints
 - Single static HTML page (no build step) plus a prebuilt engine-sim folder (`engine/`, MIT, Ange Yaghi) embedded in an iframe on the sound tab.
 - Read-only queries except fault-code clearing, which needs confirmation.
-- Tabs today: Műszerfal, DPF, Kódok, 0–100, Hang, Napló.
+- Tabs today: Autó (status + DPF, codes, engine), Vezetés (mount gauge, auto-selected while driving), Eszközök (0–100, engine sound), Előzmények; settings behind the header gear, connection in a bottom sheet.
 - Values are community-sourced VAG DIDs, not yet verified on the car; demo data is simulated.
 - Personal/non-commercial; may be shared with friends.
 

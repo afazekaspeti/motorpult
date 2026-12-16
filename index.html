@@ -446,23 +446,35 @@ button.li:active{background:var(--s2)}
 #pg-regen #sootChart{max-height:none}
 /* automatikus váltás: menet közben elrejtett fülsáv */
 body.navhide nav{display:none}
-@media (orientation:landscape) and (max-height:560px){body.navhide{grid-template-columns:0 1fr}}
+@media (orientation:landscape) and (max-height:560px){
+  body.navhide{grid-template-columns:0 1fr}
+  body{grid-template-rows:auto auto 1fr!important}
+  .top{grid-column:2;grid-row:1}.alertbar{grid-column:2;grid-row:2;margin:0 14px 6px}main{grid-column:2;grid-row:3}nav{grid-row:1/4!important}
+  #tab-snd #s1{flex-direction:column}#tab-snd #s1 .pedalwrap{flex-direction:row;justify-content:flex-start}#tab-snd #s1 .pedal{width:auto;flex:0 0 132px;height:150px}
+}
 .alertbar{z-index:3}
+/* üres állapotok */
+.empty{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:36px 20px;color:var(--soft)}
+.empty .eic{width:44px;height:44px;margin-bottom:8px;background:var(--s3);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.empty .eic.ok{background:var(--ok)}
+.empty b{color:var(--txt);font-size:17px;font-weight:600}
+.empty span{font-size:14px;line-height:1.4;max-width:30ch}
+.eic[data-i="ok"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5.5%2012.5l4.2%204.2L18.5%207.8'/%3E%3C/svg%3E")}
 /* fülsáv ikonok */
 nav button[data-tab="car"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5.2%2011l1.5-4a2%202%200%200%201%201.9-1.4h6.8a2%202%200%200%201%201.9%201.4l1.5%204'/%3E%3Cpath%20d='M3.5%2012.5a1.5%201.5%200%200%201%201.5-1.5h14a1.5%201.5%200%200%201%201.5%201.5v4a1%201%200%200%201-1%201h-15a1%201%200%200%201-1-1z'/%3E%3Cpath%20d='M6%2017.5v1.8M18%2017.5v1.8'/%3E%3Cpath%20d='M7%2014.3h1.2M15.8%2014.3H17'/%3E%3C/svg%3E")}
 nav button[data-tab="drive"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4.2%2017.5a9%209%200%201%201%2015.6%200'/%3E%3Cpath%20d='M12%2013.2l4.2-4.4'/%3E%3Ccircle%20cx='12'%20cy='13.5'%20r='1.6'%20fill='black'/%3E%3Cpath%20d='M12%205.2v1.4M6.2%207.6l1%201M17.8%207.6l-1%201M3.8%2013.5h1.4M18.8%2013.5h1.4'/%3E%3C/svg%3E")}
 nav button[data-tab="tools"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M14.7%206.3a4%204%200%200%200-5.3%205L4.3%2016.4a1.9%201.9%200%200%200%202.7%202.7l5.1-5.1a4%204%200%200%200%205-5.3l-2.4%202.4-2.2-.5-.5-2.2z'/%3E%3C/svg%3E")}
 nav button[data-tab="hist"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%2012a8%208%200%201%200%202.4-5.7'/%3E%3Cpath%20d='M4%204.5v3.8h3.8'/%3E%3Cpath%20d='M12%208v4.3l2.8%201.8'/%3E%3C/svg%3E")}
-.ico[data-i="dpf"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='3'%20y='6.5'%20width='18'%20height='11'%20rx='3.5'/%3E%3Ccircle%20cx='8'%20cy='10.2'%20r='.9'%20fill='black'/%3E%3Ccircle%20cx='12'%20cy='13.6'%20r='.9'%20fill='black'/%3E%3Ccircle%20cx='16'%20cy='10.2'%20r='.9'%20fill='black'/%3E%3Ccircle%20cx='8.6'%20cy='14.2'%20r='.6'%20fill='black'/%3E%3Ccircle%20cx='15.4'%20cy='14'%20r='.6'%20fill='black'/%3E%3C/svg%3E")}
-.ico[data-i="dtc"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5%209h2l1.5-2.2h5L15%209h1.8v2H19V9.5h1.5v6H19V14h-2.2l-1.6%202.6H9.5L7.8%2015H5z'/%3E%3Cpath%20d='M3%2010.5v4M5%2012.5H3M10.5%204.8h4M12.5%204.8v2'/%3E%3C/svg%3E")}
-.ico[data-i="engine"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M10%2013.6V5a2%202%200%200%201%204%200v8.6a3.6%203.6%200%201%201-4%200z'/%3E%3Cpath%20d='M12%209.5v6.3'/%3E%3C/svg%3E")}
-.ico[data-i="turbo"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%2012c0-3.6%201.8-6%205-6.3'/%3E%3Cpath%20d='M12%2012c3.6%200%206%201.8%206.3%205'/%3E%3Cpath%20d='M12%2012c0%203.6-1.8%206-5%206.3'/%3E%3Cpath%20d='M12%2012c-3.6%200-6-1.8-6.3-5'/%3E%3C/svg%3E")}
-.ico[data-i="perf"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='13.5'%20r='7.5'/%3E%3Cpath%20d='M12%2013.5V9.5M10%203.5h4M18.4%207.2l1.3-1.3'/%3E%3C/svg%3E")}
-.ico[data-i="snd"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3.5%2012h1.5M7%208.5v7M10.5%205.5v13M14%209v6M17.5%207v10M21%2011v2'/%3E%3C/svg%3E")}
-.ico[data-i="mic"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%203.5a2.5%202.5%200%200%201%202.5%202.5v5a2.5%202.5%200%200%201-5%200V6A2.5%202.5%200%200%201%2012%203.5z'/%3E%3Cpath%20d='M6.5%2011a5.5%205.5%200%200%200%2011%200'/%3E%3Cpath%20d='M12%2016.5v4'/%3E%3C/svg%3E")}
-.ico[data-i="bt"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M7%207.5l10%209-5%204v-17l5%204-10%209'/%3E%3C/svg%3E")}
-.ico[data-i="dev"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4.5%206.5l5%205.5-5%205.5'/%3E%3Cpath%20d='M12%2018h7.5'/%3E%3C/svg%3E")}
-.ico[data-i="drive"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4.2%2017.5a9%209%200%201%201%2015.6%200'/%3E%3Cpath%20d='M12%2013.2l4.2-4.4'/%3E%3Ccircle%20cx='12'%20cy='13.5'%20r='1.6'%20fill='black'/%3E%3Cpath%20d='M12%205.2v1.4M6.2%207.6l1%201M17.8%207.6l-1%201M3.8%2013.5h1.4M18.8%2013.5h1.4'/%3E%3C/svg%3E")}
+.ico[data-i="dpf"],.eic[data-i="dpf"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='3'%20y='6.5'%20width='18'%20height='11'%20rx='3.5'/%3E%3Ccircle%20cx='8'%20cy='10.2'%20r='.9'%20fill='black'/%3E%3Ccircle%20cx='12'%20cy='13.6'%20r='.9'%20fill='black'/%3E%3Ccircle%20cx='16'%20cy='10.2'%20r='.9'%20fill='black'/%3E%3Ccircle%20cx='8.6'%20cy='14.2'%20r='.6'%20fill='black'/%3E%3Ccircle%20cx='15.4'%20cy='14'%20r='.6'%20fill='black'/%3E%3C/svg%3E")}
+.ico[data-i="dtc"],.eic[data-i="dtc"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5%209h2l1.5-2.2h5L15%209h1.8v2H19V9.5h1.5v6H19V14h-2.2l-1.6%202.6H9.5L7.8%2015H5z'/%3E%3Cpath%20d='M3%2010.5v4M5%2012.5H3M10.5%204.8h4M12.5%204.8v2'/%3E%3C/svg%3E")}
+.ico[data-i="engine"],.eic[data-i="engine"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M10%2013.6V5a2%202%200%200%201%204%200v8.6a3.6%203.6%200%201%201-4%200z'/%3E%3Cpath%20d='M12%209.5v6.3'/%3E%3C/svg%3E")}
+.ico[data-i="turbo"],.eic[data-i="turbo"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%2012c0-3.6%201.8-6%205-6.3'/%3E%3Cpath%20d='M12%2012c3.6%200%206%201.8%206.3%205'/%3E%3Cpath%20d='M12%2012c0%203.6-1.8%206-5%206.3'/%3E%3Cpath%20d='M12%2012c-3.6%200-6-1.8-6.3-5'/%3E%3C/svg%3E")}
+.ico[data-i="perf"],.eic[data-i="perf"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='13.5'%20r='7.5'/%3E%3Cpath%20d='M12%2013.5V9.5M10%203.5h4M18.4%207.2l1.3-1.3'/%3E%3C/svg%3E")}
+.ico[data-i="snd"],.eic[data-i="snd"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3.5%2012h1.5M7%208.5v7M10.5%205.5v13M14%209v6M17.5%207v10M21%2011v2'/%3E%3C/svg%3E")}
+.ico[data-i="mic"],.eic[data-i="mic"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%203.5a2.5%202.5%200%200%201%202.5%202.5v5a2.5%202.5%200%200%201-5%200V6A2.5%202.5%200%200%201%2012%203.5z'/%3E%3Cpath%20d='M6.5%2011a5.5%205.5%200%200%200%2011%200'/%3E%3Cpath%20d='M12%2016.5v4'/%3E%3C/svg%3E")}
+.ico[data-i="bt"],.eic[data-i="bt"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M7%207.5l10%209-5%204v-17l5%204-10%209'/%3E%3C/svg%3E")}
+.ico[data-i="dev"],.eic[data-i="dev"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4.5%206.5l5%205.5-5%205.5'/%3E%3Cpath%20d='M12%2018h7.5'/%3E%3C/svg%3E")}
+.ico[data-i="drive"],.eic[data-i="drive"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4.2%2017.5a9%209%200%201%201%2015.6%200'/%3E%3Cpath%20d='M12%2013.2l4.2-4.4'/%3E%3Ccircle%20cx='12'%20cy='13.5'%20r='1.6'%20fill='black'/%3E%3Cpath%20d='M12%205.2v1.4M6.2%207.6l1%201M17.8%207.6l-1%201M3.8%2013.5h1.4M18.8%2013.5h1.4'/%3E%3C/svg%3E")}
 @media (orientation:landscape) and (max-height:560px){
   .top{min-height:0}
   .top.sub h1{font-size:17px}
@@ -561,7 +573,7 @@ nav button[data-tab="hist"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http:
   <section class="page scr" id="tab-dtc" data-title="Hibakódok">
     <div class="pane act">
       <div class="connect"><button class="btn pri" id="btnReadDtc">Kódok olvasása</button><button class="btn warn" id="btnClearDtc">Törlés</button></div>
-      <div class="scroll" id="dtcList"><div class="empty">Még nem olvastál kódot.</div></div>
+      <div class="scroll" id="dtcList"><div class="empty"><i class="eic" data-i="dtc"></i><b>Még nem olvastad ki a kódokat</b><span>Csatlakozz az autóhoz, majd nyomd meg a Kódok olvasása gombot.</span></div></div>
       <p class="note">A törlés üríti a hibatárat; ha a hiba oka megmaradt, a kód visszajön. Előtte fotózd le a listát.</p>
     </div>
   </section>
@@ -657,12 +669,12 @@ nav button[data-tab="hist"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http:
   <section class="page scr" id="pg-regen" data-title="Regenerálások">
     <div class="pane act" id="p3">
       <div class="card"><h3>Telítettség az elmúlt percekben</h3><canvas id="sootChart" width="600" height="300"></canvas></div>
-      <div class="card grow"><h3>Regenerálások</h3><div class="scroll" id="regenLog"><div class="note">Még nincs rögzített regenerálás.</div></div></div>
+      <div class="card grow"><h3>Regenerálások</h3><div class="scroll" id="regenLog"><div class="empty"><i class="eic" data-i="dpf"></i><b>Még nincs regenerálás</b><span>Ha menet közben regenerál a DPF, itt látod majd, mikor és mennyi ideig tartott.</span></div></div></div>
     </div>
   </section>
   <section class="page scr" id="pg-perfhist" data-title="0–100 eredmények">
     <div class="pane act" id="f2">
-      <div class="card hist grow"><div class="scroll" id="perfHist"><div class="note">Még nincs mérés.</div></div></div>
+      <div class="card hist grow"><div class="scroll" id="perfHist"><div class="empty"><i class="eic" data-i="perf"></i><b>Még nincs mérés</b><span>Az Eszközök → 0–100 mérés oldalon élesítsd, aztán indulj el.</span></div></div></div>
       <p class="note">Pontosság kb. ±0,2 s. Csak zárt pályán vagy szabályos körülmények között mérj.</p>
     </div>
   </section>
@@ -1219,7 +1231,7 @@ function navHideUpd(){const hide=autoOn()&&AUTO.driving&&NAV.tab==='drive'&&Date
 document.addEventListener('pointerdown',()=>{if(!document.body.classList.contains('navhide'))return;AUTO.peek=Date.now()+4000;navHideUpd();clearTimeout(AUTO.pt);AUTO.pt=setTimeout(navHideUpd,4050);},true);
 function alertUpd(){const live=S.mode==='ble'||S.mode==='demo',bar=$('alertBar');
   const a=live?carIssues().I.find(x=>/hideg motorral|Regenerál/.test(x.t)):null;
-  if(!a||NAV.tab==='car'&&navCur()==='pg-car'){bar.hidden=true;return;}
+  const pg=navCur();if(!a||pg==='pg-car'||(/Regenerál/.test(a.t)&&(pg==='tab-dpf'||pg==='tab-dash'))){bar.hidden=true;return;}
   bar.hidden=false;bar.className='alertbar'+(a.lv==='bad'?'':' warn');if($('alertT').textContent!==a.t)$('alertT').textContent=a.t;if($('alertS').textContent!==a.s)$('alertS').textContent=a.s;}
 // Autó főoldal: állapotkártya és élő menülista
 function lv(id,t,c){const e=$(id);if(!e)return;e.textContent=t;e.className='lv'+(c?' '+c:'');}
@@ -1512,7 +1524,7 @@ function dpfUpdate(v,soot,regen){
   DPF.fcShort=regen?'':(rate&&soot<th.g?`regen kb. ${S.mode==='demo'?((th.g-soot)/rate).toFixed(1).replace('.',','):Math.round((th.g-soot)/rate/10)*10} km`:'');
 }
 function renderRegenLog(){const a=regenLogAll().slice().reverse();const el=$('regenLog');
-  if(!a.length){el.innerHTML='<div class="note">Még nincs rögzített regenerálás.</div>';return;}
+  if(!a.length){el.innerHTML='<div class="empty"><i class="eic" data-i="dpf"></i><b>Még nincs regenerálás</b><span>Ha menet közben regenerál a DPF, itt látod majd, mikor és mennyi ideig tartott.</span></div>';return;}
   el.innerHTML=a.slice(0,10).map(r=>{const d=new Date(r.t);return `<div class="row"><span>${d.toLocaleDateString('hu-HU',{month:'short',day:'numeric'})} ${d.toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'})}${r.km!=null?' · '+Math.round(r.km)+' km után':''}</span><span style="color:${r.ok?'var(--green)':'var(--orange)'}">${String(r.min).replace('.',',')} perc · ${r.ok?'✓ kész':'✗ megszakadt'}</span></div>`;}).join('');}
 
 // ---------- Hibakódok ----------
@@ -1530,8 +1542,8 @@ function parseDtc(hex){
 }
 function renderDtc(){
   const el=$('dtcList');
-  if(S.dtc==null){el.innerHTML='<div class="empty">Még nem olvastál kódot.</div>';return;}
-  if(!S.dtc.length){el.innerHTML='<div class="empty">✓ Nincs tárolt hibakód a motorvezérlőben.</div>';return;}
+  if(S.dtc==null){el.innerHTML='<div class="empty"><i class="eic" data-i="dtc"></i><b>Még nem olvastad ki a kódokat</b><span>Csatlakozz az autóhoz, majd nyomd meg a Kódok olvasása gombot.</span></div>';return;}
+  if(!S.dtc.length){el.innerHTML='<div class="empty"><i class="eic ok" data-i="ok"></i><b>Nincs hibakód</b><span>A motorvezérlő hibatára üres.</span></div>';return;}
   el.innerHTML=S.dtc.map(c=>{const d=DTC_HU[c];const t=d?d[0]:(c[1]==='0'?'Szabványos OBD2-kód':'Gyártóspecifikus kód');const h=d?d[1]:'Részletes leírás még nincs ehhez a kódhoz.';
     return `<div class="dtc"><div class="code">${c}</div><div class="t">${t}</div><div class="h">${h}</div></div>`;}).join('');
 }
@@ -1557,7 +1569,7 @@ $('btnClearDtc').onclick=async()=>{
 // ---------- 0–100 ----------
 function perfLoad(){try{return JSON.parse(localStorage.getItem('mp_perf')||'[]');}catch(e){return [];}}
 function perfSave(a){try{localStorage.setItem('mp_perf',JSON.stringify(a));}catch(e){}}
-function renderPerfHist(){const a=perfLoad();$('perfHist').innerHTML=a.length?a.slice(-8).reverse().map(x=>`<div class="row"><span>${x.d}</span><span>${fmt(x.t,2)} s</span></div>`).join(''):'<div class="note">Még nincs mérés.</div>';}
+function renderPerfHist(){const a=perfLoad();$('perfHist').innerHTML=a.length?a.slice(-8).reverse().map(x=>`<div class="row"><span>${x.d}</span><span>${fmt(x.t,2)} s</span></div>`).join(''):'<div class="empty"><i class="eic" data-i="perf"></i><b>Még nincs mérés</b><span>Az Eszközök → 0–100 mérés oldalon élesítsd, aztán indulj el.</span></div>';}
 function perfSample(sp){
   const P=S.perf,now=performance.now();
   if(isNaN(sp))return;

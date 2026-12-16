@@ -10,11 +10,15 @@ Irány (2026-12, a felhasználó választása): **Apple-szerű, letisztult**, na
 - Nagy fejléc: az aktuális fül neve (30 px, 700), mellette állapot-kapszula.
 
 ## Elemek
-- Fülsáv: 6 ikon + felirat (11 px), áttetsző anyag (blur), aktív = piros. Fekvőben bal oldali sáv.
-- Szegmentált kapcsoló: UISegmentedControl (szürke sín, `#636366` aktív szegmens, 32 px).
+- Fülsáv: 4 fül (Autó, Vezetés, Eszközök, Előzmények), ikon + felirat (11 px), áttetsző anyag (blur), aktív = piros. Fekvőben bal oldali sáv. Vezetés közben (automatikus váltás) elrejtve, koppintásra 4 mp-re visszajön.
+- Navigáció: iOS-es oldalverem. Listák (inset grouped, színes ikonnégyzet, élő érték, ›), koppintásra jobbról becsúszó részletes oldal, bal felül „Vissza”, fejlécben fogaskerék (Beállítások). Bármi legfeljebb két koppintásra. A belső szegmentált fülsorok megszűntek.
+- Csatlakozás: alulról felcsúszó lap (sheet), az állapot-kapszulára koppintva vagy induláskor.
+- Figyelmeztető sáv a fejléc alatt (túl magas fordulat hideg motorral, regenerálás) minden oldalon, ahol az oldal maga nem mutatja.
+- Üres állapot: szürke vonalikon, félkövér cím, egy mondat teendő.
+- Kapcsolók: iOS switch (zöld bekapcsolva).
 - Gombok: 14 px sarok, 50 px magas; elsődleges fehér/fekete, másodlagos szürke, veszélyes piros árnyalatú.
 - Kártyák 16–18 px sarokkal, árnyék és keret nélkül. Figyelmeztetés: piros árnyalatú felület, lüktetés nélkül.
 - Mozgás: 150–250 ms, `cubic-bezier(.22,1,.36,1)`, gombnyomásra 0,97-es zsugorodás.
 
 ## Hátravan (következő lépések)
-Állapot-összefoglaló a Műszerfal tetején, üres állapotok (Kódok, 0–100), DPF és 0–100 kitöltése, Hang fül rendezése.
+DPF és 0–100 tartalmi kitöltése, valódi autós teszt az automatikus váltáshoz.
