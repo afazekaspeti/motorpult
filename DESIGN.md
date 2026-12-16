@@ -152,3 +152,10 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - A demó G-szimuláció a Vezetés nézetben is fut, ha van G-csempe.
 - A „Grafikon alul” beállítás rejtve (a grafikon már nincs a Vezetés nézetben; #optChart megmaradt).
 - Regenerálás-kártya (#rBig) fix magasságú: állva 92 px, fekvőben 66 px (≤560 px magas), 50 px (≤360 px magas). Cím és alsó sor egy sorban, „…”-val vágva – nem ugrál, ha változik a szöveg.
+
+## 2026-12-16 v: Próbaút-napló (hogy Claude lássa, mi történt az autóban)
+- Beállítások → „Próbaút-napló” (#pg-trip). Nincs külön indítógomb: élő Bluetooth-kapcsolatnál (S.mode==='ble') automatikusan rögzít, 2 sor/mp, az utolsó kb. 90 percet tartja meg (mp_trip, 15 mp-enként és lap elhagyásakor mentve; ha betelik a tárhely, a legrégebbi adatot dobja). 5 perc szünet után új út kezdődik. Demóban nem rögzít (tesztben TL.force).
+- Sorok: idő, az OBD-adat kora (késés), S.v összes számértéke, hang (be, SMP.rpm, rpmG, shiftG), G-erő (hossz, kereszt, kalibrált-e).
+- Események ms pontossággal: kapcsolat változása (a kapcsolat megszakadása is), JS-/Promise-hibák, DSG-váltás felismerése, minden durranás (rpm, terhelés), G-irány megtanulása, regenerálás kezdete/vége, hang be/ki, hangprofil.
+- Export: „Mentés” (iPhone-on megosztás fájlként, ha a böngésző engedi; különben letöltés), „Másolás” (vágólapra, beilleszthető a chatbe), „Törlés” (megerősítéssel). A JSON-ban a hangbeállítások, a Vezetés-mezők, a talált mérőértékek, a hibakódok és a konzolnapló vége is benne van.
+- Beállítások oldal elrendezése: álló nézetben 700 px alatti magasságon az autókártya rajz nélkül, a sorok 44 px; fekvőben (≤420 px magas) 3 oszlop (autókártya | 4 sor | 2 sor). A régi túllógás (figyelmeztető sávval 390×600 és 844×330) is megszűnt.

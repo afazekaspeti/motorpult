@@ -804,6 +804,14 @@ button.pill{position:relative;min-height:36px}
 #tab-dash .dch{margin:0;min-height:44px}.dsl{font-size:15px;color:var(--soft);font-weight:600;margin-right:auto}
 #tab-dash .dch .sndp{height:36px;min-width:72px;font-size:15px}#tab-dash .dch .sndq{height:36px;width:48px}
 #tab-dash .dgrid{flex:1 1 0!important}
+/* 2026-12-16 v: próbaút-napló */
+#pg-trip{display:flex;flex-direction:column;gap:10px}
+.tripc{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.tripst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tripst span{display:flex;flex-direction:column;gap:2px}.tripst small{font-size:13px;color:var(--soft)}.tripst b{font:700 26px/1.1 var(--font);font-variant-numeric:tabular-nums}
+#trRec{margin:0}.triplist{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px}
+.trow{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:14px;background:var(--s2);font-size:15px}.trow span{color:var(--soft);font-variant-numeric:tabular-nums}
+.trow.rec b::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:8px;vertical-align:middle}
+.tripbtns{display:flex;gap:8px;flex:0 0 auto}.tripbtns .btn{flex:1 1 0;min-width:0;min-height:48px;padding:8px 6px;white-space:nowrap}.tripbtns #trSave{flex:1.6 1 0}
 /* 2026-12-16 u: G-pont csempe, fix magasságú regenerálás-kártya */
 #tab-dash .dt.isg .gz,#tab-dash .dt.isg .dv{display:none}
 #tab-dash .dt:not(.isg) .gmini{display:none}
@@ -1196,6 +1204,11 @@ html #tab-dash #rBig .rbt{white-space:nowrap;overflow:hidden;text-overflow:ellip
 html #tab-dash #rBig .rbs{-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}
 @media (orientation:landscape) and (max-height:560px){html #tab-dash #rBig{height:66px;padding-top:6px;padding-bottom:6px}}
 @media (orientation:landscape) and (max-height:360px){html #tab-dash #rBig{height:50px;padding-top:4px;padding-bottom:4px}}
+/* 2026-12-16 v: Beállítások – kifér a Próbaút-napló sorral együtt */
+@media (orientation:portrait) and (max-height:700px){html #tab-log .setcar{flex:0 0 auto;min-height:0;padding:12px 16px;margin-bottom:0}html #tab-log .scimg{display:none}html #tab-log .li{min-height:44px;padding-top:2px;padding-bottom:2px}html #tab-log .group{margin-bottom:0}}
+@media (orientation:landscape) and (max-height:420px){html #tab-log.act{grid-template-columns:1fr 1fr 1fr!important;grid-auto-rows:min-content}html #tab-log .setcar{grid-column:1;grid-row:1/3}
+  html #tab-log .group:nth-of-type(1){grid-column:2;grid-row:1}html #tab-log .group:nth-of-type(2){grid-column:2;grid-row:2}html #tab-log .group:nth-of-type(3){grid-column:3;grid-row:1}}
+@media (orientation:landscape) and (max-height:420px){html #tab-log .group:nth-of-type(3) .li .lt{font-size:15px}html #tab-log #lvTrip{display:none}html #pg-trip #trRec{display:none}html #pg-trip .tripst b{font-size:22px}html #pg-trip .tripc{gap:6px;padding-top:10px;padding-bottom:10px}}
 </style>
 </head>
 <body>
@@ -1434,8 +1447,15 @@ html #tab-dash #rBig .rbs{-webkit-line-clamp:1;white-space:nowrap;text-overflow:
       <button class="li" data-go="pg-setdrv"><i class="ico" data-i="drive" style="--ib:#30B0C7"></i><span class="lt">Vezetés nézet</span><i class="chev"></i></button>
     </div>
     <div class="group">
+      <button class="li" data-go="pg-trip"><i class="ico" data-i="drive" style="--ib:#FF9F0A"></i><span class="lt">Próbaút-napló</span><span class="lv" id="lvTrip"></span><i class="chev"></i></button>
       <button class="li" data-go="pg-dev"><i class="ico" data-i="dev" style="--ib:#636366"></i><span class="lt">Fejlesztői eszközök</span><i class="chev"></i></button>
     </div>
+  </section>
+  <section class="page" id="pg-trip" data-title="Próbaút-napló">
+    <div class="card tripc"><div class="tripst"><span><small>Tárolt utak</small><b id="trN">0</b></span><span><small>Időtartam</small><b id="trD">–</b></span><span><small>Méret</small><b id="trS">–</b></span></div>
+      <p class="note" id="trRec">Automatikusan rögzít, amikor csatlakozol az autóhoz (2 mérés/mp, az utolsó kb. 90 perc).</p>
+      <div class="triplist" id="trList"></div></div>
+    <div class="tripbtns"><button class="btn pri" id="trSave">Mentés</button><button class="btn" id="trCopy">Másolás</button><button class="btn" id="trDel">Törlés</button></div>
   </section>
   <section class="page scr" id="pg-setlook" data-title="Megjelenés">
     <div class="group"><label class="li"><i class="ico" data-i="sun" style="--ib:#5E5CE6"></i><span class="lt">Téma</span><select id="optTheme"><option value="auto">Automatikus</option><option value="dark">Sötét</option><option value="day">Nappali (világos)</option><option value="night">Éjszakai (tompított)</option></select></label></div>
@@ -2910,6 +2930,57 @@ const GF=(function(){const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sc=(a,k)=>[a
   /* iOS: ha korábban engedélyezted, az első koppintásnál csendben újra kéri (újratöltés után) */
   try{if(localStorage.getItem('mp_gperm')&&typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){const once=()=>{document.removeEventListener('pointerup',once,true);if(!G.perm)enable();};document.addEventListener('pointerup',once,true);}}catch(e){}
   requestAnimationFrame(draw);st();G.onMotion=onMotion;window.GFX=G;return G;})();
+
+/* 2026-12-16 v: Próbaút-napló – automatikus rögzítés élő kapcsolatnál, export fájlba / vágólapra */
+const TL=(function(){const KEY='mp_trip',KEEP=90*60*1000,T={force:false,cur:null,ss:[],lastSave:0,dist:0};
+  try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.ss))T.ss=o.ss;}catch(e){}
+  const rec=()=>T.force||S.mode==='ble';
+  const r2=x=>typeof x==='number'&&isFinite(x)?Math.round(x*100)/100:null;
+  const sess=()=>{const now=Date.now();let c=T.cur;if(!c||now-c.last>5*60*1000){c={t0:now,last:now,mode:S.mode,cols:[],rows:[],ev:[],km:0};T.ss.push(c);T.cur=c;}return c;};
+  T.ev=(txt,force)=>{if(!rec()&&!(force&&T.cur&&Date.now()-T.cur.last<5*60*1000))return;const c=sess();c.ev.push([Date.now()-c.t0,txt]);if(c.ev.length>3000)c.ev.shift();};
+  function sample(){if(!rec())return;const now=Date.now(),c=sess(),v=S.v||{};
+    Object.keys(v).forEach(k=>{if(typeof v[k]==='number'&&!c.cols.includes(k))c.cols.push(k);});
+    const g=window.GFX;
+    const row=[now-c.t0,S.lastData?Math.min(99999,now-S.lastData):null,...c.cols.map(k=>r2(v[k])),
+      SMP.on?1:0,r2(SMP.rpm),SMP.rpmG?r2(SMP.rpmG.gain.value):null,SMP.shiftG?r2(SMP.shiftG.gain.value):null,
+      g&&g.perm?r2(g.lon):null,g&&g.perm?r2(g.lat):null,g&&g.f?1:0];
+    c.rows.push(row);if(typeof v.speed==='number'&&c.lastT)c.km+=v.speed*(now-c.lastT)/3600000;c.lastT=now;c.last=now;
+    /* régi adatok törlése: csak az utolsó ~90 perc */
+    let tot=T.ss.reduce((a,x)=>a+(x.last-x.t0),0);while(tot>KEEP&&T.ss.length){const f=T.ss[0];if(f===c&&T.ss.length===1){const cut=Math.ceil(c.rows.length*0.1);c.rows.splice(0,cut);break;}tot-=f.last-f.t0;T.ss.shift();}
+    if(now-T.lastSave>15000)save();}
+  function save(){T.lastSave=Date.now();const data=JSON.stringify({v:1,ss:T.ss});
+    for(let i=0;i<4;i++){try{localStorage.setItem(KEY,data);return;}catch(e){const c=T.ss[0];if(!c)return;if(T.ss.length>1)T.ss.shift();else c.rows.splice(0,Math.ceil(c.rows.length/2));}}}
+  setInterval(sample,500);
+  /* események: kapcsolat, hibák, váltás, durrogás, profil, regenerálás, G-kalibrálás */
+  const _ss=setStatus;setStatus=function(cls,txt){try{T.ev('kapcsolat: '+(cls||'')+' '+txt,true);}catch(e){}return _ss.apply(this,arguments);};
+  window.addEventListener('error',e=>T.ev('JS-hiba: '+e.message+' @'+(e.lineno||''),true));
+  window.addEventListener('unhandledrejection',e=>T.ev('Promise-hiba: '+((e.reason&&e.reason.message)||e.reason),true));
+  const _pop=SMP.pop;SMP.pop=function(w,a,b){T.ev('durranás'+(b?' (nagy)':'')+' rpm='+Math.round(this.rpm)+' terh='+Math.round(this.load));return _pop.apply(this,arguments);};
+  let ls=0,lg=false,lr=false,lon=false,lp='';
+  setInterval(()=>{if(!rec())return;const v=S.v||{};
+    if((SMP.shifts||0)!==ls){ls=SMP.shifts||0;T.ev('DSG-váltás felismerve, rpm='+Math.round(SMP.rpm)+' terh='+Math.round(SMP.load));}
+    const g=window.GFX;if(g&&!!g.f!==lg){lg=!!g.f;T.ev(lg?'G-erő: előre irány megtanulva '+JSON.stringify(g.f.map(x=>+x.toFixed(2))):'G-erő: kalibrálás törölve');}
+    const r=v.tBefore>450;if(r!==lr){lr=r;T.ev(r?'regenerálás kezdődött (DPF előtt '+Math.round(v.tBefore)+' °C)':'regenerálás véget ért');}
+    if(SMP.on!==lon){lon=SMP.on;T.ev(lon?'motorhang be: '+SMP.pack:'motorhang ki');}
+    const pf=$('sndProf')?$('sndProf').textContent:'';if(pf!==lp){lp=pf;T.ev('hangprofil: '+pf);}},50);
+  /* export */
+  const pack=()=>JSON.stringify({app:'Motorpult próbaút-napló',ido:new Date().toISOString(),ua:navigator.userAgent,mod:S.mode,
+    oszlopok_elott:['t_ms','adat_kora_ms'],oszlopok_utan:['hang_be','hang_rpm','hang_rpmG','hang_shiftG','g_hossz','g_kereszt','g_kalibralt'],
+    hangbeall:SMP.set,vezetes_mezok:DRV.slots,talalt:S.map,hibakodok:S.dtc,naplo:S.log.slice(-200),utak:T.ss});
+  const fname=()=>'motorpult-proba-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';
+  const dur=ms=>{const m=Math.round(ms/60000);return m<60?m+' p':Math.floor(m/60)+' ó '+(m%60)+' p';};
+  function ui(){const n=T.ss.length,d=T.ss.reduce((a,x)=>a+(x.last-x.t0),0);let sz=0;try{sz=(localStorage.getItem(KEY)||'').length;}catch(e){}
+    $('trN').textContent=n;$('trD').textContent=n?dur(d):'–';$('trS').textContent=sz?(sz>1e6?(sz/1e6).toFixed(1)+' MB':Math.round(sz/1e3)+' kB'):'–';
+    $('lvTrip').textContent=rec()?'rögzít':n?n+' út':'';
+    $('trList').innerHTML=T.ss.slice(-6).reverse().map(c=>`<div class="trow${c===T.cur&&rec()?' rec':''}"><b>${new Date(c.t0).toLocaleString('hu-HU',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</b><span>${dur(c.last-c.t0)} · ${c.km.toFixed(1)} km · ${c.ev.length} esemény</span></div>`).join('')||'<p class="note" style="margin:0">Még nincs rögzített út. Csatlakozz az autóhoz és indulj el.</p>';}
+  setInterval(()=>{const p=$('pg-trip');if(p&&p.classList.contains('act'))ui();else if($('lvTrip'))$('lvTrip').textContent=rec()?'rögzít':T.ss.length?T.ss.length+' út':'';},1000);
+  $('trSave').onclick=async()=>{save();const txt=pack();try{const f=new File([txt],fname(),{type:'application/json'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Motorpult próbaút-napló'});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+    try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=fname();document.body.appendChild(a);a.click();a.remove();say('A napló letöltve: '+fname());}catch(e){say('Nem sikerült menteni – próbáld a Másolás gombot.');}};
+  $('trCopy').onclick=async()=>{save();try{await navigator.clipboard.writeText(pack());say('A napló a vágólapon – illeszd be a Claude-chatbe.');}catch(e){say('A másolás nem sikerült ebben a böngészőben.');}};
+  $('trDel').onclick=()=>{if(!T.ss.length)return;if(!confirm('Biztosan törlöd az összes rögzített utat? Nem vonható vissza.'))return;T.ss=[];T.cur=null;try{localStorage.removeItem(KEY);}catch(e){}ui();};
+  window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+  T.save=save;T.pack=pack;T.ui=ui;return T;})();
 </script>
 </body>
 </html>
