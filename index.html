@@ -889,7 +889,13 @@ button.dt{border:0;color:var(--txt);font:inherit;text-align:center;position:rela
 @media (orientation:landscape) and (max-height:560px){#tab-perf #f1{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto 1fr;gap:6px 12px}
   #tab-perf .perf{grid-column:1;grid-row:1}#tab-perf .pres{grid-column:1;grid-row:2}#tab-perf .connect{grid-column:1;grid-row:3;align-self:end;flex-direction:row!important;width:auto!important}
   #tab-perf .pch{grid-column:2;grid-row:1/4;min-height:0}#tab-perf .perf .big{font-size:36px!important}}
-@media (orientation:landscape) and (max-height:360px){#tab-perf .pcond{display:none}#tab-perf .pch{padding:6px 10px}#tab-perf .perf .st{display:none}.pspd b{font-size:24px}.pr{padding:4px 8px}.pr b{font-size:15px}}
+@media (orientation:landscape) and (max-height:420px){#tab-perf .pcond{display:none}#tab-perf .pch{padding:6px 10px}#tab-perf .perf .st{display:none}.pspd b{font-size:24px}.pr{padding:4px 8px}.pr b{font-size:15px}}
+/* fekvőben a Bluefy szürke oldalsávjaihoz igazított háttér (sötét és éjszakai téma) */
+@media (orientation:landscape) and (max-height:560px) and (not (display-mode:standalone)){
+  html[data-theme=dark]{--bg:#141415;--s1:#202023;--s2:#2B2B2E;--s3:#3A3A3D}
+  html[data-theme=night]{--bg:#121213;--s1:#19191B;--s2:#212123;--s3:#2B2B2E}
+  html[data-theme=dark] nav,html[data-theme=night] nav{background:var(--bg)!important;border-right-color:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
 /* fülsáv ikonok */
 nav button[data-tab="car"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5.2%2011l1.5-4a2%202%200%200%201%201.9-1.4h6.8a2%202%200%200%201%201.9%201.4l1.5%204'/%3E%3Cpath%20d='M3.5%2012.5a1.5%201.5%200%200%201%201.5-1.5h14a1.5%201.5%200%200%201%201.5%201.5v4a1%201%200%200%201-1%201h-15a1%201%200%200%201-1-1z'/%3E%3Cpath%20d='M6%2017.5v1.8M18%2017.5v1.8'/%3E%3Cpath%20d='M7%2014.3h1.2M15.8%2014.3H17'/%3E%3C/svg%3E")}
 nav button[data-tab="drive"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4.2%2017.5a9%209%200%201%201%2015.6%200'/%3E%3Cpath%20d='M12%2013.2l4.2-4.4'/%3E%3Ccircle%20cx='12'%20cy='13.5'%20r='1.6'%20fill='black'/%3E%3Cpath%20d='M12%205.2v1.4M6.2%207.6l1%201M17.8%207.6l-1%201M3.8%2013.5h1.4M18.8%2013.5h1.4'/%3E%3C/svg%3E")}
@@ -1755,7 +1761,7 @@ const CH={egt:{t:'Kipufogó-hőfok',w:180,min:0,max:800,unit:'°C',ticks:[200,45
 function drvChart(){const o=CH[$('optChart').value]||CH.egt,F=fitC($('drvC'));$('dChartT').textContent=o.t;$('dChartW').textContent=o.w>=600?'utolsó 10 perc':o.w>=180?'utolsó 3 perc':'utolsó 60 mp';if(!F)return;
   const {g,W:w,H:h}=F,now=Date.now(),L=50,Y=x=>h-6-(h-12)*(Math.max(o.min,Math.min(o.max,x))-o.min)/(o.max-o.min);
   g.font='500 12px -apple-system,system-ui,sans-serif';g.textAlign='right';g.lineWidth=1;
-  for(const y of (h<110?[o.ticks[0],o.ticks[o.ticks.length-1]]:o.ticks)){g.strokeStyle=cv('--s3');g.beginPath();g.moveTo(L,Y(y));g.lineTo(w,Y(y));g.stroke();g.fillStyle=cv('--dim');g.fillText(y+' '+o.unit,L-6,Y(y)+4);}
+  for(const y of (h<60?[o.ticks[o.ticks.length-1]]:h<110?[o.ticks[0],o.ticks[o.ticks.length-1]]:o.ticks)){g.strokeStyle=cv('--s3');g.beginPath();g.moveTo(L,Y(y));g.lineTo(w,Y(y));g.stroke();g.fillStyle=cv('--dim');g.fillText(y+' '+o.unit,L-6,Y(y)+4);}
   if(o.line!=null){g.setLineDash([5,4]);g.strokeStyle=cv('--amber');g.beginPath();g.moveTo(L,Y(o.line));g.lineTo(w,Y(o.line));g.stroke();g.setLineDash([]);g.fillStyle=cv('--amber');g.textAlign='left';g.fillText(o.ll,L+4,Y(o.line)-4);}
   o.k.forEach((k,ki)=>{const pts=DRV.buf.filter(p=>now-p.t<=o.w*1000&&p[k]!=null&&!isNaN(p[k]));if(pts.length<2)return;
     const X=t=>L+(w-L)*(1-(now-t)/(o.w*1000));g.beginPath();pts.forEach((p,i)=>i?g.lineTo(X(p.t),Y(p[k])):g.moveTo(X(p.t),Y(p[k])));
