@@ -542,6 +542,35 @@ div.bigc:active{transform:none;background:var(--s1)}
   #tab-dash .dchart{grid-column:2;grid-row:2;min-height:0}
   .dv b{font-size:44px}
 }
+/* ---- Témák ---- */
+.ico[data-i="sun"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%207.5a4.5%204.5%200%201%200%200%209%204.5%204.5%200%200%200%200-9z'/%3E%3Cpath%20d='M12%202.5v2M12%2019.5v2M2.5%2012h2M19.5%2012h2M5.3%205.3l1.4%201.4M17.3%2017.3l1.4%201.4M5.3%2018.7l1.4-1.4M17.3%206.7l1.4-1.4'/%3E%3C/svg%3E")}
+#tab-log select{margin-left:auto;max-width:62%;min-height:36px;padding:6px 34px 6px 12px;font-size:16px}
+.btn.pri{background:var(--txt)!important;color:var(--bg)!important}
+html[data-theme=day]{--bg:#F2F2F7;--s1:#FFFFFF;--s2:#E5E5EA;--s3:#D1D1D6;--line:rgba(60,60,67,.25);--txt:#000000;--soft:#3C3C43;--dim:#636366;
+  --red:#D70015;--ok:#248A3D;--amber:#B35C00;--blue:#0040DD;--teal:#0071A4;--tint:#0040DD;--warm:#B35C00;color-scheme:light}
+html[data-theme=day] body{background:var(--bg);color:var(--txt)}
+html[data-theme=day] nav{background:rgba(249,249,249,.9);border-top-color:var(--line)}
+html[data-theme=day] nav button{color:#6C6C70}
+html[data-theme=day] .ico::after{background:#fff}
+html[data-theme=day] .chev{color:#AEAEB2}
+html[data-theme=day] .banner,html[data-theme=day] .alertbar span,html[data-theme=day] .alertbar.warn span{color:var(--soft)}
+html[data-theme=day] .banner b{color:var(--red)}
+html[data-theme=day] .alertbar{background:rgba(215,0,21,.12)}html[data-theme=day] .alertbar.warn{background:rgba(179,92,0,.12)}
+html[data-theme=day] .hero.bad,html[data-theme=day] .dn.bad{background:rgba(215,0,21,.1)}
+html[data-theme=day] .hero.warn,html[data-theme=day] .dn.warn{background:rgba(179,92,0,.1)}
+html[data-theme=day] .dn.cold{background:rgba(0,113,164,.1)}
+html[data-theme=day] pre{background:var(--s1);color:#3A3A3C}
+html[data-theme=day] #modal .card{background:var(--s1)}
+html[data-theme=day] #toast{background:rgba(255,255,255,.95)!important;color:#000}
+html[data-theme=day] .pedal{color:var(--txt)}
+html[data-theme=day] .sheet-pn{background:var(--bg)}
+html[data-theme=day] #connSheet .steps li,html[data-theme=day] #connSheet .prog{background:var(--s1)}
+html[data-theme=day] select{background-color:var(--s2);color:var(--txt)}
+html[data-theme=night]{--bg:#000;--s1:#0E0E10;--s2:#18181A;--s3:#242426;--line:rgba(84,84,88,.35);--txt:#A9A9AE;--soft:#6E6E73;--dim:#5A5A5E;
+  --red:#C2382F;--ok:#24994A;--amber:#C27A0A;--teal:#3F8DB0;--blue:#2A64B8;--tint:#2A64B8;--warm:#C27A0A}
+html[data-theme=night] .ico{filter:brightness(.7)}
+html[data-theme=night] nav{background:rgba(8,8,10,.9)}
+html[data-theme=night] .banner,html[data-theme=night] .alertbar span{color:#B08E8A}
 /* fülsáv ikonok */
 nav button[data-tab="car"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5.2%2011l1.5-4a2%202%200%200%201%201.9-1.4h6.8a2%202%200%200%201%201.9%201.4l1.5%204'/%3E%3Cpath%20d='M3.5%2012.5a1.5%201.5%200%200%201%201.5-1.5h14a1.5%201.5%200%200%201%201.5%201.5v4a1%201%200%200%201-1%201h-15a1%201%200%200%201-1-1z'/%3E%3Cpath%20d='M6%2017.5v1.8M18%2017.5v1.8'/%3E%3Cpath%20d='M7%2014.3h1.2M15.8%2014.3H17'/%3E%3C/svg%3E")}
 nav button[data-tab="drive"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4.2%2017.5a9%209%200%201%201%2015.6%200'/%3E%3Cpath%20d='M12%2013.2l4.2-4.4'/%3E%3Ccircle%20cx='12'%20cy='13.5'%20r='1.6'%20fill='black'/%3E%3Cpath%20d='M12%205.2v1.4M6.2%207.6l1%201M17.8%207.6l-1%201M3.8%2013.5h1.4M18.8%2013.5h1.4'/%3E%3C/svg%3E")}
@@ -783,6 +812,9 @@ nav button[data-tab="hist"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http:
     </div>
     <div class="group"><label class="li sw"><i class="ico" data-i="drive" style="--ib:#30B0C7"></i><span class="lt">Induláskor váltson a Vezetés nézetre</span><input type="checkbox" id="optAuto" role="switch"></label></div>
     <p class="gnote">Alapból kikapcsolva: az autó saját műszerfala mutatja a fordulatot és a sebességet. Ha bekapcsolod, induláskor a Vezetés nézetre vált, hosszabb állás után vissza.</p>
+    <h4 class="gh">Megjelenés</h4>
+    <div class="group"><label class="li"><i class="ico" data-i="sun" style="--ib:#5E5CE6"></i><span class="lt">Téma</span><select id="optTheme"><option value="auto">Automatikus</option><option value="dark">Sötét</option><option value="day">Nappali (világos)</option><option value="night">Éjszakai (tompított)</option></select></label></div>
+    <p class="gnote" id="themeNow"></p>
     <h4 class="gh">Vezetés nézet mezői</h4>
     <div class="group" id="drvPick"></div>
     <div class="group">
@@ -860,6 +892,8 @@ nav button[data-tab="hist"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http:
 </nav>
 
 <script>
+const CVC={};function cv(n){if(!(n in CVC))CVC[n]=getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888';return CVC[n];}
+
 "use strict";
 // ---------- Kódlista (forrás: vag_tdi_dids.json, Octavia IV 2.0 TDI 110 kW, EA288 evo) ----------
 const STD = {
@@ -1307,17 +1341,29 @@ $('status').onclick=()=>openSheet();$('sheetClose').onclick=closeSheet;$('sheetB
 $('heroConnect').onclick=()=>{openSheet();doConnect(false);};
 $('heroDemo').onclick=()=>$('btnDemo').click();
 function navStatus(cls){if(cls==='on'||cls==='demo')setTimeout(closeSheet,cls==='on'?700:150);try{navRefresh();}catch(e){}}
+// ---------- Megjelenés: sötét / nappali / éjszakai, napszak szerint automatikusan ----------
+function sunTimes(d){const lat=47.5*Math.PI/180,lon=19.04,N=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
+  const decl=0.4093*Math.sin(2*Math.PI*(284+N)/365),ha=Math.acos(Math.max(-1,Math.min(1,(Math.sin(-0.0145)-Math.sin(lat)*Math.sin(decl))/(Math.cos(lat)*Math.cos(decl)))));
+  const B=2*Math.PI*(N-81)/364,eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B),noon=720-4*lon-eot-d.getTimezoneOffset();
+  const half=ha*180/Math.PI*4;return {rise:noon-half,set:noon+half};}
+function themeResolve(){const m=$('optTheme').value;if(m!=='auto')return m;const d=new Date(),t=sunTimes(d),min=d.getHours()*60+d.getMinutes();return min>=t.rise+30&&min<t.set-20?'day':min>=t.rise-30&&min<t.set+40?'dark':'night';}
+function themeApply(){const t=themeResolve();if(document.documentElement.dataset.theme!==t){document.documentElement.dataset.theme=t;for(const k in CVC)delete CVC[k];
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='day'?'#F2F2F7':'#000000';try{SUMK='';navRefresh();drawSpark();}catch(e){}}
+  const n={day:'nappali',dark:'sötét',night:'éjszakai'}[t];$('themeNow').textContent=$('optTheme').value==='auto'?'Most: '+n+' (napszak szerint)':'';}
+try{const a=localStorage.getItem('mp_theme');if(a)$('optTheme').value=a;}catch(e){}
+$('optTheme').onchange=e=>{try{localStorage.setItem('mp_theme',e.target.value);}catch(_){}themeApply();};
+themeApply();setInterval(themeApply,60000);
 // ---------- Vezetés nézet: csak azt, amit az autó nem mutat ----------
 const DRV={opts:{
-  boost:{l:'Töltőnyomás',u:'bar',d:2,v:v=>{const b=boostNow(v);return isNaN(b)?NaN:Math.max(0,b);},max:2.4,c:()=>'#fff'},
-  soot:{l:'DPF telítettség',u:'%',d:0,v:v=>{const s=v.sootMeas!=null&&!isNaN(v.sootMeas)?v.sootMeas:v.sootCalc;let th=SOOT_MAX*0.92;try{th=regenThreshold().g;}catch(e){}return s==null||isNaN(s)?NaN:100*s/th;},max:100,c:x=>x>=100?COL.hot:x>=80?COL.warm:'#fff'},
-  egt:{l:'Kipufogó (DPF előtt)',u:'°C',d:0,v:v=>v.tBefore,max:800,c:x=>x>650?COL.warm:'#fff'},
-  egto:{l:'DPF után',u:'°C',d:0,v:v=>v.tAfter,max:800,c:x=>x>650?COL.warm:'#fff'},
+  boost:{l:'Töltőnyomás',u:'bar',d:2,v:v=>{const b=boostNow(v);return isNaN(b)?NaN:Math.max(0,b);},max:2.4,c:()=>cv('--txt')},
+  soot:{l:'DPF telítettség',u:'%',d:0,v:v=>{const s=v.sootMeas!=null&&!isNaN(v.sootMeas)?v.sootMeas:v.sootCalc;let th=SOOT_MAX*0.92;try{th=regenThreshold().g;}catch(e){}return s==null||isNaN(s)?NaN:100*s/th;},max:100,c:x=>x>=100?COL.hot:x>=80?COL.warm:cv('--txt')},
+  egt:{l:'Kipufogó (DPF előtt)',u:'°C',d:0,v:v=>v.tBefore,max:800,c:x=>x>650?COL.warm:cv('--txt')},
+  egto:{l:'DPF után',u:'°C',d:0,v:v=>v.tAfter,max:800,c:x=>x>650?COL.warm:cv('--txt')},
   oil:{l:'Olaj',u:'°C',d:0,v:v=>v.oilTemp,min:40,max:140,c:x=>tempCol(x,70,130)},
   cool:{l:'Hűtővíz',u:'°C',d:0,v:v=>v.coolant,min:40,max:120,c:x=>tempCol(x,70,110)},
-  volt:{l:'Akku',u:'V',d:1,v:v=>v.volt,min:11,max:15,c:x=>x<12?COL.hot:x<12.6?COL.warm:'#fff'},
-  iat:{l:'Szívólevegő',u:'°C',d:0,v:v=>v.iat,min:-20,max:70,c:x=>x<5?COL.cold:x<50?'#fff':COL.warm},
-  load:{l:'Terhelés',u:'%',d:0,v:v=>v.load,max:100,c:()=>'#fff'}},
+  volt:{l:'Akku',u:'V',d:1,v:v=>v.volt,min:11,max:15,c:x=>x<12?COL.hot:x<12.6?COL.warm:cv('--txt')},
+  iat:{l:'Szívólevegő',u:'°C',d:0,v:v=>v.iat,min:-20,max:70,c:x=>x<5?COL.cold:x<50?cv('--txt'):COL.warm},
+  load:{l:'Terhelés',u:'%',d:0,v:v=>v.load,max:100,c:()=>cv('--txt')}},
   slots:['boost','soot','egt','oil'],buf:[]};
 try{const a=JSON.parse(localStorage.getItem('mp_drv')||'null');if(Array.isArray(a)&&a.length===4&&a.every(k=>DRV.opts[k]))DRV.slots=a;}catch(e){}
 (function(){const box=$('drvPick');box.innerHTML=DRV.slots.map((k,i)=>`<label class="li"><span class="lt">${i+1}. mező</span><select data-i="${i}">${Object.entries(DRV.opts).map(([kk,o])=>`<option value="${kk}"${kk===k?' selected':''}>${o.l}</option>`).join('')}</select></label>`).join('');
@@ -1344,12 +1390,12 @@ function drvUpdate(){const live=S.mode==='ble'||S.mode==='demo',v=S.v||{};
   if(document.body.dataset.page!=='tab-dash')return;
   const c=$('drvC'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const d=devicePixelRatio||1;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}
   const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);const mx=2.5,L=48;
-  g.font='500 13px -apple-system,system-ui,sans-serif';g.fillStyle='#8E8E93';g.strokeStyle='#2C2C2E';g.lineWidth=1;g.textAlign='right';
+  g.font='500 13px -apple-system,system-ui,sans-serif';g.fillStyle=cv('--dim');g.strokeStyle=cv('--s3');g.lineWidth=1;g.textAlign='right';
   for(const y of [0,1,2]){const Y=h-6-(h-12)*y/mx;g.beginPath();g.moveTo(L,Y);g.lineTo(w,Y);g.stroke();g.fillText(y+' bar',L-6,Y+4);}
   const pts=DRV.buf.filter(p=>!isNaN(p.b));if(pts.length<2)return;
   g.beginPath();pts.forEach((p,k)=>{const X=L+(w-L)*(1-(now-p.t)/60000),Y=h-6-(h-12)*Math.min(mx,p.b)/mx;k?g.lineTo(X,Y):g.moveTo(X,Y);});
-  g.strokeStyle='#fff';g.lineWidth=2.5;g.lineJoin='round';g.stroke();
-  const last=pts[pts.length-1];g.lineTo(L+(w-L)*(1-(now-last.t)/60000),h-6);g.lineTo(L+(w-L)*(1-(now-pts[0].t)/60000),h-6);g.closePath();g.fillStyle='rgba(255,255,255,.08)';g.fill();}
+  g.strokeStyle=cv('--txt');g.lineWidth=2.5;g.lineJoin='round';g.stroke();
+  const last=pts[pts.length-1];g.lineTo(L+(w-L)*(1-(now-last.t)/60000),h-6);g.lineTo(L+(w-L)*(1-(now-pts[0].t)/60000),h-6);g.closePath();g.globalAlpha=.1;g.fillStyle=cv('--txt');g.fill();g.globalAlpha=1;}
 // ---------- Automatikus váltás Vezetésre és figyelmeztető sáv ----------
 const AUTO={moving:0,stop:0,driving:false,userLeft:false,peek:0};
 try{const a=localStorage.getItem('mp_auto');if(a!=null)$('optAuto').checked=a==='1';}catch(e){}
@@ -1380,9 +1426,9 @@ function bars(id,vals,o){const c=$(id);if(!c)return;const g=c.getContext('2d'),W
   const pad=28,n=Math.max(vals.length,4),bw=(W-8)/n,mx=Math.max(...vals.map(x=>x.v))*1.15||1;
   g.font='600 22px -apple-system,system-ui,sans-serif';g.textAlign='center';
   vals.forEach((x,k)=>{const h=Math.max(4,(H-pad*2)*x.v/mx),X=4+k*bw+bw*0.15,w=bw*0.7,Y=H-pad-h;
-    g.fillStyle=x.c||'#3A3A3C';g.beginPath();g.roundRect?g.roundRect(X,Y,w,h,8):g.rect(X,Y,w,h);g.fill();
-    g.fillStyle=x.c&&x.c!=='#3A3A3C'?'#fff':'#98989F';g.fillText(x.l,X+w/2,Y-8);
-    if(x.d){g.fillStyle='#8E8E93';g.font='500 18px -apple-system,system-ui,sans-serif';g.fillText(x.d,X+w/2,H-6);g.font='600 22px -apple-system,system-ui,sans-serif';}});}
+    g.fillStyle=x.c||cv('--s3');g.beginPath();g.roundRect?g.roundRect(X,Y,w,h,8):g.rect(X,Y,w,h);g.fill();
+    g.fillStyle=x.c?cv('--txt'):cv('--soft');g.fillText(x.l,X+w/2,Y-8);
+    if(x.d){g.fillStyle=cv('--dim');g.font='500 18px -apple-system,system-ui,sans-serif';g.fillText(x.d,X+w/2,H-6);g.font='600 22px -apple-system,system-ui,sans-serif';}});}
 let SUMK='';
 function summaries(){
   const pf=perfLoad(),rg=regenLogAll(),k=pf.length+'/'+rg.length+'/'+(pf.length?pf[pf.length-1].t:'');
@@ -1392,12 +1438,12 @@ function summaries(){
   const ts=pf.map(x=>x.t),best=ts.length?Math.min(...ts):null,f2=x=>x==null?'–':fmt(x,2)+' s';
   $('tpBest').textContent=f2(best);$('tpLast').textContent=f2(ts.length?ts[ts.length-1]:null);$('tpN').textContent=ts.length;
   $('hpBest').textContent=f2(best);$('hpAvg').textContent=f2(ts.length?ts.reduce((a,b)=>a+b,0)/ts.length:null);$('hpN').textContent=ts.length;
-  const pv=pf.slice(-8).map(x=>({v:x.t,l:fmt(x.t,1),c:x.t===best?'#30D158':'#3A3A3C',d:String(x.d||'').slice(5,12).trim()}));
+  const pv=pf.slice(-8).map(x=>({v:x.t,l:fmt(x.t,1),c:x.t===best?cv('--ok'):'',d:String(x.d||'').slice(5,12).trim()}));
   bars('tpChart',pv,{});bars('hpChart',pv,{});$('tpE').hidden=$('hpE').hidden=!!pf.length;
   $('hrN').textContent=rg.length;const km=rg.filter(r=>r.km!=null).map(r=>r.km),mn=rg.map(r=>r.min).filter(x=>x!=null);
   $('hrKm').textContent=km.length?Math.round(km.reduce((a,b)=>a+b,0)/km.length)+' km':'–';
   $('hrMin').textContent=mn.length?fmt(mn.reduce((a,b)=>a+b,0)/mn.length,0)+' perc':'–';
-  bars('hrChart',rg.slice(-8).map(r=>({v:Math.max(.1,r.km||0),l:r.km!=null?String(Math.round(r.km)):'?',c:r.ok?'#64D2FF':'#3A3A3C',d:new Date(r.t).toLocaleDateString('hu-HU',{month:'numeric',day:'numeric'})})),{});$('hrE').hidden=!!rg.length;
+  bars('hrChart',rg.slice(-8).map(r=>({v:Math.max(.1,r.km||0),l:r.km!=null?String(Math.round(r.km)):'?',c:r.ok?cv('--teal'):'',d:new Date(r.t).toLocaleDateString('hu-HU',{month:'numeric',day:'numeric'})})),{});$('hrE').hidden=!!rg.length;
 }
 $('tsPlay').onclick=()=>{navGo('tab-snd');if(!SMP.on)setTimeout(()=>$('btnSmp').click(),260);};
 // Autó főoldal: állapotkártya és élő menülista
@@ -1416,8 +1462,8 @@ function carIssues(){const v=S.v||{},I=[];const has=x=>x!=null&&!isNaN(x);
 function carTiles(){const live=S.mode==='ble'||S.mode==='demo',v=live?S.v||{}:{},has=x=>x!=null&&!isNaN(x);
   const soot=has(v.sootMeas)?v.sootMeas:v.sootCalc;let th=SOOT_MAX*0.92;try{th=regenThreshold().g;}catch(e){}
   const pc=has(soot)?100*soot/th:NaN,regen=v.tBefore>450;
-  ctSet('Dpf',pc,0,regen||pc>=80?(pc>=100?COL.hot:COL.warm):'#fff',pc/100,regen?'regenerál':has(soot)?(DPF.fcShort||fmt(soot,1)+' g korom'):'');
-  const b=boostNow(v);ctSet('Boost',has(b)?Math.max(0,b):NaN,2,'#fff',(b||0)/2.4,'');
+  ctSet('Dpf',pc,0,regen||pc>=80?(pc>=100?COL.hot:COL.warm):cv('--txt'),pc/100,regen?'regenerál':has(soot)?(DPF.fcShort||fmt(soot,1)+' g korom'):'');
+  const b=boostNow(v);ctSet('Boost',has(b)?Math.max(0,b):NaN,2,cv('--txt'),(b||0)/2.4,'');
   ctSet('Cool',v.coolant,0,has(v.coolant)?tempCol(v.coolant,70,110):'',((v.coolant||40)-40)/80,has(v.coolant)?(v.coolant<70?'hideg':v.coolant<110?'üzemmeleg':'túl meleg'):'');
   ctSet('Oil',v.oilTemp,0,has(v.oilTemp)?tempCol(v.oilTemp,70,130):'',((v.oilTemp||40)-40)/100,has(v.oilTemp)?(v.oilTemp<70?'hideg':v.oilTemp<130?'üzemmeleg':'túl meleg'):'');}
 function navRefresh(){
@@ -1454,7 +1500,7 @@ const GEAR={prior:[7.6,13.2,21,30.5,40,49,58.5],c:null,n:0,
     return best+1;}};
 
 // ---------- Letisztult kijelzők ----------
-const COL={cold:'#64D2FF',ok:'#30D158',warm:'#FF9F0A',hot:'#FF453A',boost:'#FFFFFF',soot:'#FFFFFF',neutral:'#FFFFFF',grey:'#98989F'};
+const COL={get cold(){return cv('--teal')},get ok(){return cv('--ok')},get warm(){return cv('--amber')},get hot(){return cv('--red')},get boost(){return cv('--txt')},get soot(){return cv('--txt')},get neutral(){return cv('--txt')},get grey(){return cv('--soft')}};
 const tempCol=(v,cold,hot)=>v<cold?COL.cold:v<hot?COL.ok:COL.hot;
 const TILES={
   tBoost:{min:0,max:2.4,dec:2,col:()=>COL.boost},
@@ -1499,7 +1545,7 @@ function setArc(id,v,sub,gear){const g=ARC[id];if(!g)return;const o=g.o,ok=v!=nu
 const SPK=[];
 function drawSpark(){const c=$('sparkC');if(!c||!c.offsetParent)return;const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const d=devicePixelRatio||1;if(c.width!==w*d){c.width=w*d;c.height=h*d;}
   const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
-  x.strokeStyle='#1C1F24';x.lineWidth=1;for(let i=1;i<4;i++){x.beginPath();x.moveTo(0,h*i/4);x.lineTo(w,h*i/4);x.stroke();}
+  x.strokeStyle=cv('--s3');x.lineWidth=1;for(let i=1;i<4;i++){x.beginPath();x.moveTo(0,h*i/4);x.lineTo(w,h*i/4);x.stroke();}
   const now=Date.now(),line=(k,max,col)=>{x.beginPath();let st=false;for(const p of SPK){const px=w-(now-p.t)/60000*w,py=h-4-(h-8)*Math.max(0,Math.min(1,p[k]/max));if(isNaN(py))continue;st?x.lineTo(px,py):x.moveTo(px,py);st=true;}x.strokeStyle=col;x.lineWidth=2;x.lineJoin='round';x.stroke();};
   line('rpm',5000,COL.neutral);line('boost',2.4,COL.boost);}
 function buildAllGauges(){buildArc('aRpm',{min:0,max:5000,major:1000,red:4500,warn:3800,lab:v=>v/1000,unit:'ford/perc'});}
@@ -1597,7 +1643,7 @@ function tick(){
   try{dpfUpdate(v,soot,regen);}catch(e){console.error(e);}
   if(regen!==S.regen){S.regen=regen;$('regenBanner').classList.toggle('show',regen);
     if($('optSpeech').checked&&'speechSynthesis' in window){try{speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(regen?'Regenerálás indult. Ne állítsd le a motort.':'Regenerálás befejeződött.'),{lang:'hu-HU'}));}catch(e){}}}
-  if(!isNaN(soot)&&soot!=null&&Date.now()-(S.histT||0)>=380){S.histT=Date.now();S.hist.push(soot);if(S.hist.length>150)S.hist.shift();drawLine('sootChart',S.hist,0,SOOT_MAX,'#64D2FF');drawLine('carSootC',S.hist,0,SOOT_MAX,'#64D2FF');try{const c=$('carSootC'),g=c.getContext('2d'),y=c.height-regenThreshold().g/SOOT_MAX*c.height;g.setLineDash([10,8]);g.strokeStyle='#FF9F0A';g.lineWidth=2;g.beginPath();g.moveTo(0,y);g.lineTo(c.width,y);g.stroke();g.setLineDash([]);g.fillStyle='#FF9F0A';g.font='600 22px -apple-system,system-ui,sans-serif';g.textAlign='right';g.fillText('regenerálási küszöb',c.width-8,y<40?y+28:y-10);}catch(e){}$('carSootE').hidden=S.hist.length>1;}
+  if(!isNaN(soot)&&soot!=null&&Date.now()-(S.histT||0)>=380){S.histT=Date.now();S.hist.push(soot);if(S.hist.length>150)S.hist.shift();drawLine('sootChart',S.hist,0,SOOT_MAX,cv('--teal'));drawLine('carSootC',S.hist,0,SOOT_MAX,cv('--teal'));try{const c=$('carSootC'),g=c.getContext('2d'),y=c.height-regenThreshold().g/SOOT_MAX*c.height;g.setLineDash([10,8]);g.strokeStyle=cv('--amber');g.lineWidth=2;g.beginPath();g.moveTo(0,y);g.lineTo(c.width,y);g.stroke();g.setLineDash([]);g.fillStyle=cv('--amber');g.font='600 22px -apple-system,system-ui,sans-serif';g.textAlign='right';g.fillText('regenerálási küszöb',c.width-8,y<40?y+28:y-10);}catch(e){}$('carSootE').hidden=S.hist.length>1;}
   // sáv
   const strip=$('dashStrip');const n=S.dtc?S.dtc.length:null;
   const parts=[];parts.push(n==null?'Kódok: nincs olvasva':n===0?'Nincs hibakód':`${n} hibakód`);
@@ -1610,11 +1656,11 @@ function tick(){
 }
 function drawLine(id,data,min,max,col){
   const c=$(id),g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
-  g.strokeStyle='#2C2C2E';g.lineWidth=1;for(let i=1;i<4;i++){g.beginPath();g.moveTo(0,H*i/4);g.lineTo(W,H*i/4);g.stroke();}
+  g.strokeStyle=cv('--s3');g.lineWidth=1;for(let i=1;i<4;i++){g.beginPath();g.moveTo(0,H*i/4);g.lineTo(W,H*i/4);g.stroke();}
   if(data.length<2)return;
   g.beginPath();data.forEach((y,i)=>{const X=i/(data.length-1)*W,Y=H-(Math.max(min,Math.min(max,y))-min)/(max-min)*H;i?g.lineTo(X,Y):g.moveTo(X,Y);});
   g.strokeStyle=col;g.lineWidth=4;g.lineJoin='round';g.stroke();
-  g.lineTo(W,H);g.lineTo(0,H);g.closePath();g.fillStyle=col+'22';g.fill();
+  g.lineTo(W,H);g.lineTo(0,H);g.closePath();g.globalAlpha=.14;g.fillStyle=col;g.fill();g.globalAlpha=1;
 }
 function renderMap(){
   $('mapBody').innerHTML=Object.entries(VAG).map(([k,d])=>`<tr><td>${d.nev}</td><td class="${S.map[k]?'ok':'no'}">${S.map[k]?S.map[k].did:(S.mode==='demo'?'demó':'nincs')}</td><td id="mv-${k}">–</td></tr>`).join('');

@@ -26,3 +26,6 @@ DPF és 0–100 tartalmi kitöltése, valódi autós teszt az automatikus vált�
 
 ## Vezetés nézet (2026-12-16, a felhasználó kérése)
 Nem ismétli az autó műszerfalát (fordulat, sebesség): csak azt mutatja, amit a Škoda nem. Felül fix értesítési hely legfeljebb 2 rövid üzenettel (túl magas fordulat hidegen, regenerálás, hibakód, turbóhűtés, hideg motor, hamarosan regenerál). Alatta 4 nagy mező (alap: töltőnyomás, DPF telítettség, kipufogó DPF előtt, olaj; a Beállításokban választható), legalul a töltőnyomás grafikonja az utolsó 60 mp-ről. Induláskor nem vált rá magától (a kapcsoló alapból ki).
+
+## Témák (2026-12-16)
+Beállítások → Megjelenés → Téma: Automatikus (alap), Sötét, Nappali, Éjszakai. Automatikusan napkelte+30 perc és napnyugta−20 perc között nappali (világos, nagy kontrasztú: fehér kártyák, fekete szöveg, sötétebb állapotszínek: piros #D70015, narancs #B35C00, zöld #248A3D, kék #0040DD), szürkületben sötét, éjjel éjszakai (tompított: szöveg #A9A9AE, halványabb színek). Napszámítás Magyarországra (é. sz. 47,5°). Minden szín CSS-változóból jön, a grafikonok is (cv()).
