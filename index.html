@@ -1129,6 +1129,13 @@ nav#tabbar button{box-sizing:border-box;width:64px;min-width:64px;max-width:64px
   #tab-snd #sndGrid{grid-template-columns:repeat(8,1fr)!important;grid-auto-rows:minmax(0,1fr)}
   #tab-snd #sndGrid .sc{min-height:0;font-size:12px;padding:2px 6px}
 }
+/* Motorhang: iOS-en összecsúszott kártyák javítása */
+#tab-snd .smpcard{display:grid!important;grid-template-columns:1fr 1fr;column-gap:8px;row-gap:8px;align-content:start;flex:0 0 auto}
+#tab-snd .smpcard>*{grid-column:1/-1}#tab-snd .smpcard>.acc{grid-column:auto;margin:0}#tab-snd .smpcard>.acc.open{grid-column:1/-1}
+#tab-snd .smpcard>.acc .acch{min-height:44px;font-size:15px;padding:0 12px}
+#tab-snd .smpcard:has(.acc.open){flex:1 1 0}
+#sndGrid{min-height:0;grid-auto-rows:minmax(0,1fr)!important}
+#sndGrid .sc{min-height:0!important;height:100%;overflow:hidden;font-size:14px;line-height:1.15;padding:2px 6px}
 </style>
 </head>
 <body>
@@ -1277,7 +1284,7 @@ nav#tabbar button{box-sizing:border-box;width:64px;min-width:64px;max-width:64px
 <label class="note">Gázelvételi hangerő <b id="svOverT"></b><input type="range" class="slider" id="svOver" min="0" max="100" value="60"></label>
 <label class="note">Pörgés – ennél a hangnál <b id="svPitchT"></b><input type="range" class="slider" id="svPitch" min="50" max="140" value="100"></label>
 </div></div></div>
-      <div class="acc" data-acc="smp"><button class="acch">Turbó, pattogás, turbó hangereje<i class="chev"></i></button><div class="accb"><div class="smprow"><label class="chk" style="margin:0"><input type="checkbox" id="smpTurbo" checked> Turbó</label><label class="chk" style="margin:0"><input type="checkbox" id="smpPops" checked> Pattogás</label><label class="note smpvol">Turbó hangereje<input type="range" id="smpTv" min="0" max="100" value="70"></label></div></div></div>
+      <div class="acc" data-acc="smp"><button class="acch">Turbó, pattogás<i class="chev"></i></button><div class="accb"><div class="smprow"><label class="chk" style="margin:0"><input type="checkbox" id="smpTurbo" checked> Turbó</label><label class="chk" style="margin:0"><input type="checkbox" id="smpPops" checked> Pattogás</label><label class="note smpvol">Turbó hangereje<input type="range" id="smpTv" min="0" max="100" value="70"></label></div></div></div>
       </div>
       <div class="card" id="simCard" hidden style="padding:0;overflow:hidden;flex:0 0 auto">
         <iframe id="engFrame" title="Motorhang-szimulátor" src="engine/bridge.html" style="width:100%;height:330px;border:0;display:block;background:var(--bg)" allow="autoplay"></iframe>

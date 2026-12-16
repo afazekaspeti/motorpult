@@ -109,3 +109,4 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - A korábbi fix +4,5 dB/duplázás görbét ez váltja fel. A hangerő felső határa 2×, utána a határoló fog.
 - Elrendezés: nyitott beállításnál a hangkártyák és a másik lenyíló rejtve; fekvőben 2×2 csúszka; 420 px alatti magasságon egy sorban a Hang indítása, a hangerő és a két lenyíló, a hangkártyák 8 oszlopban.
 - Következik: durrogás váltáskor + launch control, majd Csendes/Sport/Race profilok, utána traktorhang.
+- 2026-12-16 javítás: iPhone-on a Motorhang hangkártyái egymásra csúsztak (az iOS-betű magasabb). Most a két lenyíló fejléce álló nézetben is egymás mellett van („Hangerő és pörgés” | „Turbó, pattogás”), a hangkártyák nem lehetnek magasabbak a soruknál (14 px betű). Teszt: gombok átfedése is ellenőrizve, 390×600-on is.
