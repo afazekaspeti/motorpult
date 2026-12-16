@@ -937,6 +937,33 @@ html[data-theme=night] nav#tabbar{box-shadow:none}
   nav#tabbar{flex-direction:column;align-self:center;margin:0 6px 0 8px;width:auto!important;justify-content:center}
   nav#tabbar button{flex:0 0 52px;width:56px;height:52px}
 }
+/* ---- 2026-12-16 g: Autó oldal – 8 közepes csempe + Összes érték ---- */
+.adc.g0,.adc.g1,.adc.g2{box-shadow:none}
+.adata.adm{grid-template-columns:1fr 1fr;gap:8px}
+.adm .adc{border-radius:20px;padding:10px 16px;gap:2px;min-height:0;container-type:size}
+.adm .adc small{font-size:14px;font-weight:500}
+.adm .adc b{font-size:min(44px,54cqh);font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.adm .adc b i{font-size:15px;font-weight:500;margin-left:4px}
+#aAllAcc{border-radius:20px}
+#aAllAcc .accb{padding:0 8px 8px}
+.adata.adall{grid-template-columns:repeat(4,1fr);gap:6px}
+.adall .adc{background:var(--s2);min-height:0}
+#pg-car:has(#aAllAcc.open) #aData{display:none}
+@media (orientation:landscape) and (max-height:560px){
+  .adata.adm{grid-template-columns:repeat(4,1fr)}
+  .adm .adc{padding:6px 14px}.adm .adc small{font-size:13px}
+  .adata.adall{grid-template-columns:repeat(8,1fr)}
+  #aAllAcc .acch{min-height:40px}
+}
+@media (orientation:landscape) and (max-height:420px){#pg-car:has(#aAllAcc.open) .hero,#pg-car:has(#aAllAcc.open) #dtcQ{display:none}}
+.adc small{line-height:1.3}
+.adc small,.adc b{flex:0 0 auto}.adall .adc{padding:4px 9px}
+@media (orientation:landscape) and (max-height:560px){
+  #pg-car.act{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto!important;align-items:stretch!important;gap:8px}
+  #pg-car #carHero{grid-column:1;grid-row:1;margin:0}#pg-car #dtcQ{grid-column:2;grid-row:1;margin:0}
+  #pg-car #aData{grid-column:1/-1;grid-row:2;width:auto}#pg-car #aAllAcc{grid-column:1/-1;grid-row:3;width:auto}
+  #pg-car:has(#aAllAcc.open) #aAllAcc{grid-row:2/4}
+}
 </style>
 </head>
 <body>
@@ -954,7 +981,8 @@ html[data-theme=night] nav#tabbar{box-shadow:none}
     <div class="hero" id="carHero"><div class="hero-h"><i class="dot"></i><b id="heroT">Nincs kapcsolat</b></div><span id="heroS">Csatlakozz az adapterhez, vagy próbáld ki a demót.</span>
       <div class="connect" id="heroBtns"><button class="btn pri" id="heroConnect">Csatlakozás</button><button class="btn" id="heroDemo">Demó</button></div></div>
     <div class="dtcq" id="dtcQ"><button class="dtcq-m" data-go="tab-dtc"><i class="ico" data-i="dtc" style="--ib:#636366"></i><span><b>Hibakódok</b><small id="dqS">Még nincs kiolvasva</small></span></button><button class="btn pri" id="dqRead">Olvasás</button></div>
-    <div class="adata" id="aData"></div>
+    <div class="adata adm" id="aData"></div>
+    <div class="acc" data-acc="car" id="aAllAcc"><button class="acch">Összes érték<i class="chev"></i></button><div class="accb"><div class="adata adall" id="aAll"></div></div></div>
     <!-- régi azonosítók, rejtve (a kód hivatkozik rájuk) -->
     <div class="hid"><span id="lvDtc"></span><canvas id="carSootC"></canvas><span id="carSootE"></span><span id="csHint"></span></div>
   </section>
@@ -1864,8 +1892,11 @@ function carIssues(){const v=S.v||{},I=[];const has=x=>x!=null&&!isNaN(x);
 const AD=[['Motor',[['rpm','Fordulat','',0,'pg-engine'],['speed','Sebesség','km/h',0,'pg-engine'],['load','Terhelés','%',0,'pg-engine'],['coolant','Hűtővíz','°C',0,'pg-engine'],['oilTemp','Olaj','°C',0,'pg-engine'],['volt','Akku','V',1,'pg-engine'],['gear','Fokozat','',0,'pg-engine']]],
   ['Levegő és turbó',[['_boost','Töltőnyomás','bar',2,'pg-engine'],['boostAbs','Abs. nyomás','bar',2,'pg-engine'],['map','Szívócső','kPa',0,'pg-engine'],['iat','Szívólevegő','°C',0,'pg-engine'],['baro','Légnyomás','kPa',0,'pg-engine']]],
   ['Részecskeszűrő',[['_pct','Telítettség','%',0,'tab-dpf'],['sootMeas','Korom mért','g',1,'tab-dpf'],['sootCalc','Korom szám.','g',1,'tab-dpf'],['tBefore','DPF előtt','°C',0,'tab-dpf'],['tAfter','DPF után','°C',0,'tab-dpf'],['distRegen','Regen óta','km',0,'tab-dpf'],['timeRegen','Regen óta','perc',0,'tab-dpf'],['ash','Hamu','g',1,'tab-dpf'],['regenInt','Megszakadt','db',0,'tab-dpf'],['regenDur','Regen hossza','s',0,'tab-dpf'],['_kmleft','Köv. regen','km',0,'tab-dpf'],['_last','Utolsó regen','napja',0,'pg-regen']]]];
-(function(){$('aData').innerHTML=AD.map(([g,it],gi)=>it.map(([k,l,u,d,go])=>`<button class="adc g${gi}" data-go="${go}" data-k="${k}"><small>${l}</small><b>–<i>${u}</i></b></button>`).join('')).join('');
-  $('aData').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>navGo(b.dataset.go));
+const ADM=['coolant','oilTemp','_pct','_boost','volt','tBefore','sootMeas','distRegen'];
+(function(){const all=AD.flatMap(([g,it],gi)=>it.map(i=>[...i,gi])),cell=([k,l,u,d,go,gi])=>`<button class="adc g${gi}" data-go="${go}" data-k="${k}"><small>${l}</small><b>–<i>${u}</i></b></button>`;
+  $('aData').innerHTML=ADM.map(k=>cell(all.find(i=>i[0]===k))).join('');
+  $('aAll').innerHTML=all.map(cell).join('');
+  $('pg-car').querySelectorAll('.adc[data-go]').forEach(b=>b.onclick=()=>navGo(b.dataset.go));
   $('dqRead').onclick=()=>{$('btnReadDtc').click();setTimeout(dtcQ,800);setTimeout(dtcQ,3000);};})();
 function dtcQ(){const n=S.dtc==null?null:S.dtc.length;$('dqS').textContent=n==null?'Még nincs kiolvasva – nyomd meg az Olvasást':n===0?'Nincs tárolt hibakód':n+' hibakód: '+S.dtc.slice(0,3).join(', ')+(n>3?'…':'');$('dtcQ').className='dtcq'+(n?' bad':n===0?' ok':'');}
 function carTiles(){const live=S.mode==='ble'||S.mode==='demo',v=live?S.v||{}:{},has=x=>x!=null&&!isNaN(x),T=cv('--txt');
@@ -1873,7 +1904,7 @@ function carTiles(){const live=S.mode==='ble'||S.mode==='demo',v=live?S.v||{}:{}
   const pc=has(soot)?100*soot/th:NaN,regen=v.tBefore>450,b=boostNow(v),pcol=regen||pc>=80?(pc>=100?COL.hot:COL.warm):T;
   const val=k=>k==='_kmleft'?(DPF.kmLeft!=null?DPF.kmLeft:NaN):k==='_last'?(()=>{const a=regenLogAll();return a.length?(Date.now()-a[a.length-1].t)/864e5:NaN;})():k==='_boost'?(has(b)?Math.max(0,b):NaN):k==='_pct'?pc:k==='boostAbs'?(has(v.boostAbs)?v.boostAbs:NaN):v[k];
   const col=(k,x)=>k==='coolant'?tempCol(x,70,110):k==='oilTemp'?tempCol(x,70,130):k==='volt'?(x<12?COL.hot:x<12.6?COL.warm:T):k==='_pct'?(regen||x>=80?(x>=100?COL.hot:COL.warm):T):(k==='tBefore'||k==='tAfter')&&x>450?COL.warm:k==='regenInt'&&x>0?COL.warm:T;
-  $('aData').querySelectorAll('.adc').forEach(c=>{const k=c.dataset.k,x=val(k),ok=has(x);const bb=c.querySelector('b');const t=ok?fmt(x,+AD.flatMap(g=>g[1]).find(i=>i[0]===k)[3]):'–';if(bb.firstChild.nodeValue!==t)bb.firstChild.nodeValue=t;bb.style.color=ok?col(k,x):'';c.classList.toggle('na',!ok);});
+  $('pg-car').querySelectorAll('.adc').forEach(c=>{const k=c.dataset.k,x=val(k),ok=has(x);const bb=c.querySelector('b');const t=ok?fmt(x,+AD.flatMap(g=>g[1]).find(i=>i[0]===k)[3]):'–';if(bb.firstChild.nodeValue!==t)bb.firstChild.nodeValue=t;bb.style.color=ok?col(k,x):'';c.classList.toggle('na',!ok);});
   dtcQ();
   gz($('gvCool').closest('.gw'),has(v.coolant)?(v.coolant-40)/80:NaN,has(v.coolant)?tempCol(v.coolant,70,110):'');$('gvCool').textContent=has(v.coolant)?Math.round(v.coolant):'–';
   gz($('gvOil').closest('.gw'),has(v.oilTemp)?(v.oilTemp-40)/100:NaN,has(v.oilTemp)?tempCol(v.oilTemp,70,130):'');$('gvOil').textContent=has(v.oilTemp)?Math.round(v.oilTemp):'–';

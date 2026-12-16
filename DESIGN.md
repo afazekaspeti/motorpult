@@ -57,3 +57,8 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - Gombok kapszula alakúak; elsődleges = szövegszínű (sötétben fehér, nappal fekete).
 - Kártyák 24 px, csempék 20 px sarokkal.
 - Következik: Autó oldal (8 közepes csempe + „Összes érték” lenyíló), osztásvonalas órák, fénylő állapotkártya (éjjel tompítva), Előzmények 30 napos pöttyös rács, nappali változat ugyanebben a stílusban.
+
+## 2026-12-16 g: Autó oldal (2. lépés)
+- 8 közepes csempe (2 oszlop; fekvőben 4): hűtővíz, olaj, DPF telítettség, töltőnyomás, akku, DPF előtti hőfok, mért korom, km a legutóbbi regenerálás óta. Nagy szám, felül felirat, színes csík nincs.
+- Alatta „Összes érték” lenyíló: mind a 24 érték 4 oszlopban (fekvőben 8); nyitva a 8 csempe helyére kerül. Minden cella koppintható, a részletes oldalra visz.
+- Fekvőben: felül állapot | Hibakódok egymás mellett, alatta a csempék.
