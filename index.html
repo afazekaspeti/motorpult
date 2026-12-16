@@ -444,6 +444,10 @@ button.li:active{background:var(--s2)}
 .page.scr .scroll{overflow:visible}
 #pg-dev pre{max-height:40vh}
 #pg-regen #sootChart{max-height:none}
+/* automatikus váltás: menet közben elrejtett fülsáv */
+body.navhide nav{display:none}
+@media (orientation:landscape) and (max-height:560px){body.navhide{grid-template-columns:0 1fr}}
+.alertbar{z-index:3}
 /* fülsáv ikonok */
 nav button[data-tab="car"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5.2%2011l1.5-4a2%202%200%200%201%201.9-1.4h6.8a2%202%200%200%201%201.9%201.4l1.5%204'/%3E%3Cpath%20d='M3.5%2012.5a1.5%201.5%200%200%201%201.5-1.5h14a1.5%201.5%200%200%201%201.5%201.5v4a1%201%200%200%201-1%201h-15a1%201%200%200%201-1-1z'/%3E%3Cpath%20d='M6%2017.5v1.8M18%2017.5v1.8'/%3E%3Cpath%20d='M7%2014.3h1.2M15.8%2014.3H17'/%3E%3C/svg%3E")}
 nav button[data-tab="drive"] i{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4.2%2017.5a9%209%200%201%201%2015.6%200'/%3E%3Cpath%20d='M12%2013.2l4.2-4.4'/%3E%3Ccircle%20cx='12'%20cy='13.5'%20r='1.6'%20fill='black'/%3E%3Cpath%20d='M12%205.2v1.4M6.2%207.6l1%201M17.8%207.6l-1%201M3.8%2013.5h1.4M18.8%2013.5h1.4'/%3E%3C/svg%3E")}
@@ -1193,6 +1197,30 @@ $('status').onclick=()=>openSheet();$('sheetClose').onclick=closeSheet;$('sheetB
 $('heroConnect').onclick=()=>{openSheet();doConnect(false);};
 $('heroDemo').onclick=()=>$('btnDemo').click();
 function navStatus(cls){if(cls==='on'||cls==='demo')setTimeout(closeSheet,cls==='on'?700:150);try{navRefresh();}catch(e){}}
+// ---------- Automatikus váltás Vezetésre és figyelmeztető sáv ----------
+const AUTO={moving:0,stop:0,driving:false,userLeft:false,peek:0};
+try{const a=localStorage.getItem('mp_auto');if(a!=null)$('optAuto').checked=a==='1';}catch(e){}
+$('optAuto').onchange=e=>{try{localStorage.setItem('mp_auto',e.target.checked?'1':'0');}catch(_){}navHideUpd();};
+function autoOn(){return $('optAuto').checked;}
+function autoGo(t){if(t==='car')NAV.st.car=['pg-car'];if(t==='drive')NAV.st.drive=['tab-dash'];if(NAV.tab===t&&navCur()===NAV.st[t][0])return;const from=navCur();NAV.tab=t;navShow(navCur(),from,'fade');}
+NAV.hook=t=>{if(!AUTO.driving)return;AUTO.userLeft=t!=='drive';AUTO.peek=0;};
+function autoTick(){
+  const live=S.mode==='ble'||S.mode==='demo',v=S.v||{},now=Date.now(),has=x=>x!=null&&!isNaN(x);
+  if(!live){if(AUTO.driving){AUTO.driving=false;if(autoOn()&&!AUTO.userLeft&&NAV.tab==='drive')autoGo('car');}AUTO.moving=AUTO.stop=0;AUTO.userLeft=false;navHideUpd();return;}
+  const spd=v.speed,off=has(v.rpm)&&v.rpm<100;
+  if(has(spd)&&spd>5){AUTO.stop=0;if(!AUTO.moving)AUTO.moving=now;
+    if(!AUTO.driving&&now-AUTO.moving>=3000){AUTO.driving=true;if(autoOn()&&!AUTO.userLeft)autoGo('drive');}}
+  else{AUTO.moving=0;
+    if(AUTO.driving){if(!AUTO.stop)AUTO.stop=now;
+      if(off||now-AUTO.stop>=(S.mode==='demo'?12000:60000)){AUTO.driving=false;AUTO.stop=0;if(autoOn()&&!AUTO.userLeft&&NAV.tab==='drive')autoGo('car');AUTO.userLeft=false;}}}
+  navHideUpd();
+}
+function navHideUpd(){const hide=autoOn()&&AUTO.driving&&NAV.tab==='drive'&&Date.now()>AUTO.peek&&$('connSheet').hidden;document.body.classList.toggle('navhide',hide);}
+document.addEventListener('pointerdown',()=>{if(!document.body.classList.contains('navhide'))return;AUTO.peek=Date.now()+4000;navHideUpd();clearTimeout(AUTO.pt);AUTO.pt=setTimeout(navHideUpd,4050);},true);
+function alertUpd(){const live=S.mode==='ble'||S.mode==='demo',bar=$('alertBar');
+  const a=live?carIssues().I.find(x=>/hideg motorral|Regenerál/.test(x.t)):null;
+  if(!a||NAV.tab==='car'&&navCur()==='pg-car'){bar.hidden=true;return;}
+  bar.hidden=false;bar.className='alertbar'+(a.lv==='bad'?'':' warn');if($('alertT').textContent!==a.t)$('alertT').textContent=a.t;if($('alertS').textContent!==a.s)$('alertS').textContent=a.s;}
 // Autó főoldal: állapotkártya és élő menülista
 function lv(id,t,c){const e=$(id);if(!e)return;e.textContent=t;e.className='lv'+(c?' '+c:'');}
 function carIssues(){const v=S.v||{},I=[];const has=x=>x!=null&&!isNaN(x);
@@ -1207,6 +1235,7 @@ function carIssues(){const v=S.v||{},I=[];const has=x=>x!=null&&!isNaN(x);
   if(lim&&!(v.rpm>lim))I.push({lv:'warn',t:'Hideg motor',s:`${useOil?'olaj':'hűtővíz'} ${Math.round(T)} °C · maradj ${lim} alatt.`});
   return {I,soot,th,regen,T,n};}
 function navRefresh(){
+  try{autoTick();alertUpd();}catch(e){console.error(e);}
   const live=S.mode==='ble'||S.mode==='demo',busy=$('status').classList.contains('busy'),v=S.v||{},h=$('carHero');
   $('heroBtns').hidden=live||busy;
   if(!live){h.className='hero';$('heroT').textContent=busy?'Csatlakozás…':'Nincs kapcsolat';$('heroS').textContent=busy?'Kövesd a lépéseket a csatlakozás lapon.':'Csatlakozz az adapterhez, vagy próbáld ki a demót.';
