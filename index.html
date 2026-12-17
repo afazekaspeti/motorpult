@@ -2108,15 +2108,15 @@ async function loopReal(){
     const snd=SND.on||ENG.on||SMP.on;
     if(snd){
       const rp=async()=>{const r=await readStd('rpm');if(!isNaN(r)){S.v.rpm=r;sndPush();}};
-      await rp();S.v.load=await readStd('load');sndPush();await rp();S.v.speed=await readStd('speed');await rp();
-      if(cycle%3===0){S.v.map=await readStd('map');await rp();}
-      if(cycle%10===0){S.v.coolant=await readStd('coolant');await rp();}
+      /* a felhasználó kérésére (20:19): hang közben CSAK a hanghoz kell adatok – fordulat, terhelés, töltőnyomás, és ritkán a sebesség (indítási durrogás) */
+      await rp();S.v.load=await readStd('load');sndPush();await rp();S.v.map=await readStd('map');sndPush();
+      if(cycle%5===0){await rp();S.v.speed=await readStd('speed');}
     } else for(const k of ['rpm','speed','coolant','load','map'])S.v[k]=await readStd(k);
-    if(snd?cycle%20===0:cycle%5===0){S.v.iat=await readStd('iat');if(S.v.baro==null||isNaN(S.v.baro))S.v.baro=await readStd('baro');
+    if(!snd&&cycle%5===0){S.v.iat=await readStd('iat');if(S.v.baro==null||isNaN(S.v.baro))S.v.baro=await readStd('baro');
       const rv=await ELM.send('ATRV');const m=rv.match(/(\d+\.\d+)V/);S.v.volt=m?parseFloat(m[1]):NaN;
       if(!S.map.oilTemp&&S.pids&&S.pids.has(0x5C))S.v.oilTemp=await readStd('oilStd');
       if(S.pids&&S.pids.has(0x8B))await readDpfStd();
-      if(S.vag76&&(!snd||cycle%60===0))await readVag76All(cycle%20===0?Object.keys(VAG76):['sootCalc','sootMeas','distRegen','tBefore','tAfter']);}
+      if(S.vag76)await readVag76All(cycle%20===0?Object.keys(VAG76):['sootCalc','sootMeas','distRegen','tBefore','tAfter']);}
     for(const [k,m] of Object.entries(S.map)){
       if(!VAG[k].fast&&cycle%5!==0)continue;
       const r=await readDid(m.did);if(r.bytes)S.v[k]=decode(r.bytes,m.dec,m.f,m.o);
