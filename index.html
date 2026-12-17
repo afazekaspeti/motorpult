@@ -2004,9 +2004,11 @@ async function initElm(){
   try{connStep('elm','ok');connAt='car';connStep('car','act');}catch(e){}
   /* 2026-12-17 kk: három módszer sorban, amíg a motorvezérlő válaszol (az újabb VAG-ok biztonsági kapuja a közvetlen 7E0 címzést eldobhatja).
      a = közvetlen 7E0 (CAN 11 bit, 500k) · b = szabványos, mindenkinek szóló 7DF · c = automatikus protokoll-keresés. A bevált módszert megjegyzi (mp_obdmode). */
-  const M={a:['ATSP6','ATSH7E0','ATCRA7E8'],b:['ATSP6','ATSH7DF','ATCRA7E8'],c:['ATSP0','ATAR']},NM={a:'közvetlen (7E0)',b:'szabványos (7DF)',c:'automatikus protokoll'};
+  /* 2026-12-17 nn: a 2025-ös Octavia 29 bites CAN-t használ (Car Scanner: ISO 15765-4 CAN 29 bit, 500k) → d/e előre. A c előtt alaphelyzet (ATD), mert a beragadt 11 bites fejléc elrontotta az automatikus keresést. */
+  const M={d:['ATSP7','ATSH18DA10F1','ATCRA18DAF110'],e:['ATSP7','ATSH18DB33F1','ATAR'],a:['ATSP6','ATSH7E0','ATCRA7E8'],b:['ATSP6','ATSH7DF','ATCRA7E8'],c:['ATD','ATE0','ATL0','ATS0','ATH0','ATAT1','ATSP0','ATAR']},
+    NM={d:'közvetlen, 29 bites (18DA10F1)',e:'szabványos, 29 bites (18DB33F1)',a:'közvetlen (7E0)',b:'szabványos (7DF)',c:'automatikus protokoll'};
   let pref='';try{pref=localStorage.getItem('mp_obdmode')||'';}catch(e){}
-  const order=[pref,'a','b','c'].filter((k,i,arr)=>M[k]&&arr.indexOf(k)===i);let last='';
+  const order=[pref,'d','e','a','b','c'].filter((k,i,arr)=>M[k]&&arr.indexOf(k)===i);let last='';
   for(const k of order){
     for(const c of M[k])await ELM.send(c);
     const t=cleanResp(await ELM.send('0100',k==='c'?9000:5000));

@@ -257,3 +257,8 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 ## 2026-12-17 19:20 – mm: Napló olvashatóvá tétele
 - A Konzol és napló doboza eddig kilógott, és a gombok alá csúszott (valódi telefonos képen látszott). Most a doboz a helyén görget, és mindig az utolsó sor látszik (ResizeObserver).
 - Új „Másolás” gomb: a teljes napló a vágólapra kerül, és beilleszthető a chatbe. A „Napló letöltése” rövidebb nevet kapott: „Letöltés” (ID-k változatlanok).
+
+## 2026-12-17 19:22 – nn: 29 bites CAN (a valódi autó protokollja)
+- A Car Scanner kiírta: a 2025-ös Octavia ISO 15765-4 CAN, **29 bites** azonosítóval, 500 kbaud. Az app eddig csak 11 bites címzéssel próbált (7E0/7DF), ezért jött mindenre NO DATA.
+- Új módszerek elöl: d = ATSP7 + ATSH18DA10F1 + ATCRA18DAF110 (közvetlenül a motorvezérlőnek, a 22-es lekérdezésekhez is ez kell), e = ATSP7 + ATSH18DB33F1 + ATAR (mindenkinek szóló). Utánuk jönnek a régiek. Az automatikus keresés (c) előtt ATD alaphelyzet, mert a beragadt 11 bites fejléc elrontotta.
+- A bevált módszert továbbra is megjegyzi (mp_obdmode).
