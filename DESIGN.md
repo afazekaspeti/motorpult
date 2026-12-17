@@ -262,3 +262,6 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - A Car Scanner kiírta: a 2025-ös Octavia ISO 15765-4 CAN, **29 bites** azonosítóval, 500 kbaud. Az app eddig csak 11 bites címzéssel próbált (7E0/7DF), ezért jött mindenre NO DATA.
 - Új módszerek elöl: d = ATSP7 + ATSH18DA10F1 + ATCRA18DAF110 (közvetlenül a motorvezérlőnek, a 22-es lekérdezésekhez is ez kell), e = ATSP7 + ATSH18DB33F1 + ATAR (mindenkinek szóló). Utánuk jönnek a régiek. Az automatikus keresés (c) előtt ATD alaphelyzet, mert a beragadt 11 bites fejléc elrontotta.
 - A bevált módszert továbbra is megjegyzi (mp_obdmode).
+
+## 2026-12-17 19:30 – oo: emlékezett adapter „felébresztése”
+- A közvetlen csatlakozás a Bluefy-ban rögtön „(2)” hibával elhasalt. A csatlakozás előtt most legfeljebb 6 mp-ig figyeli az adapter hirdetését (watchAdvertisements), ahogy a Web Bluetooth a megjegyzett eszközöknél előírja. A napló kiírja, hogy látszik-e az adapter, és a hiba teljes nevét is.
