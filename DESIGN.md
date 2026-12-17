@@ -265,3 +265,7 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 
 ## 2026-12-17 19:30 – oo: emlékezett adapter „felébresztése”
 - A közvetlen csatlakozás a Bluefy-ban rögtön „(2)” hibával elhasalt. A csatlakozás előtt most legfeljebb 6 mp-ig figyeli az adapter hirdetését (watchAdvertisements), ahogy a Web Bluetooth a megjegyzett eszközöknél előírja. A napló kiírja, hogy látszik-e az adapter, és a hiba teljes nevét is.
+
+## 2026-12-17 19:35 – pp: csak a motorvezérlő válaszolhat
+- A valódi autón a szabványos 29 bites módszer (e) működött, de két vezérlő felelt mindenre (pl. „410400 410400”). A hibakód-olvasó a második válasz elejét kódnak vette, így jött egy hamis „C0300”.
+- Javítás: ha az e módszer működik, utána beállítja az ATCRA18DAF110 szűrőt (csak a motorvezérlő válasza), és újra kipróbálja. Ha így nem jön válasz, marad szűrő nélkül.

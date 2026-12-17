@@ -2015,6 +2015,7 @@ async function initElm(){
     for(const c of M[k])await ELM.send(c);
     const t=cleanResp(await ELM.send('0100',k==='c'?9000:5000));
     if(!t.err&&/41\s*00/.test(t.hex)){
+      if(k==='e'){await ELM.send('ATCRA18DAF110');const t3=cleanResp(await ELM.send('0100',5000));if(t3.err||!/4100/.test(t3.hex)){await ELM.send('ATAR');log('..','Szűrő nélkül marad (több vezérlő is válaszolhat).');}else log('..','Csak a motorvezérlő válaszát figyeli (18DAF110).');}
       if(k==='c'){await ELM.send('ATCRA7E8');const t2=cleanResp(await ELM.send('0100',5000));if(t2.err||!/4100/.test(t2.hex)){await ELM.send('ATAR');log('..','Szűrő nélkül marad (több vezérlő is válaszolhat).');}}
       log('..','Az autó válaszolt – módszer: '+NM[k]);S.obdMode=k;try{localStorage.setItem('mp_obdmode',k);}catch(e){}return;}
     last=t.err||t.hex||'üres';log('!!','Nincs válasz ('+NM[k]+'): '+last);
