@@ -2027,7 +2027,9 @@ async function probe(){
   const n=Object.keys(S.map).length;
   log('..',`Talált VAG-mérőértékek: ${n}/${Object.keys(VAG).length}`);
   /* 2026-12-17 ss: a 29 bites OBD-cím (18DA01F1) a 22-es szolgáltatást nem ismeri (7F2211). Próba: 11 bites 7E0 (UDS motorvezérlő) – csak naplózunk, utána visszaállunk. */
-  if(n===0&&S.obdMode==='e'&&!probe.tried){probe.tried=true;
+  /* 2026-12-17 20:10: a valódi autón minden cím NO DATA volt (lassú időzítéssel is) → kikapcsolva, hogy ne lassítsa a csatlakozást. Bekapcsolás: localStorage mp_addrprobe=1 */
+  let doAP=false;try{doAP=localStorage.getItem('mp_addrprobe')==='1';}catch(e){}
+  if(doAP&&n===0&&S.obdMode==='e'&&!probe.tried){probe.tried=true;
     /* 2026-12-17 uu: a Car Scanner eléri az [ECM] értékeket – megkeressük, melyik címen. Csak naplóz, utána visszaáll. */
     /* VW 29 bites diagnosztika (OBDb: pri 17, FC00xx kérés, FE00xx válasz) – a motorvezérlő címe valószínűleg 01 */
     const fc=a=>['ATSP7','ATSH17FC00'+a,'ATCRA17FE00'+a,'ATFCSH17FC00'+a,'ATFCSD300000','ATFCSM1'];
