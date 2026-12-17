@@ -1980,11 +1980,23 @@ async function probe(){
 async function initElm(){
   setStatus('busy','Adapter beállítása…');
   await ELM.send('ATZ',4000);
-  for(const c of ['ATE0','ATL0','ATS0','ATH0','ATAT1','ATSP6','ATSH7E0','ATCRA7E8'])await ELM.send(c);
+  for(const c of ['ATE0','ATL0','ATS0','ATH0','ATAT1'])await ELM.send(c);
   const v=await ELM.send('ATRV');log('..','Feszültség: '+v.replace(/[\r\n>]/g,''));
   try{connStep('elm','ok');connAt='car';connStep('car','act');}catch(e){}
-  const t=cleanResp(await ELM.send('0100',5000));
-  if(t.err)throw new Error('Az autó nem válaszolt (gyújtás ráadva?). Válasz: '+t.err);
+  /* 2026-12-17 kk: három módszer sorban, amíg a motorvezérlő válaszol (az újabb VAG-ok biztonsági kapuja a közvetlen 7E0 címzést eldobhatja).
+     a = közvetlen 7E0 (CAN 11 bit, 500k) · b = szabványos, mindenkinek szóló 7DF · c = automatikus protokoll-keresés. A bevált módszert megjegyzi (mp_obdmode). */
+  const M={a:['ATSP6','ATSH7E0','ATCRA7E8'],b:['ATSP6','ATSH7DF','ATCRA7E8'],c:['ATSP0','ATAR']},NM={a:'közvetlen (7E0)',b:'szabványos (7DF)',c:'automatikus protokoll'};
+  let pref='';try{pref=localStorage.getItem('mp_obdmode')||'';}catch(e){}
+  const order=[pref,'a','b','c'].filter((k,i,arr)=>M[k]&&arr.indexOf(k)===i);let last='';
+  for(const k of order){
+    for(const c of M[k])await ELM.send(c);
+    const t=cleanResp(await ELM.send('0100',k==='c'?9000:5000));
+    if(!t.err&&/41\s*00/.test(t.hex)){
+      if(k==='c'){await ELM.send('ATCRA7E8');const t2=cleanResp(await ELM.send('0100',5000));if(t2.err||!/4100/.test(t2.hex)){await ELM.send('ATAR');log('..','Szűrő nélkül marad (több vezérlő is válaszolhat).');}}
+      log('..','Az autó válaszolt – módszer: '+NM[k]);S.obdMode=k;try{localStorage.setItem('mp_obdmode',k);}catch(e){}return;}
+    last=t.err||t.hex||'üres';log('!!','Nincs válasz ('+NM[k]+'): '+last);
+  }
+  throw new Error('Az autó nem válaszolt egyik módszerrel sem (gyújtás ráadva?). Utolsó válasz: '+last);
 }
 
 let loopOn=false,cycle=0;

@@ -239,3 +239,9 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
   - Minden más oldalon (a Vezetés nézetben is) figyelmeztető sáv: „A kapcsolat megszakadt · Koppints ide az újracsatlakozáshoz”; a sávra koppintva megnyílik a csatlakozás lap és indul a csatlakozás.
   - A fejléc kapszulája rövidebb: „Megszakadt” (a hosszú felirat levágta az oldal címét).
 - Csatlakozási hiba után a lap fő gombja „Újrapróbálás” feliratú (amíg a hibaszöveg látszik); külön gomb nem kell, a meglévő teendő-szövegek (Bluetooth, adapter, gyújtás) maradtak.
+
+## 2026-12-17 kk: Kapcsolódás – három módszer a motorvezérlőhöz (első valódi autós teszt után; a felhasználó engedélyével módosítva)
+- Első valódi teszt: az adapter (IOS-Vlink) kapcsolódik, de a 0100-ra járó motornál is „NO DATA” jött. Ok valószínűleg: a 2025-ös Octavia biztonsági kapuja (gateway) a közvetlen 7E0 címzést eldobja.
+- initElm: ATZ/ATE0/ATL0/ATS0/ATH0/ATAT1 után három módszer sorban, amíg a 0100 válaszol: a = ATSP6 + ATSH7E0 + ATCRA7E8 (eddigi), b = ATSP6 + ATSH7DF (szabványos, mindenkinek szóló kérdés) + ATCRA7E8, c = ATSP0 + ATAR (automatikus protokoll, 9 mp; utána megpróbálja visszatenni a 7E8 szűrőt). A bevált módszer mp_obdmode-ban, legközelebb azzal kezd; S.obdMode-ban is. Minden próbálkozás bekerül a naplóba.
+- A Bluetooth-kapcsolat és a többi lekérdezés nem változott (a fejléc-beállítás csak az initElm-ben volt).
+- Teszt szimulált adapterrel: csak-7DF autó → b; közvetlen → a; csak automatikus → c; semmi → érthető hiba; megjegyzett b → rögtön azzal kezd.
