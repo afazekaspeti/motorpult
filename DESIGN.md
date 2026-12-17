@@ -232,3 +232,10 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - A részletes oldalakon (DPF, Motor) a szakszavak halványan pontozott aláhúzást kapnak (.gl); koppintásra (vagy Enter/szóköz) alulról felcsúszó lap (#glSheet) mutat egy-két mondatos magyarázatot, „Értem” gombbal / háttérre koppintva / Esc-pel zárható. Fekvőben a lap jobbra, 420 px széles.
 - Fogalmak (GLOSS.GL): DPF-telítettség, Korom, Regenerálás (regen óta sorok), Küszöb („% a küszöbig”), Megszakított regenerálás, Hamu, Hőfok a DPF előtt/után, Töltőnyomás, Terhelés, Szívólevegő, Akku. A jelölés felirat-egyezés alapján automatikus; gombokon belül nem jelöl (ott a koppintás navigál).
 - Mellékjavítás: fekvőben a fülsáv gombjai 64 px szélesek (oszlop 74 px), mert az „Előzmények” felirat levágódott.
+
+## 2026-12-17 jj: Kapcsolati hibák – teendő és újracsatlakozás (3/3)
+- Menet közbeni kapcsolatszakadás (a Bluetooth-kód „Kapcsolat megszakadt” státusza alapján, a kódhoz nem nyúltunk): S.lostAt rögzül (30 percig érvényes).
+  - Autó: az állapotkártya narancs fénnyel „A kapcsolat megszakadt” + „Gyújtás be? Az adapter a helyén? Koppints az Újracsatlakozásra.”, a gomb felirata „Újracsatlakozás” (ugyanaz a csatlakozási folyamat).
+  - Minden más oldalon (a Vezetés nézetben is) figyelmeztető sáv: „A kapcsolat megszakadt · Koppints ide az újracsatlakozáshoz”; a sávra koppintva megnyílik a csatlakozás lap és indul a csatlakozás.
+  - A fejléc kapszulája rövidebb: „Megszakadt” (a hosszú felirat levágta az oldal címét).
+- Csatlakozási hiba után a lap fő gombja „Újrapróbálás” feliratú (amíg a hibaszöveg látszik); külön gomb nem kell, a meglévő teendő-szövegek (Bluetooth, adapter, gyújtás) maradtak.

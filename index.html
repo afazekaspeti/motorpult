@@ -1394,6 +1394,7 @@ html[data-theme=day] nav#tabbar{background:#fff!important}
 html[data-theme=day] #glSheet{box-shadow:0 12px 40px rgba(0,0,0,.18)}
 @media (orientation:landscape){#glSheet{left:auto;right:16px;width:420px}}
 @media (orientation:landscape){html nav#tabbar{width:74px!important}html nav#tabbar button{width:64px!important;min-width:64px!important;max-width:64px!important}}
+#alertBar.lost{cursor:pointer}
 </style>
 </head>
 <body>
@@ -2373,6 +2374,7 @@ function autoTick(){
 function navHideUpd(){const hide=autoOn()&&AUTO.driving&&NAV.tab==='drive'&&Date.now()>AUTO.peek&&$('connSheet').hidden;document.body.classList.toggle('navhide',hide);}
 document.addEventListener('pointerdown',()=>{if(!document.body.classList.contains('navhide'))return;AUTO.peek=Date.now()+4000;navHideUpd();clearTimeout(AUTO.pt);AUTO.pt=setTimeout(navHideUpd,4050);},true);
 function alertUpd(){const live=S.mode==='ble'||S.mode==='demo',bar=$('alertBar'),pg=navCur();
+  if(!live&&S.lostAt&&Date.now()-S.lostAt<30*60000&&pg!=='pg-car'&&!$('status').classList.contains('busy')){bar.hidden=false;bar.className='alertbar warn lost';$('alertT').textContent='A kapcsolat megszakadt';$('alertS').textContent='Koppints ide az újracsatlakozáshoz';return;}
   let a=live?carIssues().I.find(x=>/hideg motorral/.test(x.t)):null;const r=live?regenInfo():null;
   if(!a&&r&&r.k!=='far')a={lv:r.k==='done'?'ok':'warn',t:r.t,s:r.s};
   if(!a||pg==='pg-car'||pg==='pg-carlab'||pg==='tab-dash'||(r&&pg==='tab-dpf'&&!/hideg/.test(a.t))){bar.hidden=true;return;}
@@ -2452,7 +2454,8 @@ function navRefresh(){
   try{autoTick();alertUpd();drvUpdate();}catch(e){console.error(e);}
   const live=S.mode==='ble'||S.mode==='demo',busy=$('status').classList.contains('busy'),v=S.v||{},h=$('carHero');
   $('heroBtns').hidden=live||busy;
-  if(!live){h.className='hero';$('heroT').textContent=busy?'Csatlakozás…':'Nincs kapcsolat';$('heroS').textContent=busy?'Kövesd a lépéseket a csatlakozás lapon.':'Csatlakozz az adapterhez, vagy próbáld ki a demót.';
+  const lost=!live&&!busy&&S.lostAt&&Date.now()-S.lostAt<30*60000;$('heroConnect').textContent=lost?'Újracsatlakozás':'Csatlakozás';
+  if(!live){h.className=lost?'hero warn':'hero';$('heroT').textContent=busy?'Csatlakozás…':lost?'A kapcsolat megszakadt':'Nincs kapcsolat';$('heroS').textContent=busy?'Kövesd a lépéseket a csatlakozás lapon.':lost?'Gyújtás be? Az adapter a helyén? Koppints az Újracsatlakozásra.':'Csatlakozz az adapterhez, vagy próbáld ki a demót.';
     ['lvDpf','lvEng','lvBoost'].forEach(x=>lv(x,'–'));}
   else{const r=carIssues(),top=r.I[0],rg=regenInfo();
     if(rg&&rg.k!=='far'&&(!top||top.lv!=='bad')){h.className='hero '+(rg.k==='done'?'ok':'warn');$('heroT').textContent=rg.t;$('heroS').textContent=rg.s;}
@@ -3311,6 +3314,11 @@ document.querySelectorAll('#tab-dash .dt .gz').forEach(g=>g.setAttribute('viewBo
   document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.gl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(g.dataset.gl);}});
   mark();setInterval(()=>{if(['tab-dpf','pg-engine'].includes(navCur()))mark();},1500);
   window.addEventListener('popstate',close);window.GLOSS={open,close,GL};})();
+
+/* 2026-12-17 jj: menet közbeni kapcsolatszakadás jelzése + újracsatlakozás egy koppintással (a Bluetooth-kód változatlan) */
+(function(){const _s=setStatus;setStatus=function(cls,txt){if(txt==='Kapcsolat megszakadt'){S.lostAt=Date.now();txt='Megszakadt';}else if(cls==='on'||cls==='demo')S.lostAt=0;return _s.call(this,cls,txt);};
+  setInterval(()=>{const bc=$('btnConnect'),e=$('connErr');if(!bc||!e)return;const t=(!e.hidden&&S.mode==='off')?'Újrapróbálás':'Csatlakozás';if(bc.textContent!==t)bc.textContent=t;},400);
+  $('alertBar').addEventListener('click',()=>{if($('alertBar').classList.contains('lost'))$('heroConnect').click();});})();
 </script>
 </body>
 </html>
