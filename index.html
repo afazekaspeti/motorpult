@@ -1863,8 +1863,9 @@ const ELM = {
        2) ha a Bluefy 20 mp alatt nem hozza fel az eszközlistát, hibával feloldja magát (nem ragad be). */
     this.disconnect();this.dev=null;let gatt=null;
     let mem=null;try{mem=JSON.parse(localStorage.getItem('mp_bledev')||'null');}catch(e){}
-    if(mem&&!simple&&navigator.bluetooth.getDevices&&!(ELM.memFail&&Date.now()-ELM.memFail<60000)){
-      try{const ds=await navigator.bluetooth.getDevices();const d=ds.find(x=>x.id===mem.id)||ds.find(x=>x.name&&x.name===mem.name);
+    if(navigator.bluetooth.getDevices&&!(ELM.memFail&&Date.now()-ELM.memFail<60000)){
+      try{const ds=await navigator.bluetooth.getDevices();log('..','Engedélyezett eszközök: '+(ds.map(x=>x.name||x.id).join(', ')||'nincs'));
+        const d=(mem&&(ds.find(x=>x.id===mem.id)||ds.find(x=>x.name&&x.name===mem.name)))||ds.find(x=>/v-?link|obd|vgate|icar|elm/i.test(x.name||''));
         if(d){log('..','Ismert adapter: '+(d.name||d.id)+' – közvetlen csatlakozás');
           gatt=await Promise.race([d.gatt.connect(),new Promise((_,j)=>setTimeout(()=>j(new Error('mem-timeout')),8000))]);this.dev=d;}}
       catch(e){ELM.memFail=Date.now();log('!!','Közvetlen csatlakozás nem sikerült ('+((e&&e.message)||e)+') – jön az eszközlista');try{this.dev&&this.dev.gatt.disconnect();}catch(_){}this.dev=null;gatt=null;}
