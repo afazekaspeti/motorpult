@@ -1984,12 +1984,18 @@ async function stdScan(){
     if(!S.pids.has(base+0x20))break;
   }
   log('..','Támogatott szabványos PID-ek: '+[...S.pids].map(x=>x.toString(16).toUpperCase().padStart(2,'0')).join(' '));
-  for(const x of ['7A','7C','8B','70','87','5C','6F'])if(S.pids.has(parseInt(x,16))){const r=await ELM.send('01'+x);log('..','Minta 01'+x+': '+r.replace(/[\r\n>]+/g,' ').trim());}
+  for(const x of ['7A','7C','8B','70','87','5C','6F','78','A6'])if(S.pids.has(parseInt(x,16))){const r=await ELM.send('01'+x);log('..','Minta 01'+x+': '+r.replace(/[\r\n>]+/g,' ').trim());}
 }
 async function readMapAlt(){
   if(S.pids.has(0x87)){const r=cleanResp(await ELM.send('0187'));const i=r.hex?r.hex.indexOf('4187'):-1;if(i>=0){const b=toBytes(r.hex.slice(i+4));if(b.length>=3)return ((b[1]<<8)|b[2])/32;}}
-  if(S.pids.has(0x70)){const r=cleanResp(await ELM.send('0170'));const i=r.hex?r.hex.indexOf('4170'):-1;if(i>=0){const b=toBytes(r.hex.slice(i+4));if(b.length>=7&&(b[0]&4))return ((b[5]<<8)|b[6])/32;}}
+  if(S.pids.has(0x70)){const r=cleanResp(await ELM.send('0170'));const i=r.hex?r.hex.indexOf('4170'):-1;if(i>=0){const b=toBytes(r.hex.slice(i+4));if(b.length>=5&&(b[0]&2))return ((b[3]<<8)|b[4])/32;}}
   return NaN;
+}
+/* 018B (J1979 „Diesel Aftertreatment Status”): A=támogatott bitek, B bit0=regenerál, C=normalizált regen-trigger (%, 100=küszöb). 017A: DPF nyomáskülönbség (0,01 kPa). */
+async function readDpfStd(){
+  const r=cleanResp(await ELM.send('018B'));const i=r.hex?r.hex.indexOf('418B'):-1;
+  if(i>=0){const b=toBytes(r.hex.slice(i+4));if(b.length>=3){if(b[0]&16)S.v.dpfTrig=b[2]*100/255;if(b[0]&1)S.v.regenStd=b[1]&1;}}
+  if(S.pids.has(0x7A)){const r2=cleanResp(await ELM.send('017A'));const j=r2.hex?r2.hex.indexOf('417A'):-1;if(j>=0){const b=toBytes(r2.hex.slice(j+4));if(b.length>=3&&(b[0]&1))S.v.dpfDp=((b[1]<<8)|b[2])/100;}}
 }
 async function readStd(key){
   if(key==='map'&&S.pids&&S.pids.size&&!S.pids.has(0x0B))return readMapAlt();
@@ -2037,7 +2043,16 @@ async function initElm(){
     for(const c of M[k])await ELM.send(c);
     const t=cleanResp(await ELM.send('0100',k==='c'?9000:5000));
     if(!t.err&&/41\s*00/.test(t.hex)){
-      if(k==='e'){await ELM.send('ATCRA18DAF110');const t3=cleanResp(await ELM.send('0100',5000));if(t3.err||!/4100/.test(t3.hex)){await ELM.send('ATAR');log('..','Szűrő nélkül marad (több vezérlő is válaszolhat).');}else log('..','Csak a motorvezérlő válaszát figyeli (18DAF110).');}
+      if(k==='e'){
+        /* több vezérlő felel: fejlécekkel megnézzük, ki válaszol a 0160-ra (csak a motorvezérlő ismeri a sok PID-et), és csak őt figyeljük */
+        await ELM.send('ATH1');const hr=(await ELM.send('0160',5000)).replace(/\s+/g,'').toUpperCase();await ELM.send('ATH0');
+        const ids=[...new Set((hr.match(/18DAF1[0-9A-F]{2}/g)||[]))];log('..','Válaszoló vezérlők (0160): '+(ids.join(', ')||'nincs'));
+        let ok=false;
+        if(ids.length===1){await ELM.send('ATCRA'+ids[0]);const t3=cleanResp(await ELM.send('0100',5000));ok=!t3.err&&/4100/.test(t3.hex);
+          if(ok){log('..','Csak a motorvezérlő válaszát figyeli ('+ids[0]+').');S.ecuRx=ids[0];
+            const phys='18DA'+ids[0].slice(6)+'F1';await ELM.send('ATSH'+phys);const t4=cleanResp(await ELM.send('0100',5000));
+            if(!t4.err&&/4100/.test(t4.hex))log('..','Közvetlen címzés is megy ('+phys+').');else{await ELM.send('ATSH18DB33F1');log('..','Közvetlen címzés nem megy, marad a szabványos.');}}}
+        if(!ok){await ELM.send('ATAR');log('..','Szűrő nélkül marad (több vezérlő is válaszolhat).');}}
       if(k==='c'){await ELM.send('ATCRA7E8');const t2=cleanResp(await ELM.send('0100',5000));if(t2.err||!/4100/.test(t2.hex)){await ELM.send('ATAR');log('..','Szűrő nélkül marad (több vezérlő is válaszolhat).');}}
       log('..','Az autó válaszolt – módszer: '+NM[k]);S.obdMode=k;try{localStorage.setItem('mp_obdmode',k);}catch(e){}return;}
     last=t.err||t.hex||'üres';log('!!','Nincs válasz ('+NM[k]+'): '+last);
@@ -2052,7 +2067,8 @@ async function loopReal(){
     for(const k of ['rpm','speed','coolant','load','map'])S.v[k]=await readStd(k);
     if(cycle%5===0){S.v.iat=await readStd('iat');if(S.v.baro==null||isNaN(S.v.baro))S.v.baro=await readStd('baro');
       const rv=await ELM.send('ATRV');const m=rv.match(/(\d+\.\d+)V/);S.v.volt=m?parseFloat(m[1]):NaN;
-      if(!S.map.oilTemp&&S.pids&&S.pids.has(0x5C))S.v.oilTemp=await readStd('oilStd');}
+      if(!S.map.oilTemp&&S.pids&&S.pids.has(0x5C))S.v.oilTemp=await readStd('oilStd');
+      if(S.pids&&S.pids.has(0x8B))await readDpfStd();}
     for(const [k,m] of Object.entries(S.map)){
       if(!VAG[k].fast&&cycle%5!==0)continue;
       const r=await readDid(m.did);if(r.bytes)S.v[k]=decode(r.bytes,m.dec,m.f,m.o);
@@ -2333,7 +2349,7 @@ function durTxt(min){if(min<1)return 'kevesebb mint 1 perc';if(min<60)return Mat
 function dpfKm(km){if(km==null||!isFinite(km))return null;if(km<1)return '1 km-en belül';if(km<10)return 'kb. '+km.toFixed(1).replace('.',',')+' km múlva';return 'kb. '+Math.max(10,Math.round(km/10)*10)+' km múlva';}
 function dpfState(){const v=S.v||{},has=x=>x!=null&&!isNaN(x);
   const soot=has(v.sootMeas)?v.sootMeas:(has(v.sootCalc)?v.sootCalc:NaN);let th=SOOT_MAX*0.92;try{th=regenThreshold().g;}catch(e){}
-  const pct=has(soot)?100*soot/th:NaN,regen=v.tBefore>450,P=DPF.prog,L=DPF.left;
+  const pct=has(soot)?100*soot/th:(has(v.dpfTrig)?v.dpfTrig:NaN),regen=v.tBefore>450||v.regenStd===1,P=DPF.prog,L=DPF.left;
   if(regen){const tl=L!=null?(L<1?'Hamarosan kész':'Még kb. '+durTxt(L)):'Időbecslés pár perc múlva',pk=P!=null?Math.round(P*100)+'% kész':'';
     return {k:'on',pct,soot,th,n:P!=null&&P<0.995?Math.round(P*100)+'%':'',t:'Regenerál – ne állítsd le',line:pk&&!(L!=null&&L<1)?tl+' · '+pk:tl,line2:tl,main:'Most regenerál',p:P};}
   if(DPF.lastEnd&&Date.now()-DPF.lastEnd.t<60000){const ok=DPF.lastEnd.ok;return {k:'done',pct,soot,th,n:'',t:ok?'Regenerálás kész':'Regenerálás megszakadt',

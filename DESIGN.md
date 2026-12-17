@@ -276,3 +276,9 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - Csatlakozáskor (probe elején) felméri a támogatott szabványos PID-eket (0100…01C0 bitmaszkok). Ezek a naplóba kerülnek, és a fontosabbakról (7A, 7C, 8B, 70, 87, 5C, 6F) egy-egy nyers minta is.
 - Szívócsőnyomás: ha a 010B nem támogatott, akkor a 0187-ből vagy a 0170-ből olvassa (1/32 kPa). Olaj: ha a Skoda-specifikus nincs meg, a szabványos 015C-ből.
 - A DPF-hez a 018B (normalizált regen-trigger) a következő lépés lehet, a mintától függően.
+
+## 2026-12-17 19:50 – rr: valódi autó: DPF a szabványos 018B-ből, töltőnyomás javítva, csak a motorvezérlő
+- A valódi napló szerint a 2025-ös Octavia sok szabványos PID-et ismer (pl. 5C olaj, 70 töltőnyomás, 7A DPF-nyomáskülönbség, 8B utókezelés-állapot, A6 km-óra), de a régi Skoda-specifikus 22-es kérdésekre nem válaszol (a 2609 kivételével).
+- 0170 helyes olvasása: A bit1 = mért nyomás A, értéke a D–E bájt (1/32 kPa). Eddig rossz bájtot olvasott.
+- 018B: C bájt = normalizált regen-trigger (100% = küszöb). Ha nincs korom-g érték, a dpfState ezt használja DPF-telítettségnek. B bit0 = regenerál (regenStd). 017A = DPF-nyomáskülönbség (dpfDp, kPa) – egyelőre csak tárolva.
+- Két vezérlő felelt mindenre (a második okozta a hamis C0300-at). Az e módszer után ATH1-gyel megnézi, ki felel a 0160-ra (csak a motorvezérlő), és ATCRA-val csak őt figyeli. Ha a közvetlen címzés (18DAxxF1) is működik, átvált rá (a 22-es Skoda-kérdésekhez ez kellhet).
