@@ -1785,7 +1785,8 @@ const STD = {
   load:{pid:'0104',dec:'u8',f:100/255,o:0},
   map:{pid:'010B',dec:'u8',f:1,o:0},
   iat:{pid:'010F',dec:'u8',f:1,o:-40},
-  baro:{pid:'0133',dec:'u8',f:1,o:0}
+  baro:{pid:'0133',dec:'u8',f:1,o:0},
+  oilStd:{pid:'015C',dec:'u8',f:1,o:-40}
 };
 const VAG = {
   sootCalc:{nev:'Korom – számított',u:'g',min:-1,max:120,fast:true,c:[['208B','u16',0.01,0],['2609','s16',0.01,0],['114F','u16',0.01,0]]},
@@ -1971,7 +1972,27 @@ const DEMO = {
 };
 
 // ---------- Lekérdezés ----------
+/* 2026-12-17 qq: a 2025-ös EA288 Evo a 010B-t nem támogatja. Csatlakozáskor felmérjük a támogatott szabványos PID-eket (S.pids),
+   és ha kell, a szívócsőnyomást a 0187-ből vagy a 0170-ből, az olajhőfokot a 015C-ből olvassuk. */
+async function stdScan(){
+  S.pids=new Set();
+  for(let base=0;base<=0xC0;base+=0x20){
+    const pid=base.toString(16).toUpperCase().padStart(2,'0');const r=cleanResp(await ELM.send('01'+pid));
+    if(r.err||!r.hex)break;const i=r.hex.indexOf('41'+pid);if(i<0)break;
+    const b=toBytes(r.hex.slice(i+4,i+12));if(b.length<4)break;
+    for(let j=0;j<32;j++)if(b[j>>3]&(0x80>>(j&7)))S.pids.add(base+j+1);
+    if(!S.pids.has(base+0x20))break;
+  }
+  log('..','Támogatott szabványos PID-ek: '+[...S.pids].map(x=>x.toString(16).toUpperCase().padStart(2,'0')).join(' '));
+  for(const x of ['7A','7C','8B','70','87','5C','6F'])if(S.pids.has(parseInt(x,16))){const r=await ELM.send('01'+x);log('..','Minta 01'+x+': '+r.replace(/[\r\n>]+/g,' ').trim());}
+}
+async function readMapAlt(){
+  if(S.pids.has(0x87)){const r=cleanResp(await ELM.send('0187'));const i=r.hex?r.hex.indexOf('4187'):-1;if(i>=0){const b=toBytes(r.hex.slice(i+4));if(b.length>=3)return ((b[1]<<8)|b[2])/32;}}
+  if(S.pids.has(0x70)){const r=cleanResp(await ELM.send('0170'));const i=r.hex?r.hex.indexOf('4170'):-1;if(i>=0){const b=toBytes(r.hex.slice(i+4));if(b.length>=7&&(b[0]&4))return ((b[5]<<8)|b[6])/32;}}
+  return NaN;
+}
 async function readStd(key){
+  if(key==='map'&&S.pids&&S.pids.size&&!S.pids.has(0x0B))return readMapAlt();
   const d=STD[key];const r=cleanResp(await ELM.send(d.pid));
   if(r.err||!r.hex)return NaN;
   const pre='41'+d.pid.slice(2);const i=r.hex.indexOf(pre);if(i<0)return NaN;
@@ -1987,6 +2008,7 @@ async function readDid(did){
 }
 async function probe(){
   setStatus('busy','Mérőértékek keresése…');S.map={};
+  try{await stdScan();}catch(e){S.pids=new Set();log('!!','PID-felmérés hiba: '+e.message);}
   for(const [k,d] of Object.entries(VAG)){
     for(const [did,dec,f,o] of d.c){
       const r=await readDid(did);
@@ -2029,7 +2051,8 @@ async function loopReal(){
     if(S.perf.armed){const sp=await readStd('speed');perfSample(sp);await new Promise(r=>setTimeout(r,0));continue;}
     for(const k of ['rpm','speed','coolant','load','map'])S.v[k]=await readStd(k);
     if(cycle%5===0){S.v.iat=await readStd('iat');if(S.v.baro==null||isNaN(S.v.baro))S.v.baro=await readStd('baro');
-      const rv=await ELM.send('ATRV');const m=rv.match(/(\d+\.\d+)V/);S.v.volt=m?parseFloat(m[1]):NaN;}
+      const rv=await ELM.send('ATRV');const m=rv.match(/(\d+\.\d+)V/);S.v.volt=m?parseFloat(m[1]):NaN;
+      if(!S.map.oilTemp&&S.pids&&S.pids.has(0x5C))S.v.oilTemp=await readStd('oilStd');}
     for(const [k,m] of Object.entries(S.map)){
       if(!VAG[k].fast&&cycle%5!==0)continue;
       const r=await readDid(m.did);if(r.bytes)S.v[k]=decode(r.bytes,m.dec,m.f,m.o);

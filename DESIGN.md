@@ -270,3 +270,9 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - A valódi autón a szabványos 29 bites módszer (e) működött, de két vezérlő felelt mindenre (pl. „410400 410400”). A hibakód-olvasó a második válasz elejét kódnak vette, így jött egy hamis „C0300”.
 - Javítás: ha az e módszer működik, utána beállítja az ATCRA18DAF110 szűrőt (csak a motorvezérlő válasza), és újra kipróbálja. Ha így nem jön válasz, marad szűrő nélkül.
 - Kiegészítés (19:40): a napló 400 helyett 4000 sort őriz, hogy a Másolásnál a csatlakozás eleje (mérőérték-keresés) is benne legyen.
+
+## 2026-12-17 19:45 – qq: szabványos PID-felmérés, töltőnyomás és olaj tartalék (engedéllyel)
+- A felhasználó engedélyezte a lekérdezések módosítását (töltőnyomás, olaj, DPF), hogy a 2025-ös EA288 Evo motoron is működjenek.
+- Csatlakozáskor (probe elején) felméri a támogatott szabványos PID-eket (0100…01C0 bitmaszkok). Ezek a naplóba kerülnek, és a fontosabbakról (7A, 7C, 8B, 70, 87, 5C, 6F) egy-egy nyers minta is.
+- Szívócsőnyomás: ha a 010B nem támogatott, akkor a 0187-ből vagy a 0170-ből olvassa (1/32 kPa). Olaj: ha a Skoda-specifikus nincs meg, a szabványos 015C-ből.
+- A DPF-hez a 018B (normalizált regen-trigger) a következő lépés lehet, a mintától függően.
