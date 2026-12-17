@@ -303,3 +303,8 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - A Car Scanner képernyőjével ellenőrzött kódok: 208B korom számított (u16·0,01 g), 208C korom mért (s16·0,01 g), 2089 km a legutóbbi regenerálás óta (u16·0,1), 4031 km gyűjtő üzemmódban (u8·8), 449B DPF be (u16·0,1−273,1 °C), 449A DPF ki, 3D7F DPF felület, 406B hamuhatár (u16·0,008 g).
 - Csatlakozáskor egyszer kipróbálja (S.vag76). Ha működik, a lassú ciklusban (kb. 2,5 mp-enként) olvas, minden 20. ciklusban az összeset, aztán visszaáll a szabványos OBD-címre.
 - A DPF-% továbbra is a motorvezérlő saját triggeréből (018B) jön, ha van. A gramm csak kijelzés. Ha nincs trigger, a mért és a számított korom közül a nagyobbat veszi (a VW is a nagyobbat figyeli).
+
+## 2026-12-17 20:30 – ww: hanggenerátor késése (valódi autó)
+- Ok: a fordulat ciklusonként egyszer frissült, és a hangmotor csak a ciklus végén kapta meg (öt kérdés után, a lassú blokkban 1–2 mp-es szünetekkel). A 29 bites CAN + BLE-n ez kb. 0,3–0,5 mp késés volt, időnként 1–2 mp.
+- Javítás: ha szól a hang, a fordulat minden második kérdés után frissül, és azonnal a hangmotorba megy (sndPush). A ritka értékek ritkábban jönnek (töltőnyomás minden 3., hűtővíz minden 10. ciklusban, lassú blokk 20, Skoda-blokk 60 ciklusonként). A szabványos kérdések időkorlátja 2,5 helyett 1,2 mp, így egy elveszett válasz rövidebb szünetet okoz.
+- Szimulációban (45 ms/kérdés): hangfrissítés medián 243 ms → 46 ms, 20 helyett 114 frissítés 6 mp alatt.

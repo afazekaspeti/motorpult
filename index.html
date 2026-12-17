@@ -2014,7 +2014,7 @@ async function readDpfStd(){
 }
 async function readStd(key){
   if(key==='map'&&S.pids&&S.pids.size&&!S.pids.has(0x0B))return readMapAlt();
-  const d=STD[key];const r=cleanResp(await ELM.send(d.pid));
+  const d=STD[key];const r=cleanResp(await ELM.send(d.pid,1200));
   if(r.err||!r.hex)return NaN;
   const pre='41'+d.pid.slice(2);const i=r.hex.indexOf(pre);if(i<0)return NaN;
   return decode(toBytes(r.hex.slice(i+4)),d.dec,d.f,d.o);
@@ -2098,15 +2098,25 @@ async function initElm(){
 }
 
 let loopOn=false,cycle=0;
+function sndPush(){const v=S.v;try{if(SMP.on)SMP.update(v.rpm,v.load,boostNow(v));SND.update(v.rpm,v.load,boostNow(v));
+  $('engFrame').contentWindow.postMessage({type:'mp',rpm:v.rpm,load:v.load},location.origin);}catch(e){}}
 async function loopReal(){
   while(loopOn&&S.mode==='ble'){
     if(S.perf.armed){const sp=await readStd('speed');perfSample(sp);await new Promise(r=>setTimeout(r,0));continue;}
-    for(const k of ['rpm','speed','coolant','load','map'])S.v[k]=await readStd(k);
-    if(cycle%5===0){S.v.iat=await readStd('iat');if(S.v.baro==null||isNaN(S.v.baro))S.v.baro=await readStd('baro');
+    /* 2026-12-17 ww: hanggenerátor késése. Ha szól a hang, a fordulat minden második kérdés után frissül, és azonnal a hangmotorba megy
+       (nem a ciklus végén). A lassú blokk ritkábban fut (25 helyett 20 ciklusonként, a Skoda-blokk még ritkábban). */
+    const snd=SND.on||ENG.on||SMP.on;
+    if(snd){
+      const rp=async()=>{const r=await readStd('rpm');if(!isNaN(r)){S.v.rpm=r;sndPush();}};
+      await rp();S.v.load=await readStd('load');sndPush();await rp();S.v.speed=await readStd('speed');await rp();
+      if(cycle%3===0){S.v.map=await readStd('map');await rp();}
+      if(cycle%10===0){S.v.coolant=await readStd('coolant');await rp();}
+    } else for(const k of ['rpm','speed','coolant','load','map'])S.v[k]=await readStd(k);
+    if(snd?cycle%20===0:cycle%5===0){S.v.iat=await readStd('iat');if(S.v.baro==null||isNaN(S.v.baro))S.v.baro=await readStd('baro');
       const rv=await ELM.send('ATRV');const m=rv.match(/(\d+\.\d+)V/);S.v.volt=m?parseFloat(m[1]):NaN;
       if(!S.map.oilTemp&&S.pids&&S.pids.has(0x5C))S.v.oilTemp=await readStd('oilStd');
       if(S.pids&&S.pids.has(0x8B))await readDpfStd();
-      if(S.vag76)await readVag76All(cycle%20===0?Object.keys(VAG76):['sootCalc','sootMeas','distRegen','tBefore','tAfter']);}
+      if(S.vag76&&(!snd||cycle%60===0))await readVag76All(cycle%20===0?Object.keys(VAG76):['sootCalc','sootMeas','distRegen','tBefore','tAfter']);}
     for(const [k,m] of Object.entries(S.map)){
       if(!VAG[k].fast&&cycle%5!==0)continue;
       const r=await readDid(m.did);if(r.bytes)S.v[k]=decode(r.bytes,m.dec,m.f,m.o);
