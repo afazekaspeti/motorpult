@@ -1991,11 +1991,23 @@ async function readMapAlt(){
   if(S.pids.has(0x70)){const r=cleanResp(await ELM.send('0170'));const i=r.hex?r.hex.indexOf('4170'):-1;if(i>=0){const b=toBytes(r.hex.slice(i+4));if(b.length>=5&&(b[0]&2))return ((b[3]<<8)|b[4])/32;}}
   return NaN;
 }
+/* 2026-12-17 vv: a Car Scanner naplójából – az EA288 Evo Skoda-értékei a VW 29 bites diagnosztikai címen (17FC0076 → 17FE0076).
+   Ellenőrizve a Car Scanner kijelzésével: 208B=07EB → 20,27 g; 208C=0024 → 0,36 g; 2089=0BDD → 303,7 km; 449B=1095 → 151,4 °C; 3D7F=1075 → 148,2 °C. */
+const VAG76={sootCalc:['208B','u16',0.01,0],sootMeas:['208C','s16',0.01,0],distRegen:['2089','u16',0.1,0],accumKm:['4031','u8',8,0],
+  tBefore:['449B','u16',0.1,-273.1],tAfter:['449A','u16',0.1,-273.1],dpfSurf:['3D7F','u16',0.1,-273.1],ashLim:['406B','u16',0.008,0]};
+async function vagEnter(){for(const c of ['ATCP17','ATSHFC0076','ATCRA17FE0076','ATFCSH17FC0076','ATFCSD300000','ATFCSM1'])await ELM.send(c);}
+async function vagExit(){await ELM.send('ATFCSM0');await ELM.send('ATCP18');await ELM.send('ATSH'+(S.ecuRx?'18DA'+S.ecuRx.slice(6)+'F1':'18DB33F1'));await ELM.send(S.ecuRx?'ATCRA'+S.ecuRx:'ATAR');}
+async function readVag76(did){
+  const r=cleanResp(await ELM.send('22'+did,3000));if(r.err||!r.hex)return NaN;
+  const h=r.hex.replace(/7F2278/g,'');const i=h.indexOf('62'+did);if(i<0)return NaN;
+  const [,dec,f,o]=Object.values(VAG76).find(x=>x[0]===did);return decode(toBytes(h.slice(i+6)),dec,f,o);
+}
+async function readVag76All(keys){await vagEnter();try{for(const k of keys){const v=await readVag76(VAG76[k][0]);if(!isNaN(v))S.v[k]=v;}}finally{await vagExit();}}
 /* 018B (J1979 „Diesel Aftertreatment Status”): A=támogatott bitek, B bit0=regenerál, C=normalizált regen-trigger (%, 100=küszöb). 017A: DPF nyomáskülönbség (0,01 kPa). */
 async function readDpfStd(){
   const r=cleanResp(await ELM.send('018B'));const i=r.hex?r.hex.indexOf('418B'):-1;
   if(i>=0){const b=toBytes(r.hex.slice(i+4));if(b.length>=3){if(b[0]&16)S.v.dpfTrig=b[2]*100/255;if(b[0]&1)S.v.regenStd=b[1]&1;}}
-  if(S.pids.has(0x78)&&!S.map.tBefore){const r3=cleanResp(await ELM.send('0178'));const j=r3.hex?r3.hex.indexOf('4178'):-1;
+  if(S.pids.has(0x78)&&!S.map.tBefore&&!S.vag76){const r3=cleanResp(await ELM.send('0178'));const j=r3.hex?r3.hex.indexOf('4178'):-1;
     if(j>=0){const b=toBytes(r3.hex.slice(j+4));const t=n=>b.length>=1+2*n&&(b[0]&(1<<(n-1)))?((b[2*n-1]<<8)|b[2*n])/10-40:NaN;
       S.v.egt1=t(1);S.v.tBefore=t(2);if(!S.map.tAfter)S.v.tAfter=t(3);}}
   if(S.pids.has(0x7A)){const r2=cleanResp(await ELM.send('017A'));const j=r2.hex?r2.hex.indexOf('417A'):-1;if(j>=0){const b=toBytes(r2.hex.slice(j+4));if(b.length>=3&&(b[0]&1))S.v.dpfDp=((b[1]<<8)|b[2])/100;}}
@@ -2018,6 +2030,7 @@ async function readDid(did){
 async function probe(){
   setStatus('busy','Mérőértékek keresése…');S.map={};
   try{await stdScan();}catch(e){S.pids=new Set();log('!!','PID-felmérés hiba: '+e.message);}
+  try{if(S.pids.has(0x8B))await readDpfStd();}catch(e){}
   for(const [k,d] of Object.entries(VAG)){
     for(const [did,dec,f,o] of d.c){
       const r=await readDid(did);
@@ -2027,6 +2040,11 @@ async function probe(){
   const n=Object.keys(S.map).length;
   log('..',`Talált VAG-mérőértékek: ${n}/${Object.keys(VAG).length}`);
   /* 2026-12-17 ss: a 29 bites OBD-cím (18DA01F1) a 22-es szolgáltatást nem ismeri (7F2211). Próba: 11 bites 7E0 (UDS motorvezérlő) – csak naplózunk, utána visszaállunk. */
+  if(n===0){
+    try{await vagEnter();const t=await readVag76('208B');S.vag76=!isNaN(t);if(S.vag76)S.v.sootCalc=t;}catch(e){S.vag76=false;}
+    await vagExit();log('..','Skoda-értékek a 17FC0076 címen: '+(S.vag76?'elérhetők (korom '+S.v.sootCalc.toFixed(2)+' g)':'nem érhetők el'));
+    if(S.vag76)await readVag76All(Object.keys(VAG76));
+  }
   /* 2026-12-17 20:10: a valódi autón minden cím NO DATA volt (lassú időzítéssel is) → kikapcsolva, hogy ne lassítsa a csatlakozást. Bekapcsolás: localStorage mp_addrprobe=1 */
   let doAP=false;try{doAP=localStorage.getItem('mp_addrprobe')==='1';}catch(e){}
   if(doAP&&n===0&&S.obdMode==='e'&&!probe.tried){probe.tried=true;
@@ -2087,7 +2105,8 @@ async function loopReal(){
     if(cycle%5===0){S.v.iat=await readStd('iat');if(S.v.baro==null||isNaN(S.v.baro))S.v.baro=await readStd('baro');
       const rv=await ELM.send('ATRV');const m=rv.match(/(\d+\.\d+)V/);S.v.volt=m?parseFloat(m[1]):NaN;
       if(!S.map.oilTemp&&S.pids&&S.pids.has(0x5C))S.v.oilTemp=await readStd('oilStd');
-      if(S.pids&&S.pids.has(0x8B))await readDpfStd();}
+      if(S.pids&&S.pids.has(0x8B))await readDpfStd();
+      if(S.vag76)await readVag76All(cycle%20===0?Object.keys(VAG76):['sootCalc','sootMeas','distRegen','tBefore','tAfter']);}
     for(const [k,m] of Object.entries(S.map)){
       if(!VAG[k].fast&&cycle%5!==0)continue;
       const r=await readDid(m.did);if(r.bytes)S.v[k]=decode(r.bytes,m.dec,m.f,m.o);
@@ -2368,8 +2387,9 @@ function durTxt(min){if(min<1)return 'kevesebb mint 1 perc';if(min<60)return Mat
 function dpfKm(km){if(km==null||!isFinite(km))return null;if(km<1)return '1 km-en belül';if(km<10)return 'kb. '+km.toFixed(1).replace('.',',')+' km múlva';return 'kb. '+Math.max(10,Math.round(km/10)*10)+' km múlva';}
 /* 2026-12-17 tt: egységes korom- és regen-forrás. Ha nincs gramm-érték, a szabványos 018B trigger (%) a küszöbhöz mért „egyenértékű” gramm. */
 function isRegen(v){return v.tBefore>450||v.regenStd===1;}
-function sootOf(v){const h=x=>x!=null&&!isNaN(x);if(h(v.sootMeas))return v.sootMeas;if(h(v.sootCalc))return v.sootCalc;
-  if(h(v.dpfTrig)){let th=SOOT_MAX*0.92;try{th=regenThreshold().g;}catch(e){}return v.dpfTrig/100*th;}return NaN;}
+function sootOf(v){const h=x=>x!=null&&!isNaN(x);
+  if(h(v.dpfTrig)){let th=SOOT_MAX*0.92;try{th=regenThreshold().g;}catch(e){}return v.dpfTrig/100*th;}
+  if(h(v.sootMeas)&&h(v.sootCalc))return Math.max(v.sootMeas,v.sootCalc);if(h(v.sootMeas))return v.sootMeas;if(h(v.sootCalc))return v.sootCalc;return NaN;}
 function dpfState(){const v=S.v||{},has=x=>x!=null&&!isNaN(x);
   const soot=sootOf(v);let th=SOOT_MAX*0.92;try{th=regenThreshold().g;}catch(e){}
   const pct=has(soot)?100*soot/th:NaN,regen=isRegen(v),P=DPF.prog,L=DPF.left;
