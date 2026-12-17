@@ -2355,9 +2355,13 @@ function hhmm(min){const d=new Date(Date.now()+min*60000);return d.toLocaleTimeS
 function durTxt(min){if(min<1)return 'kevesebb mint 1 perc';if(min<60)return Math.round(min)+' perc';const h=Math.floor(min/60),m=Math.round(min%60);return h+' óra'+(m?' '+m+' perc':'');}
 /* 2026-12-17 z: EGY forrás a DPF-állapotnak – minden oldal ezt a számot és szöveget mutatja (rövid, nem vágódik le) */
 function dpfKm(km){if(km==null||!isFinite(km))return null;if(km<1)return '1 km-en belül';if(km<10)return 'kb. '+km.toFixed(1).replace('.',',')+' km múlva';return 'kb. '+Math.max(10,Math.round(km/10)*10)+' km múlva';}
+/* 2026-12-17 tt: egységes korom- és regen-forrás. Ha nincs gramm-érték, a szabványos 018B trigger (%) a küszöbhöz mért „egyenértékű” gramm. */
+function isRegen(v){return v.tBefore>450||v.regenStd===1;}
+function sootOf(v){const h=x=>x!=null&&!isNaN(x);if(h(v.sootMeas))return v.sootMeas;if(h(v.sootCalc))return v.sootCalc;
+  if(h(v.dpfTrig)){let th=SOOT_MAX*0.92;try{th=regenThreshold().g;}catch(e){}return v.dpfTrig/100*th;}return NaN;}
 function dpfState(){const v=S.v||{},has=x=>x!=null&&!isNaN(x);
-  const soot=has(v.sootMeas)?v.sootMeas:(has(v.sootCalc)?v.sootCalc:NaN);let th=SOOT_MAX*0.92;try{th=regenThreshold().g;}catch(e){}
-  const pct=has(soot)?100*soot/th:(has(v.dpfTrig)?v.dpfTrig:NaN),regen=v.tBefore>450||v.regenStd===1,P=DPF.prog,L=DPF.left;
+  const soot=sootOf(v);let th=SOOT_MAX*0.92;try{th=regenThreshold().g;}catch(e){}
+  const pct=has(soot)?100*soot/th:NaN,regen=isRegen(v),P=DPF.prog,L=DPF.left;
   if(regen){const tl=L!=null?(L<1?'Hamarosan kész':'Még kb. '+durTxt(L)):'Időbecslés pár perc múlva',pk=P!=null?Math.round(P*100)+'% kész':'';
     return {k:'on',pct,soot,th,n:P!=null&&P<0.995?Math.round(P*100)+'%':'',t:'Regenerál – ne állítsd le',line:pk&&!(L!=null&&L<1)?tl+' · '+pk:tl,line2:tl,main:'Most regenerál',p:P};}
   if(DPF.lastEnd&&Date.now()-DPF.lastEnd.t<60000){const ok=DPF.lastEnd.ok;return {k:'done',pct,soot,th,n:'',t:ok?'Regenerálás kész':'Regenerálás megszakadt',
@@ -2383,7 +2387,7 @@ document.querySelector('#tab-dash .dchart').addEventListener('click',e=>{if(e.ta
 // ---------- Vezetés nézet: csak azt, amit az autó nem mutat ----------
 const DRV={opts:{
   boost:{l:'Töltőnyomás',u:'bar',d:2,v:v=>{const b=boostNow(v);return isNaN(b)?NaN:Math.max(0,b);},max:2.4,c:()=>cv('--txt')},
-  soot:{l:'DPF-telítettség',u:'%',d:0,v:v=>{if(v.sootMeas==null&&v.sootCalc==null)return NaN;const d=dpfState();return d?d.pct:NaN;},max:100,c:x=>x>=100?COL.hot:x>=80?COL.warm:cv('--txt')},
+  soot:{l:'DPF-telítettség',u:'%',d:0,v:v=>{if(isNaN(sootOf(v)))return NaN;const d=dpfState();return d?d.pct:NaN;},max:100,c:x=>x>=100?COL.hot:x>=80?COL.warm:cv('--txt')},
   egt:{l:'Kipufogó (DPF előtt)',u:'°C',d:0,v:v=>v.tBefore,max:800,c:x=>x>650?COL.warm:cv('--txt')},
   egto:{l:'DPF után',u:'°C',d:0,v:v=>v.tAfter,max:800,c:x=>x>650?COL.warm:cv('--txt')},
   oil:{l:'Olaj',u:'°C',d:0,v:v=>v.oilTemp,min:40,max:140,c:x=>tempCol(x,70,130)},
@@ -2399,7 +2403,7 @@ try{const a=JSON.parse(localStorage.getItem('mp_drv')||'null');if(Array.isArray(
 function drvNotes(){const v=S.v||{},has=x=>x!=null&&!isNaN(x),out=[];
   const useOil=has(v.oilTemp),T=useOil?v.oilTemp:v.coolant,warmAt=useOil?80:75,coldAt=useOil?60:55,lim=has(T)?(T<coldAt?2500:T<warmAt?3000:null):null;
   if(lim&&v.rpm>lim)out.push(['bad','Túl magas fordulat – max '+lim]);
-  if(v.tBefore>450)out.push(['warn','Regenerál – ne állítsd le']);
+  if(isRegen(v))out.push(['warn','Regenerál – ne állítsd le']);
   const n=S.dtc?S.dtc.length:0;if(n)out.push(['bad',n+' hibakód']);
   if(AS.idleSince&&AS.cool>20){const left=Math.max(0,AS.cool-(performance.now()-AS.idleSince)/1000);out.push(left>0?['warn','Turbóhűtés',Math.ceil(left)+' mp']:['ok','Leállíthatod a motort']);}
   if(lim&&!(v.rpm>lim))out.push(['cold','Hideg motor – max '+lim,Math.round(T)+' °C']);
@@ -2410,7 +2414,7 @@ function drvTiles(){const live=S.mode==='ble'||S.mode==='demo',v=live?S.v||{}:{}
     el.classList.toggle('isg',!!o.isg);if(o.isg&&!el.querySelector('.gmini'))el.querySelector('.gw').insertAdjacentHTML('beforeend','<svg class="gmini" viewBox="-110 -110 220 220" aria-hidden="true"><circle class="gr1" r="100"/><circle class="gr2" r="50"/><path class="gx" d="M-100 0H100M0-100V100"/><circle class="gdot" r="14"/></svg>');
     el.querySelector('.dl').textContent=o.l;el.querySelector('.dv b').textContent=ok?fmt(x,o.d):'–';el.querySelector('.dv small').textContent=o.u;
     el.style.setProperty('--c',ok?o.c(x):'var(--dim)');gz(el.querySelector('.gw'),ok?(x-(o.min||0))/(o.max-(o.min||0)):NaN,ok?o.c(x):'');
-    el.querySelector('.ds').textContent=o.isg?(ok?fmt(x,2)+' G':'koppints → engedélyezés'):DRV.slots[i]==='soot'&&ok?(v.tBefore>450?'regenerál':DPF.fcShort||''):DRV.slots[i]==='egt'&&ok?(x<250?'hideg szűrő':x<450?'normál':'regenerálási hőfok'):'';});}
+    el.querySelector('.ds').textContent=o.isg?(ok?fmt(x,2)+' G':'koppints → engedélyezés'):DRV.slots[i]==='soot'&&ok?(isRegen(v)?'regenerál':DPF.fcShort||''):DRV.slots[i]==='egt'&&ok?(x<250?'hideg szűrő':x<450?'normál':'regenerálási hőfok'):'';});}
 function drvUpdate(){const live=S.mode==='ble'||S.mode==='demo',v=S.v||{};
   drvTiles();
   const rg=regenUpd();const big=rg&&rg.k!=='far';const ns=live?drvNotes().filter(n=>!(rg&&/egener/.test(n[1]))).slice(0,big?1:2):[];const html=(ns.length?ns:big?[]:[[live?'ok':'ok',live?'Minden rendben':'Nincs kapcsolat – koppints a kapszulára']]).map(n=>`<div class="dn ${n[0]}"><i></i><span>${n[1]}</span>${n[2]?`<em>${n[2]}</em>`:''}</div>`).join('');
@@ -2500,8 +2504,8 @@ $('pedHost').appendChild($('pedalWrap'));
 // Autó főoldal: állapotkártya és élő menülista
 function lv(id,t,c){const e=$(id);if(!e)return;e.textContent=t;e.className='lv'+(c?' '+c:'');}
 function carIssues(){const v=S.v||{},I=[];const has=x=>x!=null&&!isNaN(x);
-  const soot=has(v.sootMeas)?v.sootMeas:v.sootCalc,th=(()=>{try{return regenThreshold().g;}catch(e){return SOOT_MAX*0.92;}})();
-  const regen=v.tBefore>450;
+  const soot=sootOf(v),th=(()=>{try{return regenThreshold().g;}catch(e){return SOOT_MAX*0.92;}})();
+  const regen=isRegen(v);
   const useOil=has(v.oilTemp),T=useOil?v.oilTemp:v.coolant,warmAt=useOil?80:75,coldAt=useOil?60:55,lim=has(T)?(T<coldAt?2500:T<warmAt?3000:null):null;
   if(lim&&v.rpm>lim)I.push({lv:'bad',t:'Túl magas fordulat hideg motorral',s:`Vegyél vissza ${lim} alá.`});
   const dS=dpfState();if(regen&&dS)I.push({lv:'warn',t:dS.t,s:dS.line});
@@ -2521,8 +2525,8 @@ const ADM=['coolant','oilTemp','_pct','volt'];
   $('dqRead').onclick=()=>{$('btnReadDtc').click();setTimeout(dtcQ,800);setTimeout(dtcQ,3000);};})();
 function dtcQ(){const n=S.dtc==null?null:S.dtc.length;$('dqS').textContent=n==null?'Még nincs kiolvasva':n===0?'Nincs tárolt hibakód':n+' hibakód: '+S.dtc.slice(0,3).join(', ')+(n>3?'…':'');$('dtcQ').className='dtcq'+(n?' bad':n===0?' ok':'');}
 function carTiles(){const live=S.mode==='ble'||S.mode==='demo',v=live?S.v||{}:{},has=x=>x!=null&&!isNaN(x),T=cv('--txt');try{markDay(v);}catch(e){}
-  const soot=has(v.sootMeas)?v.sootMeas:v.sootCalc;let th=SOOT_MAX*0.92;try{th=regenThreshold().g;}catch(e){}
-  const pc=has(soot)?100*soot/th:NaN,regen=v.tBefore>450,b=boostNow(v),pcol=regen||pc>=80?(pc>=100?COL.hot:COL.warm):T;
+  const soot=sootOf(v);let th=SOOT_MAX*0.92;try{th=regenThreshold().g;}catch(e){}
+  const pc=has(soot)?100*soot/th:NaN,regen=isRegen(v),b=boostNow(v),pcol=regen||pc>=80?(pc>=100?COL.hot:COL.warm):T;
   const val=k=>k==='_kmleft'?(DPF.kmLeft!=null?DPF.kmLeft:NaN):k==='_last'?(()=>{const a=regenLogAll();return a.length?(Date.now()-a[a.length-1].t)/864e5:NaN;})():k==='_boost'?(has(b)?Math.max(0,b):NaN):k==='_pct'?pc:k==='boostAbs'?(has(v.boostAbs)?v.boostAbs:NaN):v[k];
   const col=(k,x)=>k==='coolant'?tempCol(x,70,110):k==='oilTemp'?tempCol(x,70,130):k==='volt'?(x<12?COL.hot:x<12.6?COL.warm:T):k==='_pct'?(regen||x>=80?(x>=100?COL.hot:COL.warm):T):(k==='tBefore'||k==='tAfter')&&x>450?COL.warm:k==='regenInt'&&x>0?COL.warm:T;
   $('pg-car').querySelectorAll('.adc').forEach(c=>{const k=c.dataset.k,x=val(k),ok=has(x);const bb=c.querySelector('b');const t=ok?fmt(x,+AD.flatMap(g=>g[1]).find(i=>i[0]===k)[3]):'–';if(bb.firstChild.nodeValue!==t)bb.firstChild.nodeValue=t;bb.style.color=ok?col(k,x):'';c.classList.toggle('na',!ok);});
@@ -2693,7 +2697,7 @@ function tick(){
   let boost=NaN;
   if(v.boostAbs!=null&&!isNaN(v.boostAbs)){boost=v.boostAbs-(v.baro||101.3)/100;$('sBoost').textContent='';}
   else if(!isNaN(v.map)){boost=(v.map-(v.baro||101.3))/100;$('sBoost').textContent='(OBD)';}
-  const soot=!isNaN(v.sootMeas)&&v.sootMeas!=null?v.sootMeas:v.sootCalc;
+  const soot=sootOf(v);
   v.gear=GEAR.calc(v.speed,v.rpm);
   setArc('aRpm',v.rpm,(v.speed==null||isNaN(v.speed)?'–':Math.round(v.speed))+' km/h',v.speed>=3?(v.gear?'D'+v.gear:'D'):'');
   if(!ped&&SMP.on)SMP.update(v.rpm,v.load,boost);
@@ -2708,7 +2712,7 @@ function tick(){
   $('dDist').textContent=fmt(v.distRegen,1)+' km';$('dTime').textContent=fmt(v.timeRegen)+' perc';
   $('dTin').textContent=fmt(v.tBefore)+' °C';$('dTout').textContent=fmt(v.tAfter)+' °C';
   $('dAsh').textContent=fmt(v.ash,1)+' g';$('dInt').textContent=fmt(v.regenInt);
-  const regen=v.tBefore>450;
+  const regen=isRegen(v);
   try{dpfUpdate(v,soot,regen);}catch(e){console.error(e);}
   if(regen!==S.regen){if(S.regen&&!regen)try{regenDone();}catch(e){}S.regen=regen;$('regenBanner').classList.toggle('show',regen);
     if($('optSpeech').checked&&'speechSynthesis' in window){try{speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(regen?'Regenerálás indult. Ne állítsd le a motort.':'Regenerálás befejeződött.'),{lang:'hu-HU'}));}catch(e){}}}
@@ -3273,7 +3277,7 @@ const TL=(function(){const KEY='mp_trip',KEEP=90*60*1000,T={force:false,cur:null
   setInterval(()=>{if(!rec())return;const v=S.v||{};
     if((SMP.shifts||0)!==ls){ls=SMP.shifts||0;T.ev('DSG-váltás felismerve, rpm='+Math.round(SMP.rpm)+' terh='+Math.round(SMP.load));}
     const g=window.GFX;if(g&&!!g.f!==lg){lg=!!g.f;T.ev(lg?'G-erő: előre irány megtanulva '+JSON.stringify(g.f.map(x=>+x.toFixed(2))):'G-erő: kalibrálás törölve');}
-    const r=v.tBefore>450;if(r!==lr){lr=r;T.ev(r?'regenerálás kezdődött (DPF előtt '+Math.round(v.tBefore)+' °C)':'regenerálás véget ért');}
+    const r=isRegen(v);if(r!==lr){lr=r;T.ev(r?'regenerálás kezdődött'+(v.tBefore>0?' (DPF előtt '+Math.round(v.tBefore)+' °C)':''):'regenerálás véget ért');}
     if(SMP.on!==lon){lon=SMP.on;T.ev(lon?'motorhang be: '+SMP.pack:'motorhang ki');}
     const pf=$('sndProf')?$('sndProf').textContent:'';if(pf!==lp){lp=pf;T.ev('hangprofil: '+pf);}},50);
   /* export */

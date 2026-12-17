@@ -286,3 +286,7 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 ## 2026-12-17 19:55 – ss: 11 bites UDS-próba (csak napló)
 - A valódi napló alapján a szűrés működik: már csak a motorvezérlő (18DAF101) felel. A 018B szerint a DPF 76,5%-on áll, az olaj 75 °C. A 0178 négy kipufogó-hőfokot ad (~190–220 °C alapjáraton).
 - A 22-es Skoda-kérdésekre a 29 bites OBD-cím „7F2211”-et ad (a szolgáltatást nem ismeri). Ha nincs találat, a probe egyszer kipróbálja a 11 bites 7E0/7E8 címet (22F190 VIN, 22F187, 22208B, 2211BE, 221057), csak naplóz, aztán visszaáll.
+
+## 2026-12-17 20:00 – tt: egységes DPF-forrás (sootOf, isRegen)
+- A valódi autón az Összes érték „DPF-telítettség” mezője üres maradt, mert több helyen külön számolt a korom-grammból. Most minden hely a sootOf(v) és az isRegen(v) függvényt használja. Ha nincs gramm-érték, a szabványos 018B trigger (%) a küszöbhöz mért egyenértékű grammá alakul, így a százalék mindenhol ugyanaz. A regenerálást a 018B regen-bitje is jelzi (nem csak a DPF előtti hőfok).
+- A gramm-mezők (Korom mért/szám.) továbbra is csak valódi grammot mutatnak.
