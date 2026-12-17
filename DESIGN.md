@@ -253,3 +253,7 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - Teszt teljes szimulált adapterrel (GATT, értesítések, ELM-válaszok): első csatlakozás listával → mentés; újratöltés után lista nélkül; nem válaszoló autó → bontás, hamis megszakadás-jelzés nélkül; beragadt lista → 20 mp után hiba és teendő.
 - Kiegészítés (2026-12-17 19:07): a lista nélküli csatlakozás akkor is próbálkozik, ha az app még nem mentette az adaptert: a Bluefy által megjegyzett eszközök (getDevices) közül név alapján választ (v-link / obd / vgate / icar / elm). A megtalált eszközök neve a naplóba kerül. Ok: a valódi teszten a lista egyáltalán nem jött fel (PickerTimeout), de a Bluefy a korábbi kiválasztás miatt emlékszik az IOS-Vlinkre.
 - Kiegészítés (2026-12-17 19:12): a valódi napló szerint a Bluefy az emlékezett eszközt név nélkül adja vissza (csak azonosító). Ha pontosan egy emlékezett eszköz van, név nélkül is azt próbálja (8 mp időkorláttal), csak utána jön a lista.
+
+## 2026-12-17 19:20 – mm: Napló olvashatóvá tétele
+- A Konzol és napló doboza eddig kilógott, és a gombok alá csúszott (valódi telefonos képen látszott). Most a doboz a helyén görget, és mindig az utolsó sor látszik (ResizeObserver).
+- Új „Másolás” gomb: a teljes napló a vágólapra kerül, és beilleszthető a chatbe. A „Napló letöltése” rövidebb nevet kapott: „Letöltés” (ID-k változatlanok).

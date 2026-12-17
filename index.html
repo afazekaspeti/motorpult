@@ -1395,6 +1395,9 @@ html[data-theme=day] #glSheet{box-shadow:0 12px 40px rgba(0,0,0,.18)}
 @media (orientation:landscape){#glSheet{left:auto;right:16px;width:420px}}
 @media (orientation:landscape){html nav#tabbar{width:74px!important}html nav#tabbar button{width:64px!important;min-width:64px!important;max-width:64px!important}}
 #alertBar.lost{cursor:pointer}
+html #pg-dev #l3{display:flex;flex-direction:column;flex:1 1 0;min-height:0;gap:10px}
+html #pg-dev #l3 #logBox{flex:1 1 0;min-height:60px;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:12px;line-height:1.35;white-space:pre-wrap;word-break:break-all}
+html #pg-dev #l3 .connect,html #pg-dev #l3 .con,html #pg-dev #l3 .note{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -1729,8 +1732,8 @@ html[data-theme=day] #glSheet{box-shadow:0 12px 40px rgba(0,0,0,.18)}
     <div class="pane act" id="l3">
       <div class="con"><input id="conCmd" placeholder="pl. 22208B vagy ATRV" autocapitalize="characters" autocomplete="off"><button class="btn pri" style="flex:0 0 auto" id="btnCon">Küld</button></div>
       <pre id="logBox" class="grow scroll"></pre>
-      <div class="connect"><button class="btn" id="btnReprobe">Újrakeresés</button><button class="btn" id="btnDl">Napló letöltése</button></div>
-      <p class="note">Ha valami nem működik, töltsd le a naplót, és küldd el Claude-nak.</p>
+      <div class="connect"><button class="btn" id="btnReprobe">Újrakeresés</button><button class="btn" id="btnDl">Letöltés</button><button class="btn" id="btnLogCopy">Másolás</button></div>
+      <p class="note">Ha valami nem működik, nyomd meg a Másolást, és illeszd be Claude-nak.</p>
     </div>
     </div></div>
   </section>
@@ -3347,6 +3350,11 @@ document.querySelectorAll('#tab-dash .dt .gz').forEach(g=>g.setAttribute('viewBo
 (function(){const _s=setStatus;setStatus=function(cls,txt){if(txt==='Kapcsolat megszakadt'){S.lostAt=Date.now();txt='Megszakadt';}else if(cls==='on'||cls==='demo')S.lostAt=0;return _s.call(this,cls,txt);};
   setInterval(()=>{const bc=$('btnConnect'),e=$('connErr');if(!bc||!e)return;const t=(!e.hidden&&S.mode==='off')?'Újrapróbálás':'Csatlakozás';if(bc.textContent!==t)bc.textContent=t;},400);
   $('alertBar').addEventListener('click',()=>{if($('alertBar').classList.contains('lost'))$('heroConnect').click();});})();
+(function(){const lb=document.getElementById('logBox');if(lb&&window.ResizeObserver)new ResizeObserver(()=>{lb.scrollTop=lb.scrollHeight;}).observe(lb);})();
+(function(){const b=document.getElementById('btnLogCopy');if(!b)return;
+b.addEventListener('click',async()=>{const t=S.log.join('\n');let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true;}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove();}catch(_){}}
+  b.textContent=ok?'Kimásolva ✓':'Nem sikerült';setTimeout(()=>b.textContent='Másolás',2000);});})();
 </script>
 </body>
 </html>
