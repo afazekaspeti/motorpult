@@ -217,3 +217,9 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - A „Következő regenerálás” felirat a kártya tetején rejtve (ellentmondott a „Most regenerál” szövegnek, és felcím volt). Regenerálás közben és után az alcím a dpfState sora („Még kb. X perc · Y% kész”, „Hamarosan kész”, „Lefutott …”).
 - A külön narancs regenerálás-sáv (#regenBanner) rejtve – ugyanezt a kártya mutatja; az elemei (regenProg, regenBar) megmaradtak.
 - Álló nézetben a kártya kitölti a helyet (nincs üres rész a csempék alatt). Fekvő, alacsony képernyőn kompaktabb csempék (eddig a DPF előtt/után csempe alja levágódott).
+
+## 2026-12-17 gg: Próbaoldal ki, feliratok a fülsávon (5–6/6)
+- Az „Autó oldal – 3 változat (próba)” bejegyzés rejtve a Fejlesztői eszközök alatt (a #pg-carlab oldal megmaradt, de nem érhető el).
+- Fülsáv: az ikonok alatt 10 px-es felirat (Autó, Vezetés, Eszközök, Előzmények), gombmagasság 56 px; álló nézetben a kapszula 280 px, a feliratok kiférnek. Aktív gomb: kék ikon és felirat --s2 alapon (a --s3-on 4,0:1 volt, --s2-n 5,0:1). A Vezetés nézet két kerek gombja a magasabb fülsávhoz igazítva (52 px).
+- A detektor a 10 px-es feliratokat „kis UI-szöveg”-nek jelzi: tudatos kivétel (az iOS fülsáv is ekkorát használ, és az ikon a fő jel).
+- Ezzel az átvilágítás 4. lépése kész: kontraszt, üres állapotok, ikonok, DPF oldal, fülsáv.

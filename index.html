@@ -1374,6 +1374,14 @@ html #tab-dpf #fcSub{font-size:15px;line-height:1.35;color:var(--soft)}
 html #tab-dpf #fcCard .fct>.note:first-child{display:none}
 @media (orientation:portrait){html #tab-dpf .acc.open>.accb,html #tab-dpf #p1{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}html #tab-dpf #fcCard{flex:1 1 auto}}
 @media (orientation:landscape) and (max-height:420px){html #tab-dpf .tiles{gap:6px!important}html #tab-dpf .tiles .tile{padding:6px 12px!important;min-height:0!important;gap:2px}html #tab-dpf .tiles .tile .tv b{font-size:22px!important}html #tab-dpf .tiles .tile .tl{font-size:12px}}
+/* 2026-12-17 gg: fülsáv – apró feliratok az ikonok alatt; aktív: kék ikon és felirat --s2 alapon (kontraszt ≥4,5:1) */
+html nav#tabbar button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:56px;font-size:10px!important;font-weight:600;line-height:1.1!important;letter-spacing:-.02em;white-space:nowrap}
+html nav#tabbar button i{width:24px;height:24px;flex:0 0 auto}
+html nav#tabbar button.act{background:var(--s2)!important}
+html[data-theme=day] nav#tabbar button.act{background:var(--s2)!important}
+html[data-theme=day] nav#tabbar{background:#fff!important}
+.drvfab .sndp,.drvfab .sndq{bottom:calc(15px + env(safe-area-inset-bottom))!important;width:52px;height:52px}
+@media (orientation:landscape){html nav#tabbar button{height:56px;font-size:10px!important}}
 </style>
 </head>
 <body>
@@ -1698,7 +1706,7 @@ html #tab-dpf #fcCard .fct>.note:first-child{display:none}
     </div>
   </section>
   <section class="page scr" id="pg-dev" data-title="Fejlesztői eszközök">
-    <div class="group"><button class="li" data-go="pg-carlab"><i class="ico" data-i="drive" style="--ib:#30B0C7"></i><span class="lt">Autó oldal – 3 változat (próba)</span><i class="chev"></i></button></div>
+    <div class="group" hidden><button class="li" data-go="pg-carlab"><i class="ico" data-i="drive" style="--ib:#30B0C7"></i><span class="lt">Autó oldal – 3 változat (próba)</span><i class="chev"></i></button></div>
     <div class="acc open" data-acc="dev"><button class="acch">Értékek<i class="chev"></i></button><div class="accb">
     <div class="pane act" id="l1">
       <div class="card grow"><div class="scroll"><table class="tbl"><thead><tr><th>Jel</th><th>Kód</th><th>Érték</th></tr></thead><tbody id="mapBody"></tbody></table></div></div>
