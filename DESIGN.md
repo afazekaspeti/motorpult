@@ -290,3 +290,7 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 ## 2026-12-17 20:00 – tt: egységes DPF-forrás (sootOf, isRegen)
 - A valódi autón az Összes érték „DPF-telítettség” mezője üres maradt, mert több helyen külön számolt a korom-grammból. Most minden hely a sootOf(v) és az isRegen(v) függvényt használja. Ha nincs gramm-érték, a szabványos 018B trigger (%) a küszöbhöz mért egyenértékű grammá alakul, így a százalék mindenhol ugyanaz. A regenerálást a 018B regen-bitje is jelzi (nem csak a DPF előtti hőfok).
 - A gramm-mezők (Korom mért/szám.) továbbra is csak valódi grammot mutatnak.
+
+## 2026-12-17 20:05 – uu: DPF-hőfokok a 0178-ból, címpróba az [ECM] értékekhez
+- A Car Scanner „DPF input temperature” értéke (151,4 °C) pontosan egyezik a szabványos 0178 2. érzékelőjével. Ezért: tBefore = EGT B1S2, tAfter ≈ EGT B1S3 (ha nincs Skoda-specifikus érték). Így a regenerálást a hőfok is jelzi.
+- A Car Scanner eléri a Skoda-specifikus [ECM] értékeket (korom 19,9 g, 160 km regen óta, hamu 0 g, 5,83 h). Ha nincs találat, a probe egyszer (munkamenetenként) végigpróbál 5 címet (18DA10F1, 18DB33F1, 7E0, 7DF, 710): 22F190, 22208B, 1003 után újra 22208B. Csak naplóz, utána visszaáll.

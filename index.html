@@ -1995,6 +1995,9 @@ async function readMapAlt(){
 async function readDpfStd(){
   const r=cleanResp(await ELM.send('018B'));const i=r.hex?r.hex.indexOf('418B'):-1;
   if(i>=0){const b=toBytes(r.hex.slice(i+4));if(b.length>=3){if(b[0]&16)S.v.dpfTrig=b[2]*100/255;if(b[0]&1)S.v.regenStd=b[1]&1;}}
+  if(S.pids.has(0x78)&&!S.map.tBefore){const r3=cleanResp(await ELM.send('0178'));const j=r3.hex?r3.hex.indexOf('4178'):-1;
+    if(j>=0){const b=toBytes(r3.hex.slice(j+4));const t=n=>b.length>=1+2*n&&(b[0]&(1<<(n-1)))?((b[2*n-1]<<8)|b[2*n])/10-40:NaN;
+      S.v.egt1=t(1);S.v.tBefore=t(2);if(!S.map.tAfter)S.v.tAfter=t(3);}}
   if(S.pids.has(0x7A)){const r2=cleanResp(await ELM.send('017A'));const j=r2.hex?r2.hex.indexOf('417A'):-1;if(j>=0){const b=toBytes(r2.hex.slice(j+4));if(b.length>=3&&(b[0]&1))S.v.dpfDp=((b[1]<<8)|b[2])/100;}}
 }
 async function readStd(key){
@@ -2024,12 +2027,13 @@ async function probe(){
   const n=Object.keys(S.map).length;
   log('..',`Talált VAG-mérőértékek: ${n}/${Object.keys(VAG).length}`);
   /* 2026-12-17 ss: a 29 bites OBD-cím (18DA01F1) a 22-es szolgáltatást nem ismeri (7F2211). Próba: 11 bites 7E0 (UDS motorvezérlő) – csak naplózunk, utána visszaállunk. */
-  if(n===0&&S.obdMode==='e'){
-    try{await ELM.send('ATSP6');await ELM.send('ATSH7E0');await ELM.send('ATCRA7E8');
-      for(const d of ['22F190','22F187','22208B','2211BE','221057'])await ELM.send(d,3000);
-    }catch(e){log('!!','11 bites próba hiba: '+e.message);}
+  if(n===0&&S.obdMode==='e'&&!probe.tried){probe.tried=true;
+    /* 2026-12-17 uu: a Car Scanner eléri az [ECM] értékeket – megkeressük, melyik címen. Csak naplóz, utána visszaáll. */
+    const T=[['ATSP7','ATSH18DA10F1','ATCRA18DAF110'],['ATSP7','ATSH18DB33F1','ATAR'],['ATSP6','ATSH7E0','ATAR'],['ATSP6','ATSH7DF','ATAR'],['ATSP6','ATSH710','ATAR']];
+    for(const t of T){try{for(const c of t)await ELM.send(c);log('..','Próba: '+t.slice(1).join(' '));
+      for(const d of ['22F190','22208B','1003','22208B'])await ELM.send(d,2500);await ELM.send('1001',1500);}catch(e){log('!!','Próba hiba: '+e.message);}}
     await ELM.send('ATSP7');await ELM.send('ATSH'+(S.ecuRx?'18DA'+S.ecuRx.slice(6)+'F1':'18DB33F1'));if(S.ecuRx)await ELM.send('ATCRA'+S.ecuRx);else await ELM.send('ATAR');
-    log('..','11 bites próba vége, vissza a 29 bites módra.');
+    log('..','Címpróba vége, vissza a 29 bites módra.');
   }
   if(n===0&&!S.extSession&&$('optExt').checked){await ELM.send('1003');S.extSession=true;return probe();}
   renderMap();
