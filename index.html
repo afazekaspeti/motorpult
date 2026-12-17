@@ -1859,9 +1859,24 @@ const ELM = {
     const u=h=>`0000${h}-0000-1000-8000-00805f9b34fb`;
     // Bluefy (iOS) csak teljes, szöveges UUID-t fogad el – számmal (0xfff0) azonnal „2”-es hibát ad.
     const SVC=simple?[u('fff0'),u('ffe0')]:[u('fff0'),u('ffe0'),u('18f0'),'e7810a71-73ae-499d-8c15-faa9aef0c3f2'];
-    this.dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SVC});
-    this.dev.addEventListener('gattserverdisconnected',()=>{log('!!','A kapcsolat megszakadt');stopLoop();S.mode='off';setStatus('','Kapcsolat megszakadt');});
-    const gatt=await this.dev.gatt.connect();
+    /* 2026-12-17 ll: 1) ha egyszer már engedélyezted az adaptert, lista nélkül közvetlenül csatlakozik (getDevices);
+       2) ha a Bluefy 20 mp alatt nem hozza fel az eszközlistát, hibával feloldja magát (nem ragad be). */
+    this.disconnect();this.dev=null;let gatt=null;
+    let mem=null;try{mem=JSON.parse(localStorage.getItem('mp_bledev')||'null');}catch(e){}
+    if(mem&&!simple&&navigator.bluetooth.getDevices&&!(ELM.memFail&&Date.now()-ELM.memFail<60000)){
+      try{const ds=await navigator.bluetooth.getDevices();const d=ds.find(x=>x.id===mem.id)||ds.find(x=>x.name&&x.name===mem.name);
+        if(d){log('..','Ismert adapter: '+(d.name||d.id)+' – közvetlen csatlakozás');
+          gatt=await Promise.race([d.gatt.connect(),new Promise((_,j)=>setTimeout(()=>j(new Error('mem-timeout')),8000))]);this.dev=d;}}
+      catch(e){ELM.memFail=Date.now();log('!!','Közvetlen csatlakozás nem sikerült ('+((e&&e.message)||e)+') – jön az eszközlista');try{this.dev&&this.dev.gatt.disconnect();}catch(_){}this.dev=null;gatt=null;}
+    }
+    if(!this.dev){
+      this.dev=await Promise.race([navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SVC}),
+        new Promise((_,j)=>setTimeout(()=>j(Object.assign(new Error('Az eszközlista nem jelent meg 20 mp alatt.'),{name:'PickerTimeout'})),20000))]);
+    }
+    try{localStorage.setItem('mp_bledev',JSON.stringify({id:this.dev.id,name:this.dev.name||''}));}catch(e){}
+    this.dev.addEventListener('gattserverdisconnected',()=>{if(ELM.quiet){ELM.quiet=false;return;}log('!!','A kapcsolat megszakadt');stopLoop();S.mode='off';setStatus('','Kapcsolat megszakadt');});
+    if(!gatt)gatt=await this.dev.gatt.connect();
+    this.quiet=false;
     const svcs=await gatt.getPrimaryServices();
     for(const s of svcs){
       let rx=null,tx=null;
@@ -1889,7 +1904,7 @@ const ELM = {
     const p=this.chain.then(run);this.chain=p.catch(()=>{});
     return p.then(r=>{const short=r.replace(/[\r\n>]+/g,' ').trim();log('→',cmd);log('←',short);S.raw.push({t:Date.now(),cmd,resp:short});if(S.raw.length>3000)S.raw.shift();return r;});
   },
-  disconnect(){try{this.dev&&this.dev.gatt.disconnect();}catch(e){}}
+  disconnect(){try{if(this.dev&&this.dev.gatt.connected){this.quiet=true;this.dev.gatt.disconnect();}}catch(e){}}
 };
 
 // ---------- Demó adapter (szimulált autó) ----------
@@ -2993,9 +3008,9 @@ async function doConnect(simple){connFast=false;
     await probe();connStep('probe','ok');
     setStatus('on','Csatlakozva');keepAwake();startLoop();
   }catch(e){
-    log('!!',(e&&e.message)||String(e));connStep(connAt,'err');S.mode='off';setStatus('','Nincs kapcsolat');
+    log('!!',(e&&e.message)||String(e));connStep(connAt,'err');S.mode='off';try{ELM.disconnect();}catch(_){}setStatus('','Nincs kapcsolat');
     const m=String((e&&e.message)||e),cancel=(e&&e.name)==='NotFoundError'||/^\d+$/.test(m)||/cancel/i.test(m);
-    const hint={pick:cancel?'Nem jött létre kapcsolat az eszközzel. Ha a lista meg sem jelent: kapcsold be a telefon Bluetooth-át, és engedélyezd a Bluefy-nak (Beállítások → Bluefy → Bluetooth). Ha megjelent, de üres volt: be van dugva az adapter, és világít a lámpája?':'Nem sikerült kapcsolódni az adapterhez. Húzd ki, dugd vissza, és próbáld újra.',
+    const hint={pick:(e&&e.name)==='PickerTimeout'?'A Bluefy nem hozta fel az eszközlistát. iPhone Beállítások → Bluetooth: kapcsold ki, majd be; húzd ki és dugd vissza az adaptert; zárd be teljesen a Bluefy-t, nyisd meg újra, és próbáld újra.':cancel?'Nem jött létre kapcsolat az eszközzel. Ha a lista meg sem jelent: kapcsold be a telefon Bluetooth-át, és engedélyezd a Bluefy-nak (Beállítások → Bluefy → Bluetooth). Ha megjelent, de üres volt: be van dugva az adapter, és világít a lámpája?':'Nem sikerült kapcsolódni az adapterhez. Húzd ki, dugd vissza, és próbáld újra.',
       elm:'Az adapter nem válaszol. Húzd ki, dugd vissza, várj 5 másodpercet, és próbáld újra.',
       car:'Az adapter megvan, de az autó nem válaszol. Add rá a gyújtást, vagy indítsd be a motort, és próbáld újra.',
       probe:'A kapcsolat megszakadt az értékek keresése közben. Próbáld újra.'}[connAt]||m;

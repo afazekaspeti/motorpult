@@ -245,3 +245,9 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - initElm: ATZ/ATE0/ATL0/ATS0/ATH0/ATAT1 után három módszer sorban, amíg a 0100 válaszol: a = ATSP6 + ATSH7E0 + ATCRA7E8 (eddigi), b = ATSP6 + ATSH7DF (szabványos, mindenkinek szóló kérdés) + ATCRA7E8, c = ATSP0 + ATAR (automatikus protokoll, 9 mp; utána megpróbálja visszatenni a 7E8 szűrőt). A bevált módszer mp_obdmode-ban, legközelebb azzal kezd; S.obdMode-ban is. Minden próbálkozás bekerül a naplóba.
 - A Bluetooth-kapcsolat és a többi lekérdezés nem változott (a fejléc-beállítás csak az initElm-ben volt).
 - Teszt szimulált adapterrel: csak-7DF autó → b; közvetlen → a; csak automatikus → c; semmi → érthető hiba; megjegyzett b → rögtön azzal kezd.
+
+## 2026-12-17 ll: Bluetooth-kapcsolódás – ismert adapter, beragadt lista, bontás hiba után (a felhasználó engedélyével)
+- Valódi teszt: egy sikertelen próbálkozás után a Bluefy nem hozta fel többé az eszközlistát (a régi GATT-kapcsolat nyitva maradt, a Bluefy „háttérkapcsolat” engedéllyel fogta az adaptert), az app az „Eszköz választása…” lépésben ragadt.
+- ELM.connect: (1) indulás előtt bontja az esetleges régi kapcsolatot; (2) ha volt már sikeres adapter (mp_bledev: id + név) és van navigator.bluetooth.getDevices, lista nélkül közvetlenül csatlakozik hozzá (8 mp időkorlát; ha nem megy, 60 mp-ig nem próbálja újra, jön a lista); (3) a requestDevice-t 20 mp időkorlát védi (PickerTimeout) – a lap érthető teendőt ír (Bluetooth ki-be a Beállításokban, adapter ki-be, Bluefy újranyitása).
+- doConnect hibánál: ELM.disconnect() – nem marad nyitva kapcsolat. A saját bontás nem jelenik meg „Kapcsolat megszakadt”-ként (ELM.quiet jelző).
+- Teszt teljes szimulált adapterrel (GATT, értesítések, ELM-válaszok): első csatlakozás listával → mentés; újratöltés után lista nélkül; nem válaszoló autó → bontás, hamis megszakadás-jelzés nélkül; beragadt lista → 20 mp után hiba és teendő.
