@@ -2023,6 +2023,14 @@ async function probe(){
   }
   const n=Object.keys(S.map).length;
   log('..',`Talált VAG-mérőértékek: ${n}/${Object.keys(VAG).length}`);
+  /* 2026-12-17 ss: a 29 bites OBD-cím (18DA01F1) a 22-es szolgáltatást nem ismeri (7F2211). Próba: 11 bites 7E0 (UDS motorvezérlő) – csak naplózunk, utána visszaállunk. */
+  if(n===0&&S.obdMode==='e'){
+    try{await ELM.send('ATSP6');await ELM.send('ATSH7E0');await ELM.send('ATCRA7E8');
+      for(const d of ['22F190','22F187','22208B','2211BE','221057'])await ELM.send(d,3000);
+    }catch(e){log('!!','11 bites próba hiba: '+e.message);}
+    await ELM.send('ATSP7');await ELM.send('ATSH'+(S.ecuRx?'18DA'+S.ecuRx.slice(6)+'F1':'18DB33F1'));if(S.ecuRx)await ELM.send('ATCRA'+S.ecuRx);else await ELM.send('ATAR');
+    log('..','11 bites próba vége, vissza a 29 bites módra.');
+  }
   if(n===0&&!S.extSession&&$('optExt').checked){await ELM.send('1003');S.extSession=true;return probe();}
   renderMap();
 }

@@ -282,3 +282,7 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - 0170 helyes olvasása: A bit1 = mért nyomás A, értéke a D–E bájt (1/32 kPa). Eddig rossz bájtot olvasott.
 - 018B: C bájt = normalizált regen-trigger (100% = küszöb). Ha nincs korom-g érték, a dpfState ezt használja DPF-telítettségnek. B bit0 = regenerál (regenStd). 017A = DPF-nyomáskülönbség (dpfDp, kPa) – egyelőre csak tárolva.
 - Két vezérlő felelt mindenre (a második okozta a hamis C0300-at). Az e módszer után ATH1-gyel megnézi, ki felel a 0160-ra (csak a motorvezérlő), és ATCRA-val csak őt figyeli. Ha a közvetlen címzés (18DAxxF1) is működik, átvált rá (a 22-es Skoda-kérdésekhez ez kellhet).
+
+## 2026-12-17 19:55 – ss: 11 bites UDS-próba (csak napló)
+- A valódi napló alapján a szűrés működik: már csak a motorvezérlő (18DAF101) felel. A 018B szerint a DPF 76,5%-on áll, az olaj 75 °C. A 0178 négy kipufogó-hőfokot ad (~190–220 °C alapjáraton).
+- A 22-es Skoda-kérdésekre a 29 bites OBD-cím „7F2211”-et ad (a szolgáltatást nem ismeri). Ha nincs találat, a probe egyszer kipróbálja a 11 bites 7E0/7E8 címet (22F190 VIN, 22F187, 22208B, 2211BE, 221057), csak naplóz, aztán visszaáll.
