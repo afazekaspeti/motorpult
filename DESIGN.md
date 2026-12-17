@@ -227,3 +227,8 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 ## 2026-12-17 hh: Egységes DPF-név (ismételt mérés után, 1/3)
 - A százalékos érték neve mindenhol „DPF-telítettség” (eddig: „Telítettség” az Autó csempén, „DPF telítettség” a Vezetés csempén és a mezőválasztóban, „telítettség” a mondatokban, „Telítettség az elmúlt percekben” a DPF grafikonon).
 - A DPF oldal grammban mért csempéje „Korom” (eddig „Koromtelítettség”, pedig nem százalék); mellette marad a „% a küszöbig”.
+
+## 2026-12-17 ii: Súgó a szakszavakhoz (2/3)
+- A részletes oldalakon (DPF, Motor) a szakszavak halványan pontozott aláhúzást kapnak (.gl); koppintásra (vagy Enter/szóköz) alulról felcsúszó lap (#glSheet) mutat egy-két mondatos magyarázatot, „Értem” gombbal / háttérre koppintva / Esc-pel zárható. Fekvőben a lap jobbra, 420 px széles.
+- Fogalmak (GLOSS.GL): DPF-telítettség, Korom, Regenerálás (regen óta sorok), Küszöb („% a küszöbig”), Megszakított regenerálás, Hamu, Hőfok a DPF előtt/után, Töltőnyomás, Terhelés, Szívólevegő, Akku. A jelölés felirat-egyezés alapján automatikus; gombokon belül nem jelöl (ott a koppintás navigál).
+- Mellékjavítás: fekvőben a fülsáv gombjai 64 px szélesek (oszlop 74 px), mert az „Előzmények” felirat levágódott.

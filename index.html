@@ -1382,6 +1382,18 @@ html[data-theme=day] nav#tabbar button.act{background:var(--s2)!important}
 html[data-theme=day] nav#tabbar{background:#fff!important}
 .drvfab .sndp,.drvfab .sndq{bottom:calc(15px + env(safe-area-inset-bottom))!important;width:52px;height:52px}
 @media (orientation:landscape){html nav#tabbar button{height:56px;font-size:10px!important}}
+/* 2026-12-17 ii: súgó – pontozott szakszó, koppintásra alulról felcsúszó lap */
+.gl{text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,var(--soft) 70%,transparent);text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:help;-webkit-tap-highlight-color:transparent}
+#glBd{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s var(--ease)}
+#glBd.show{opacity:1;pointer-events:auto}
+#glSheet{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:61;max-width:520px;margin:0 auto;border-radius:24px;background:var(--s1);padding:18px 18px 14px;display:flex;flex-direction:column;gap:8px;
+  transform:translateY(120%);transition:transform .25s var(--ease);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+#glSheet.show{transform:none}
+#glSheet b{font:700 20px/1.2 var(--font)}#glSheet p{margin:0;font-size:16px;line-height:1.45;color:var(--txt)}
+#glSheet button{align-self:stretch;min-height:48px;margin-top:4px}
+html[data-theme=day] #glSheet{box-shadow:0 12px 40px rgba(0,0,0,.18)}
+@media (orientation:landscape){#glSheet{left:auto;right:16px;width:420px}}
+@media (orientation:landscape){html nav#tabbar{width:74px!important}html nav#tabbar button{width:64px!important;min-width:64px!important;max-width:64px!important}}
 </style>
 </head>
 <body>
@@ -3272,6 +3284,33 @@ document.querySelectorAll('#tab-dash .dt .gz').forEach(g=>g.setAttribute('viewBo
       set('lcV',has(v.volt)?fmt(v.volt,1)+' V':'–');$('lcVd').style.background=has(v.volt)?(v.volt<12.2?COL.warm:COL.ok):cv('--dim');
       set('lcE',s.n==null?'–':String(s.n));$('lcEd').style.background=s.n==null?cv('--dim'):s.n?COL.hot:COL.ok;}}
   setInterval(upd,700);window.LAB={upd,setV};})();
+
+/* 2026-12-17 ii: Súgó – a részletes oldalakon (DPF, Motor) a szakszavak pontozottak; koppintásra egy-két mondatos magyarázat */
+(function(){const GL={
+  dpf:['DPF-telítettség','Mennyire telt meg a részecskeszűrő korommal a regenerálási küszöbhöz képest. 100%-nál az autó magától kiégeti a kormot.'],
+  korom:['Korom','A dízel égésekor keletkező fekete részecskék, amiket a DPF kiszűr. Grammban mérjük; ha elég összegyűlik, a motor kiégeti.'],
+  regen:['Regenerálás','A DPF kitisztítása: a motor 600 °C fölé fűti a szűrőt, és a korom elég. Ilyenkor ne állítsd le a motort, vezess tovább.'],
+  kuszob:['Küszöb','Az a korommennyiség, aminél az autó elindítja a regenerálást. Az app a te autódról tanulja meg; az első regenerálásig becsült érték.'],
+  megsz:['Megszakított regenerálás','Ha regenerálás közben leállítod a motort. Néhány nem gond, de sok megszakítás eltömítheti a szűrőt és hígíthatja az olajat.'],
+  hamu:['Hamu','A korom elégése után maradó, el nem égő anyag (főleg az olaj adalékaiból). Nem tűnik el; ez határozza meg a DPF élettartamát.'],
+  egt:['Hőfok a DPF előtt és után','A kipufogógáz hőmérséklete a szűrő előtt és után. Regeneráláskor a DPF előtt 600 °C fölé megy, máskor jóval alacsonyabb.'],
+  boost:['Töltőnyomás','Mennyivel nyomja a turbó a levegőt a légköri nyomás fölé. Gázadáskor nő, alapjáraton nagyjából nulla.'],
+  load:['Terhelés','Mennyire dolgoztatod a motort a lehetséges legnagyobbhoz képest. Padlógáznál közel 100%.'],
+  iat:['Szívólevegő','A motorba jutó levegő hőmérséklete a turbó és a hűtő után. Melegben és sok gázadásnál nő.'],
+  akku:['Akku','Az akkumulátor feszültsége. Járó motornál 13,5–14,8 V a normális; álló motornál 12,4 V alatt gyenge.']};
+  const M=[[/^DPF-telítettség/,'dpf'],[/^(DPF )?[Kk]orom( – számított| – mért| mért| szám\.)?$/,'korom'],[/[Rr]egen óta$/,'regen'],[/^Megszakított/,'megsz'],[/^Hamu$/,'hamu'],
+    [/^(Hőfok )?DPF (előtt|után)$/,'egt'],[/^Töltőnyomás$/,'boost'],[/^Terhelés$/,'load'],[/^Szívólevegő$/,'iat'],[/^Akku$/,'akku'],[/küszöb/,'kuszob']];
+  const mark=()=>document.querySelectorAll('#tSoot2Pct,#tab-dpf .tl,#tab-dpf .row>span:first-child,#tab-dpf h3,#pg-engine .tl,#pg-engine .row>span:first-child').forEach(e=>{
+    if(e.classList.contains('gl')||e.closest('button,a'))return;const t=e.textContent.trim();const m=M.find(([r])=>r.test(t));if(m){e.classList.add('gl');e.dataset.gl=m[1];e.setAttribute('role','button');e.tabIndex=0;}});
+  const bd=document.createElement('div');bd.id='glBd';const sh=document.createElement('div');sh.id='glSheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');
+  sh.innerHTML='<b id="glT"></b><p id="glD"></p><button class="btn" id="glOk">Értem</button>';document.body.append(bd,sh);
+  const close=()=>{bd.classList.remove('show');sh.classList.remove('show');};
+  const open=k=>{const g=GL[k];if(!g)return;$('glT').textContent=g[0];$('glD').textContent=g[1];bd.classList.add('show');sh.classList.add('show');setTimeout(()=>$('glOk').focus(),50);};
+  bd.onclick=close;$('glOk').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+  document.addEventListener('click',e=>{const g=e.target.closest('.gl');if(g){e.stopPropagation();e.preventDefault();open(g.dataset.gl);}},true);
+  document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.gl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(g.dataset.gl);}});
+  mark();setInterval(()=>{if(['tab-dpf','pg-engine'].includes(navCur()))mark();},1500);
+  window.addEventListener('popstate',close);window.GLOSS={open,close,GL};})();
 </script>
 </body>
 </html>
