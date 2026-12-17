@@ -1831,7 +1831,7 @@ let toastT;function say(msg){const t=$('toast');t.textContent=msg;t.hidden=false
 const S = {mode:'off', v:{}, map:{}, dtc:null, log:[], raw:[], hist:[], regen:false, perf:{armed:false}, extSession:false};
 const $ = id => document.getElementById(id);
 const fmt = (x,d=0) => (x==null||isNaN(x)) ? '–' : Number(x).toFixed(d).replace('.',',');
-function log(dir,txt){const line=`${new Date().toLocaleTimeString('hu-HU')} ${dir} ${txt}`;S.log.push(line);if(S.log.length>400)S.log.shift();const b=$('logBox');b.textContent=S.log.slice(-120).join('\n');b.scrollTop=b.scrollHeight;}
+function log(dir,txt){const line=`${new Date().toLocaleTimeString('hu-HU')} ${dir} ${txt}`;S.log.push(line);if(S.log.length>4000)S.log.shift();const b=$('logBox');b.textContent=S.log.slice(-120).join('\n');b.scrollTop=b.scrollHeight;}
 function setStatus(cls,txt){const p=$('status');p.className='pill '+cls;$('statusTxt').textContent=txt;const d1=$('d1');if(d1)d1.classList.toggle('offline',!cls||cls==='busy');if(cls==='on'||cls==='demo')$('bleWarn').hidden=true;try{navStatus(cls);}catch(e){}}
 
 // ---------- Dekódolás ----------
