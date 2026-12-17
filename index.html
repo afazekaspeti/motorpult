@@ -1452,7 +1452,7 @@ html[data-theme=day] nav#tabbar{background:#fff!important}
       <div class="banner" id="regenBanner"><b>Regenerál – ne állítsd le a motort!</b>Vezess tovább 2000 fölötti fordulaton, amíg ez eltűnik.<div id="regenProg" style="margin-top:8px;font-weight:600"></div><div class="bar" style="background:#0003"><b id="regenBar" style="background:#1A1208"></b></div></div>
       <div class="card fcrow" id="fcCard"><div class="fcg"><div class="gw"><svg class="gz " viewBox="0 0 120 84" aria-hidden="true"><path class="gzt" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100"/><path class="gzv" d="M21.9 72A44 44 0 1 1 98.1 72" pathLength="100" stroke-dasharray="0 100"/></svg><span class="dv"><b id="gvDpf">–</b><small>%</small></span></div></div><div class="fct"><div class="note">Következő regenerálás</div><div class="num" style="font-size:30px;font-weight:700" id="fcMain">–</div><div class="note clamp" id="fcSub">Az előrejelzéshez néhány km adat kell.</div></div></div>
       <div class="tiles t2">
-        <div class="tile wide" id="tSoot2"><span class="tl">Koromtelítettség</span><span class="tv"><b>–</b><small>g</small><em id="tSoot2Pct"></em></span><span class="tb"><i></i><u id="tSoot2Mark"></u></span></div>
+        <div class="tile wide" id="tSoot2"><span class="tl">Korom</span><span class="tv"><b>–</b><small>g</small><em id="tSoot2Pct"></em></span><span class="tb"><i></i><u id="tSoot2Mark"></u></span></div>
         <div class="tile" id="tExh"><span class="tl">DPF előtt</span><span class="tv"><b>–</b><small>°C</small></span><span class="tb"><i></i></span></div>
         <div class="tile" id="tExhO"><span class="tl">DPF után</span><span class="tv"><b>–</b><small>°C</small></span><span class="tb"><i></i></span></div>
       </div>
@@ -1613,7 +1613,7 @@ html[data-theme=day] nav#tabbar{background:#fff!important}
   </section>
   <section class="page scr" id="pg-regen" data-title="Regenerálások">
     <div class="pane act" id="p3">
-      <div class="card flexc"><h3>Telítettség az elmúlt percekben</h3><span class="cwrap"><canvas id="sootChart"></canvas></span></div>
+      <div class="card flexc"><h3>DPF-telítettség az elmúlt percekben</h3><span class="cwrap"><canvas id="sootChart"></canvas></span></div>
       <div class="card regl"><h3>Utolsó regenerálások</h3><div id="regenLog"><div class="empty"><i class="eic" data-i="dpf"></i><b>Még nincs regenerálás</b><span>Ha menet közben regenerál a DPF, itt látod majd, mikor és mennyi ideig tartott.</span></div></div></div>
     </div>
   </section>
@@ -2271,7 +2271,7 @@ function dpfState(){const v=S.v||{},has=x=>x!=null&&!isNaN(x);
   if(pct>=100)return {k:'ready',pct,soot,th,n,nBig:'',t:'Regenerálás bármikor indulhat',line:'Egy hosszabb, egyenletes út segít',main:'Bármikor indulhat'};
   const kt=dpfKm(DPF.kmLeft);
   return {k:pct>=85?'soon':'far',pct,soot,th,n,t:pct>=85?'Hamarosan regenerál':'Következő regenerálás',
-    line:kt?kt.charAt(0).toUpperCase()+kt.slice(1):n+' telítettség · becslés pár km után',line2:kt?kt.charAt(0).toUpperCase()+kt.slice(1):'Becslés pár km után',main:kt||n+' telítettség'};}
+    line:kt?kt.charAt(0).toUpperCase()+kt.slice(1):n+' DPF-telítettség · becslés pár km után',line2:kt?kt.charAt(0).toUpperCase()+kt.slice(1):'Becslés pár km után',main:kt||n+' DPF-telítettség'};}
 function regenInfo(){const live=S.mode==='ble'||S.mode==='demo';if(!live)return null;const d=dpfState();if(!d)return null;
   return {k:d.k==='soon'||d.k==='ready'?'pred':d.k,n:d.nBig!=null?d.nBig:d.n,t:d.t,s:d.line,s2:d.line2||d.line,p:d.p};}
 function regenUpd(){const r=regenInfo(),b=$('rBig');if(!r){b.hidden=true;return r;}
@@ -2287,7 +2287,7 @@ document.querySelector('#tab-dash .dchart').addEventListener('click',e=>{if(e.ta
 // ---------- Vezetés nézet: csak azt, amit az autó nem mutat ----------
 const DRV={opts:{
   boost:{l:'Töltőnyomás',u:'bar',d:2,v:v=>{const b=boostNow(v);return isNaN(b)?NaN:Math.max(0,b);},max:2.4,c:()=>cv('--txt')},
-  soot:{l:'DPF telítettség',u:'%',d:0,v:v=>{if(v.sootMeas==null&&v.sootCalc==null)return NaN;const d=dpfState();return d?d.pct:NaN;},max:100,c:x=>x>=100?COL.hot:x>=80?COL.warm:cv('--txt')},
+  soot:{l:'DPF-telítettség',u:'%',d:0,v:v=>{if(v.sootMeas==null&&v.sootCalc==null)return NaN;const d=dpfState();return d?d.pct:NaN;},max:100,c:x=>x>=100?COL.hot:x>=80?COL.warm:cv('--txt')},
   egt:{l:'Kipufogó (DPF előtt)',u:'°C',d:0,v:v=>v.tBefore,max:800,c:x=>x>650?COL.warm:cv('--txt')},
   egto:{l:'DPF után',u:'°C',d:0,v:v=>v.tAfter,max:800,c:x=>x>650?COL.warm:cv('--txt')},
   oil:{l:'Olaj',u:'°C',d:0,v:v=>v.oilTemp,min:40,max:140,c:x=>tempCol(x,70,130)},
@@ -2415,7 +2415,7 @@ function carIssues(){const v=S.v||{},I=[];const has=x=>x!=null&&!isNaN(x);
   return {I,soot,th,regen,T,n};}
 const AD=[['Motor',[['rpm','Fordulat','',0,'pg-engine'],['speed','Sebesség','km/h',0,'pg-engine'],['load','Terhelés','%',0,'pg-engine'],['coolant','Hűtővíz','°C',0,'pg-engine'],['oilTemp','Olaj','°C',0,'pg-engine'],['volt','Akku','V',1,'pg-engine'],['gear','Fokozat','',0,'pg-engine']]],
   ['Levegő és turbó',[['_boost','Töltőnyomás','bar',2,'pg-engine'],['boostAbs','Abs. nyomás','bar',2,'pg-engine'],['map','Szívócső','kPa',0,'pg-engine'],['iat','Szívólevegő','°C',0,'pg-engine'],['baro','Légnyomás','kPa',0,'pg-engine']]],
-  ['Részecskeszűrő',[['_pct','Telítettség','%',0,'tab-dpf'],['sootMeas','Korom mért','g',1,'tab-dpf'],['sootCalc','Korom szám.','g',1,'tab-dpf'],['tBefore','DPF előtt','°C',0,'tab-dpf'],['tAfter','DPF után','°C',0,'tab-dpf'],['distRegen','Regen óta','km',0,'tab-dpf'],['timeRegen','Regen óta','perc',0,'tab-dpf'],['ash','Hamu','g',1,'tab-dpf'],['regenInt','Megszakadt','db',0,'tab-dpf'],['regenDur','Regen hossza','s',0,'tab-dpf'],['_kmleft','Köv. regen','km',0,'tab-dpf'],['_last','Utolsó regen','napja',0,'pg-regen']]]];
+  ['Részecskeszűrő',[['_pct','DPF-telítettség','%',0,'tab-dpf'],['sootMeas','Korom mért','g',1,'tab-dpf'],['sootCalc','Korom szám.','g',1,'tab-dpf'],['tBefore','DPF előtt','°C',0,'tab-dpf'],['tAfter','DPF után','°C',0,'tab-dpf'],['distRegen','Regen óta','km',0,'tab-dpf'],['timeRegen','Regen óta','perc',0,'tab-dpf'],['ash','Hamu','g',1,'tab-dpf'],['regenInt','Megszakadt','db',0,'tab-dpf'],['regenDur','Regen hossza','s',0,'tab-dpf'],['_kmleft','Köv. regen','km',0,'tab-dpf'],['_last','Utolsó regen','napja',0,'pg-regen']]]];
 const ADM=['coolant','oilTemp','_pct','volt'];
 (function(){const all=AD.flatMap(([g,it],gi)=>it.map(i=>[...i,gi])),cell=([k,l,u,d,go,gi])=>`<button class="adc g${gi}" data-go="${go}" data-k="${k}"><small>${l}</small><b>–<i>${u}</i></b></button>`;
   $('aData').innerHTML=ADM.map(k=>cell(all.find(i=>i[0]===k))).join('');
@@ -2712,7 +2712,7 @@ function dpfUpdate(v,soot,regen){
   else if(soot>=th.g){main='Bármikor indulhat';sub=`Küszöb ${th.g.toFixed(1).replace('.',',')} g · egy hosszabb út segít`;}
   else if(rate){const km=(th.g-soot)/rate;main=S.mode==='demo'?`kb. ${km.toFixed(1).replace('.',',')} km múlva`:`kb. ${Math.max(1,Math.round(km/10)*10)} km múlva`;
     sub=`${(rate*100).toFixed(1).replace('.',',')} g/100 km · küszöb ${th.g.toFixed(1).replace('.',',')} g${th.learned?' (tanult)':' (becsült)'}`;}
-  else{main=`${Math.round(100*soot/th.g)}% telítettség`;sub='Becslés pár km után';}
+  else{main=`${Math.round(100*soot/th.g)}% DPF-telítettség`;sub='Becslés pár km után';}
   if(dP){main=dP.main;if(dP.k==='on'||dP.k==='done')sub=dP.line;$('fcCard').dataset.k=dP.k;}else $('fcCard').dataset.k='';$('fcMain').textContent=main;$('fcSub').textContent=sub;
   DPF.fcShort=regen?'':(dpfKm(DPF.kmLeft)||'');
 }

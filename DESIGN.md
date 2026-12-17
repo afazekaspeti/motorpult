@@ -223,3 +223,7 @@ Egy élesítés, minden részidő: állóból 0–50, 0–100, 0–150, 201 m, 4
 - Fülsáv: az ikonok alatt 10 px-es felirat (Autó, Vezetés, Eszközök, Előzmények), gombmagasság 56 px; álló nézetben a kapszula 280 px, a feliratok kiférnek. Aktív gomb: kék ikon és felirat --s2 alapon (a --s3-on 4,0:1 volt, --s2-n 5,0:1). A Vezetés nézet két kerek gombja a magasabb fülsávhoz igazítva (52 px).
 - A detektor a 10 px-es feliratokat „kis UI-szöveg”-nek jelzi: tudatos kivétel (az iOS fülsáv is ekkorát használ, és az ikon a fő jel).
 - Ezzel az átvilágítás 4. lépése kész: kontraszt, üres állapotok, ikonok, DPF oldal, fülsáv.
+
+## 2026-12-17 hh: Egységes DPF-név (ismételt mérés után, 1/3)
+- A százalékos érték neve mindenhol „DPF-telítettség” (eddig: „Telítettség” az Autó csempén, „DPF telítettség” a Vezetés csempén és a mezőválasztóban, „telítettség” a mondatokban, „Telítettség az elmúlt percekben” a DPF grafikonon).
+- A DPF oldal grammban mért csempéje „Korom” (eddig „Koromtelítettség”, pedig nem százalék); mellette marad a „% a küszöbig”.
